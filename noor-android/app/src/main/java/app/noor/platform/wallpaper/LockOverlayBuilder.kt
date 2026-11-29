@@ -68,6 +68,59 @@ class LockOverlayBuilder @Inject constructor(
         )
     }
 
+    /**
+     * Everything the Night Clock (screensaver + Ambient mode) shows. Unlike [build] it does not depend
+     * on the lock-screen overlay switch; what it shows follows the Night clock settings (AodPreferences).
+     */
+    suspend fun nightClock(now: ZonedDateTime = ZonedDateTime.now()): NightClock {
+        val s = settings.current()
+        val aod = s.aod
+        val tl = s.content.translationLanguage
+        val lang = s.lockTextLanguage.resolve(tl)
+        val numerals = s.clock.numerals
+        val is24 = s.clock.use24Hour ?: android.text.format.DateFormat.is24HourFormat(context)
+        val digits = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(now)
+        val date = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale(lang)).format(now)
+        val hijri = if (!aod.minimalClock) {
+            val h = app.noor.data.hijri.HijriDates.resolve(now.toLocalDate(), s.clock.hijriCalendar, s.clock.hijriOffsetDays)
+            "${h.day} ${app.noor.data.hijri.HijriDates.monthName(h.month, lang)} ${h.year}${app.noor.data.hijri.HijriDates.yearSuffix(lang)}"
+        } else null
+        val prayer = if (aod.showNextPrayer) prayerPanel(now, lang, numerals, s.clock.use24Hour, live = true)
+            ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it } else null
+
+        var arabic: String? = null
+        var translation: String? = null
+        var reference: String? = null
+        var arabicFont = s.quoteFonts.quran
+        if (aod.showReminder) {
+            content.observeActiveContent().first()?.content?.let { c ->
+                arabicFont = if (c.type == app.noor.domain.model.ContentType.QURAN) s.quoteFonts.quran else s.quoteFonts.hadith
+                val t = c.translation(tl)?.text?.takeIf { tl != ContentLanguage.ARABIC }
+                // Never cut sacred text: drop the Arabic for long items, and show only the reference if
+                // even the translation is too long for a glanceable screen (same rule as the lock card).
+                translation = t?.takeIf { it.length <= 360 }
+                arabic = c.arabicForDisplay.takeIf { s.content.showArabic && it.length <= 240 && (t == null || t.length <= 200) }
+                if (arabic == null && translation == null && tl == ContentLanguage.ARABIC && c.arabicForDisplay.length <= 360) arabic = c.arabicForDisplay
+                reference = WallpaperRepositoryImpl.referenceLabel(c, tl)
+            }
+        }
+        return NightClock(
+            time = Numerals.apply(digits, numerals, lang),
+            amPm = if (is24) null else DateTimeFormatter.ofPattern("a", Locale(lang)).format(now),
+            date = Numerals.apply(date, numerals, lang),
+            hijri = hijri?.let { Numerals.apply(it, numerals, lang) },
+            prayer = prayer,
+            arabic = arabic,
+            arabicFont = arabicFont,
+            translation = translation,
+            translationFont = if (tl == ContentLanguage.URDU) s.quoteFonts.urdu else s.quoteFonts.english,
+            translationRtl = tl == ContentLanguage.URDU,
+            reference = reference,
+            rtl = lang != "en",
+            amoled = aod.amoledBlack,
+        )
+    }
+
     private suspend fun prayerPanel(now: ZonedDateTime, lang: String, numerals: ClockNumerals, use24: Boolean?, live: Boolean): PrayerPanel? {
         val date = now.toLocalDate()
         val today = prayers.schedule(date) ?: return null
@@ -129,3 +182,20 @@ class LockOverlayBuilder @Inject constructor(
         PrayerName.ISHA -> R.string.prayer_isha
     }
 }
+
+/** Night Clock content, already localized and formatted. */
+data class NightClock(
+    val time: String,
+    val amPm: String?,
+    val date: String,
+    val hijri: String?,
+    val prayer: PrayerPanel?,
+    val arabic: String?,
+    val arabicFont: app.noor.ui.theme.QuoteFont,
+    val translation: String?,
+    val translationFont: app.noor.ui.theme.QuoteFont,
+    val translationRtl: Boolean,
+    val reference: String?,
+    val rtl: Boolean,
+    val amoled: Boolean,
+)

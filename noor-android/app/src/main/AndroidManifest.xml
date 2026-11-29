@@ -69,6 +69,27 @@
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/noor_live_wallpaper" />
         </service>
 
+        <!-- Night Clock: screensaver while charging, and full-screen Ambient mode. -->
+        <service
+            android:name=".platform.nightclock.NoorDreamService"
+            android:exported="true"
+            android:label="@string/nc_dream_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.service.dream" android:resource="@xml/noor_dream" />
+        </service>
+        <activity
+            android:name=".platform.nightclock.AmbientActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="app.noor.ambient"
+            android:theme="@style/Theme.Noor.Ambient"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+
         <!-- Home-screen widgets (Jetpack Glance): 5 generic Material You + 4 special styles. -->
         <receiver android:name=".widget.VerseWidgetReceiver" android:exported="false" android:label="@string/widget_verse_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

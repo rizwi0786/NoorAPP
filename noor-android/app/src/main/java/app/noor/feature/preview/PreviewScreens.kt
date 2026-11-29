@@ -99,6 +99,7 @@ class PreviewViewModel @Inject constructor(
     private val wallpapers: WallpaperRepository,
     private val capabilities: DeviceCapabilities,
     private val wallpapersImpl: app.noor.data.repository.WallpaperRepositoryImpl,
+    val nightClock: app.noor.platform.wallpaper.LockOverlayBuilder,
 ) : ViewModel() {
     val state: StateFlow<PreviewUiState> = combine(settings.settings, content.observeActiveContent(), prayers.observeToday(), wallpapers.observeDestinationPreferences()) { s, a, t, d ->
         val id = s.previewWallpaperId ?: d[WallpaperDestination.LOCK]?.selectedWallpaperId
@@ -217,59 +218,59 @@ fun LockPreviewScreen(onBack: () -> Unit, onOpenClock: () -> Unit, vm: PreviewVi
 @Composable
 fun AodScreen(onBack: () -> Unit, vm: PreviewViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val now by rememberNow(false)
-    val device = remember { vm.device() }
     val context = LocalContext.current
     val aod = state.settings.aod
-    val current = state.today?.let { PrayerTimeCalculator.currentPrayer(it, null, now.toInstant()) }
+    // Rebuilt every minute and whenever a setting changes, so the preview is exactly what will show.
+    val model by app.noor.platform.nightclock.rememberNightClock(vm.nightClock, key = state.settings to state.active?.content?.id)
+    val dreamIntent = remember { Intent(Settings.ACTION_DREAM_SETTINGS) }
+    val hasDreams = remember { dreamIntent.resolveActivity(context.packageManager) != null }
 
     Scaffold(containerColor = Color.Transparent, topBar = { NoorTopBar(stringResource(R.string.aod_title), onBack) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    LockScreenPreview(
-                        wallpaper = if (aod.amoledBlack) null else state.wallpaper,
-                        clock = if (aod.minimalClock) state.settings.clock.copy(showDate = true, showHijriDate = false) else state.settings.clock,
-                        now = now,
-                        content = state.active?.content,
-                        translation = state.settings.content.translationLanguage,
-                        showArabic = false,
-                        nextPrayer = current?.let { app.noor.domain.model.PrayerTime(it.name, it.start) },
-                        elements = state.settings.preview.copy(showReminder = aod.showReminder, showPrayer = aod.showNextPrayer, showSafeArea = false),
-                        modifier = Modifier.width(230.dp),
-                        aod = true,
+                    app.noor.platform.nightclock.NightClockFace(
+                        model,
+                        Modifier.width(240.dp).aspectRatio(9f / 19.5f).clip(RoundedCornerShape(28.dp))
+                            .border(1.dp, Noor.colors.gold.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
+                        drift = false,
                     )
                 }
             }
-            item { InfoNote(stringResource(R.string.aod_disclaimer), icon = Icons.Rounded.Warning, tint = Noor.colors.warning) }
+            item { InfoNote(stringResource(R.string.aod_disclaimer), icon = Icons.Rounded.Info) }
+
+            item { SectionHeader(stringResource(R.string.nc_ambient_title)) }
+            item {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.nc_ambient_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.material3.Button(
+                        onClick = { context.startActivity(Intent(context, app.noor.platform.nightclock.AmbientActivity::class.java)) },
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                    ) { Text(stringResource(R.string.nc_ambient_start)) }
+                }
+            }
+
+            item { SectionHeader(stringResource(R.string.nc_dream_title)) }
+            item {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(if (hasDreams) R.string.nc_dream_desc else R.string.nc_dream_missing),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (hasDreams) OutlinedButton(
+                        onClick = { runCatching { context.startActivity(dreamIntent) } },
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                    ) { Text(stringResource(R.string.nc_dream_open)) }
+                }
+            }
+
             item { SectionHeader(stringResource(R.string.aod_style)) }
             item {
                 GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
                     SettingSwitchRow(stringResource(R.string.aod_amoled), aod.amoledBlack, { vm.setAmoled(it) }, icon = Icons.Rounded.Contrast, subtitle = stringResource(R.string.aod_amoled_desc))
-                    SettingSwitchRow(stringResource(R.string.aod_minimal), aod.minimalClock, { vm.setMinimal(it) }, icon = Icons.Rounded.Schedule)
+                    SettingSwitchRow(stringResource(R.string.aod_minimal), aod.minimalClock, { vm.setMinimal(it) }, icon = Icons.Rounded.Schedule, subtitle = stringResource(R.string.aod_minimal_desc))
                     SettingSwitchRow(stringResource(R.string.aod_reminder), aod.showReminder, { vm.setAodReminder(it) }, icon = Icons.Rounded.AutoStories)
                     SettingSwitchRow(stringResource(R.string.aod_prayer), aod.showNextPrayer, { vm.setAodPrayer(it) }, icon = Icons.Rounded.Mosque)
-                }
-            }
-            item { SectionHeader(stringResource(R.string.aod_device)) }
-            item {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Text("${device.manufacturer} ${device.model} · Android ${device.release}", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(
-                            when (device.systemAodEnabled) {
-                                true -> R.string.aod_system_on
-                                false -> R.string.aod_system_off
-                                null -> R.string.aod_system_unknown
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(stringResource(R.string.aod_third_party), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                    OutlinedButton(
-                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) } },
-                        modifier = Modifier.padding(top = 10.dp),
-                    ) { Text(stringResource(R.string.aod_open_settings)) }
                 }
             }
             item { InfoNote(stringResource(R.string.aod_tip), icon = Icons.Rounded.Info) }

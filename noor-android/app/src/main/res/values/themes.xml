@@ -6,6 +6,11 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
+    <!-- Night Clock / Ambient mode: pure black from the first frame. -->
+    <style name="Theme.Noor.Ambient" parent="Theme.Noor">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
     <!-- S01: NOOR mark, short (held only until preferences load). -->
     <style name="Theme.Noor.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/noor_ink</item>

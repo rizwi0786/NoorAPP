@@ -51,7 +51,7 @@ export default {
   qa_wallpaper: ["Change wallpaper", "تغيير الخلفية", "وال پیپر بدلیں"],
   qa_content: ["Content settings", "إعدادات المحتوى", "مواد کی ترتیبات"],
   qa_preview: ["Lock-screen preview", "معاينة شاشة القفل", "لاک اسکرین کا پیش منظر"],
-  qa_aod: ["Always-on style", "نمط العرض الدائم", "آلویز آن انداز"],
+  qa_aod: ["Night clock", "ساعة الليل", "نائٹ کلاک"],
   qa_next: ["Next reminder", "التذكير التالي", "اگلی یاد دہانی"],
 
   // Destinations
