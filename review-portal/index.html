@@ -52,16 +52,22 @@
         <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
         <select id="fLen" aria-label="Length"><option value="">Any length</option><option value="short">Short (fits lock screen)</option><option value="long">Long</option></select>
       </div>
-      <div class="display" aria-label="Display options">
-        <label>Arabic font <select id="dAr"></select></label>
-        <label>Urdu font <select id="dUr"></select></label>
-        <div class="sizer" role="group" aria-label="Text size">
-          <span>Text size</span>
-          <button class="btn" id="dSmaller" aria-label="Smaller text">A−</button>
-          <button class="btn" id="dBigger" aria-label="Larger text">A+</button>
+      <details class="display" id="displayBox" open>
+        <summary>Fonts &amp; text size <span class="muted" id="dSummary"></span></summary>
+        <div class="frlabel">Arabic font</div>
+        <div id="dAr" class="tiles" role="radiogroup" aria-label="Arabic font"></div>
+        <div class="frlabel">Urdu font</div>
+        <div id="dUr" class="tiles" role="radiogroup" aria-label="Urdu font"></div>
+        <div class="displayfoot">
+          <div class="sizer" role="group" aria-label="Text size">
+            <span>Text size</span>
+            <button class="btn" id="dSmaller" aria-label="Smaller text">A−</button>
+            <span id="dScale" class="muted">100%</span>
+            <button class="btn" id="dBigger" aria-label="Larger text">A+</button>
+          </div>
+          <span class="muted" id="dNote"></span>
         </div>
-        <span class="muted" id="dNote"></span>
-      </div>
+      </details>
       <div id="list" class="list" aria-live="polite"></div>
       <div class="pager" id="pager"></div>
     </section>

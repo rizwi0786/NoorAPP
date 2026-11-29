@@ -49,23 +49,39 @@
     root.setProperty("--f-urdu", `"${ur.name}"`);
     root.setProperty("--ur-lh", ur.nastaliq ? "2.3" : "1.9");
     root.setProperty("--fs", String(d.scale || 1));
+    $("dScale").textContent = Math.round((d.scale || 1) * 100) + "%";
+    $("dSummary").textContent = `· ${ar.name} · ${ur.name} · ${Math.round((d.scale || 1) * 100)}%`;
     $("dNote").textContent = ar.quranSafe
       ? "Same fonts as the NOOR app, so you see what users will see."
       : `${ar.name} lacks some Qur'anic marks: it is used for hadith only; ayahs stay in Amiri Quran (as in the app).`;
   }
 
+  // Visual font picker: every font shows a live sample, so nothing needs trial and error.
+  const SAMPLE_AR = "إِنَّمَا الأَعْمَالُ";
+  const SAMPLE_UR = "اللہ کے نام سے";
+
+  function renderTiles(box, list, current, sample, onPick) {
+    box.replaceChildren(...list.map((f, i) => {
+      const on = f.name === current || (!current && i === 0);
+      const tile = h("button", { type: "button", class: "tile" + (on ? " on" : ""), role: "radio", "aria-checked": on ? "true" : "false", title: f.name },
+        h("span", { class: "sample", dir: "rtl", lang: box.id === "dAr" ? "ar" : "ur", style: `font-family:"${f.name}"` }, sample),
+        h("span", { class: "fname" }, f.name),
+        f.quranSafe === false ? h("span", { class: "ftag" }, "hadith only") : f.note ? h("span", { class: "ftag soft" }, f.note) : f.nastaliq ? h("span", { class: "ftag soft" }, "Nastaliq") : null,
+      );
+      tile.addEventListener("click", () => onPick(f.name));
+      return tile;
+    }));
+  }
+
   function setupDisplay() {
-    const fill = (sel, list, current) => {
-      for (const f of list) {
-        const o = h("option", { value: f.name, style: `font-family:"${f.name}"` }, f.name + (f.note ? ` — ${f.note}` : "") + (f.quranSafe === false ? " (hadith only)" : ""));
-        if (f.name === current) o.selected = true;
-        sel.append(o);
-      }
+    const draw = () => {
+      renderTiles($("dAr"), AR_FONTS, st.display.ar, SAMPLE_AR, (n) => { st.display.ar = n; save(); applyDisplay(); draw(); });
+      renderTiles($("dUr"), UR_FONTS, st.display.ur, SAMPLE_UR, (n) => { st.display.ur = n; save(); applyDisplay(); draw(); });
     };
-    fill($("dAr"), AR_FONTS, st.display.ar);
-    fill($("dUr"), UR_FONTS, st.display.ur);
-    $("dAr").addEventListener("change", (e) => { st.display.ar = e.target.value; save(); applyDisplay(); });
-    $("dUr").addEventListener("change", (e) => { st.display.ur = e.target.value; save(); applyDisplay(); });
+    draw();
+    const box = $("displayBox");
+    if (st.display.collapsed) box.open = false;
+    box.addEventListener("toggle", () => { st.display.collapsed = !box.open; save(); });
     const step = (k) => { st.display.scale = Math.round(Math.min(1.6, Math.max(0.8, (st.display.scale || 1) + k)) * 10) / 10; save(); applyDisplay(); };
     $("dSmaller").onclick = () => step(-0.1);
     $("dBigger").onclick = () => step(0.1);
