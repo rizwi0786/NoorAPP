@@ -1,0 +1,4 @@
+{
+  "_comment": "Maintained by a qualified human reviewer ONLY. Add one entry per record after completing the checklist in 07_ISLAMIC_CONTENT_POLICY.md section 4. Example: {\"id\": \"QUR-0001\", \"reviewed_by\": \"Full Name\", \"reviewed_at\": \"2026-12-01\"}. Then re-run build_content.mjs.",
+  "approved": []
+}

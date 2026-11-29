@@ -1,0 +1,7 @@
+* text=auto
+noor-android/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.ttf binary
+*.png binary
+*.xlsx binary

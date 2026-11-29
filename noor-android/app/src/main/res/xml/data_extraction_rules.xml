@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Settings (rounded location) are in the file domain, which is not included. -->
+        <include domain="database" path="noor.db" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="noor.db" />
+        <include domain="file" path="datastore/" />
+    </device-transfer>
+</data-extraction-rules>

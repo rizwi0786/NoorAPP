@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Only the database (favourites/history) is backed up. Settings (which hold the rounded
+         location) live under the file domain, which is not included, so they stay on device. -->
+    <include domain="database" path="noor.db" />
+</full-backup-content>

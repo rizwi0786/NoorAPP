@@ -1,0 +1,12 @@
+{
+  "_comment": "Public verification data only (salt + Ed25519 public key). Secret codes are never stored. Manage with tools/content-import/add_reviewer.mjs.",
+  "reviewers": [
+    {
+      "name": "NOOR Admin",
+      "salt": "9fed370c74e06b2171d963dc964c1674",
+      "publicKey": "lbVKuijxV9LzJZRRoj0TgqdNrAkHpPQfMUsOa_SSJjc",
+      "iterations": 200000,
+      "added": "2026-11-29"
+    }
+  ]
+}

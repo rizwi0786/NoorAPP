@@ -1,0 +1,48 @@
+name: Publish content
+
+# Rebuilds NOOR content from the committed review files and publishes the Review Portal
+# and the app's content feed to GitHub Pages (Settings → Pages → Source: GitHub Actions).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reviews/**"
+      - "review-portal/**"
+      - "tools/content-import/**"
+      - "NOOR_QURAN_750.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Fetch proposed hadith (verbatim, HadeethEnc)
+        run: node tools/content-import/import_additions.mjs
+      - name: Build content (applies review decisions)
+        run: node tools/content-import/build_content.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: review-portal
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

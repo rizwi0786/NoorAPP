@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wg_bg">@android:color/system_neutral1_900</color>
+    <color name="wg_on">@android:color/system_neutral1_50</color>
+    <color name="wg_on_var">@android:color/system_neutral2_200</color>
+    <color name="wg_primary">@android:color/system_accent1_200</color>
+    <color name="wg_primary_container">@android:color/system_accent1_700</color>
+    <color name="wg_on_primary_container">@android:color/system_accent1_100</color>
+</resources>

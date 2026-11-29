@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOOR · Content Review Portal</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri&family=Scheherazade+New&family=Noto+Naskh+Arabic&family=Lateef&family=Reem+Kufi&family=Cairo&family=Markazi+Text&family=Aref+Ruqaa&family=Noto+Nastaliq+Urdu&family=Gulzar&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body class="locked">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="8" y="8" width="24" height="24" fill="none" stroke="#e3c27a" stroke-width="2"/><rect x="8" y="8" width="24" height="24" fill="none" stroke="#e3c27a" stroke-width="2" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4" fill="#e3c27a"/></svg>
+      <div>
+        <h1>NOOR Review Portal</h1>
+        <p class="sub">Qur'an &amp; Hadith content approval</p>
+      </div>
+    </div>
+    <div class="who">
+      <span id="whoName">Not signed in</span>
+      <button class="link" id="changeName">Change</button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="review">Review</button>
+    <button role="tab" class="tab" data-tab="propose">Propose new</button>
+    <button role="tab" class="tab" data-tab="guide">How it works</button>
+  </nav>
+
+  <main>
+    <!-- REVIEW -->
+    <section id="tab-review" class="panel">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search text, reference or ID…" aria-label="Search">
+        <select id="fType" aria-label="Type"><option value="">All types</option><option value="QURAN">Qur'an</option><option value="HADITH">Hadith</option></select>
+        <select id="fStatus" aria-label="Status">
+          <option value="todo">Needs my review</option>
+          <option value="">All statuses</option>
+          <option value="PENDING_REVIEW">Pending (published)</option>
+          <option value="VERIFIED">Approved (published)</option>
+          <option value="REJECTED">Rejected (published)</option>
+          <option value="changes">Changes requested</option>
+          <option value="mine">My decisions (not sent)</option>
+        </select>
+        <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+        <select id="fLen" aria-label="Length"><option value="">Any length</option><option value="short">Short (fits lock screen)</option><option value="long">Long</option></select>
+      </div>
+      <div class="display" aria-label="Display options">
+        <label>Arabic font <select id="dAr"></select></label>
+        <label>Urdu font <select id="dUr"></select></label>
+        <div class="sizer" role="group" aria-label="Text size">
+          <span>Text size</span>
+          <button class="btn" id="dSmaller" aria-label="Smaller text">A−</button>
+          <button class="btn" id="dBigger" aria-label="Larger text">A+</button>
+        </div>
+        <span class="muted" id="dNote"></span>
+      </div>
+      <div id="list" class="list" aria-live="polite"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <!-- PROPOSE -->
+    <section id="tab-propose" class="panel" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2>Propose an ayah</h2>
+          <p class="muted">Text is taken verbatim from the same editions as the app (Tanzil Uthmani · Kanzul Iman · Ahmed Raza Khan). It enters review as <b>pending</b>.</p>
+          <div class="row">
+            <label>Surah <input id="pSurah" type="number" min="1" max="114" value="2"></label>
+            <label>Ayah <input id="pAyah" type="number" min="1" max="286" value="255"></label>
+            <button id="pPreview" class="btn">Preview</button>
+          </div>
+          <label>Category <select id="pCatQ"></select></label>
+          <label>Note for reviewers <input id="pNoteQ" type="text" placeholder="Why this ayah? (optional)"></label>
+          <div id="pQuranPreview" class="preview"></div>
+          <button id="pAddQ" class="btn primary">Add to my proposals</button>
+        </div>
+        <div class="card">
+          <h2>Propose a hadith</h2>
+          <p class="muted">Find it on <a href="https://hadeethenc.com/en/home" target="_blank" rel="noopener">HadeethEnc.com</a> and paste its number (from the address, e.g. <code>…/hadith/<b>5907</b></code>). It must exist in Arabic, English and Urdu with a published grade.</p>
+          <label>HadeethEnc number <input id="pHid" type="text" inputmode="numeric" placeholder="e.g. 5907"></label>
+          <label>Category <select id="pCatH"></select></label>
+          <label>Note for reviewers <input id="pNoteH" type="text" placeholder="optional"></label>
+          <div id="pHadithPreview" class="preview"></div>
+          <div class="row"><button id="pPreviewH" class="btn">Preview</button><button id="pAddH" class="btn primary">Add to my proposals</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>My proposals <span class="muted" id="propCount"></span></h2>
+        <div id="propList"></div>
+        <h3 class="mt">Proposed by others (already submitted)</h3>
+        <div id="propOthers" class="muted"></div>
+      </div>
+    </section>
+
+    <!-- GUIDE -->
+    <section id="tab-guide" class="panel" hidden>
+      <div class="card prose">
+        <h2>For reviewers</h2>
+        <ol>
+          <li>Sign in with your name and the personal secret code you received from the NOOR team. Your name is recorded with every decision.</li>
+          <li>Open <b>Review</b>. For each record, compare the Arabic with the source link, read both translations, and tick every checklist item.</li>
+          <li><b>Approve</b> (all checks ticked), <b>Needs changes</b> or <b>Reject</b> (a note is required for these two).</li>
+          <li>Your decisions are saved in this browser. When you finish a session, press <b>Download my decisions</b> and send the file to the NOOR maintainer — or upload it directly to GitHub if you have access.</li>
+        </ol>
+        <p class="muted">Approval is tied to the exact text you saw (its SHA-256 hash). If the source text ever changes, the record automatically returns to review.</p>
+        <h2>For the maintainer</h2>
+        <ol>
+          <li>Put each received file in the repository's <code>reviews/</code> folder (never edit or delete them — they are the audit trail) and push to GitHub.</li>
+          <li>The <b>Publish content</b> GitHub Action fetches proposed hadith, rebuilds the content, and republishes this site and the app feed.</li>
+          <li>The NOOR app checks the feed daily and shows newly approved records — no app update needed. Release builds show <b>only approved</b> records.</li>
+          <li>Add a reviewer with <code>node tools/content-import/add_reviewer.mjs "Full Name"</code> (prints their secret code once) and push <code>reviews/reviewers.json</code>. Remove with <code>--remove "Full Name"</code>. Every review file is digitally signed; unsigned, edited or unknown-reviewer files are ignored by the build.</li>
+        </ol>
+        <h2>Review checklist</h2>
+        <ul id="guideChecklist"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock" id="dock" hidden>
+    <span id="dockText"></span>
+    <div class="dockBtns">
+      <a id="uploadLink" class="btn" target="_blank" rel="noopener" hidden>Upload to GitHub</a>
+      <button class="btn primary" id="download">Download my decisions</button>
+    </div>
+  </div>
+
+  <dialog id="signDlg" aria-labelledby="signTitle">
+    <form id="signForm">
+      <h2 id="signTitle">Reviewer sign-in</h2>
+      <p class="muted">Only invited reviewers can review. Enter the personal secret code you received from the NOOR team.</p>
+      <label>Name <select id="signName" required></select></label>
+      <label>Secret code <input id="signCode" type="password" required placeholder="NOOR-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="current-password" spellcheck="false"></label>
+      <p id="signErr" class="err" role="alert"></p>
+      <div class="row end"><button class="btn primary" id="signBtn" type="submit">Sign in</button></div>
+      <p class="muted small">Your code never leaves this device: it creates a digital signature on your decisions, which the NOOR build verifies.</p>
+    </form>
+  </dialog>
+  <p id="lockMsg" class="lockmsg" hidden></p>
+
+  <script src="app.js"></script>
+</body>
+</html>
