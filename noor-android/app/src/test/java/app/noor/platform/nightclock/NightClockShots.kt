@@ -3,10 +3,7 @@ package app.noor.platform.nightclock
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import app.noor.domain.names.AsmaUlHusna
 import app.noor.platform.wallpaper.NightClock
@@ -32,7 +29,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = android.app.Application::class, sdk = [34], qualifiers = "w960dp-h960dp-xhdpi")
 class NightClockShots {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Before fun only() = assumeTrue(System.getProperty("noor.shots") == "true")
 
@@ -66,8 +63,15 @@ class NightClockShots {
     )
 
     private fun shot(name: String, w: Int, h: Int, m: NightClock) {
+        rule.mainClock.autoAdvance = false
         rule.setContent { NightClockFace(m, Modifier.size(w.dp, h.dp), drift = false) }
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        rule.mainClock.advanceTimeBy(3_000)
+        rule.waitForIdle()
+        // Draw the content view straight into a bitmap (captureToImage waits for a redraw that
+        // Robolectric never delivers).
+        val root = (rule.activity.findViewById<android.view.ViewGroup>(android.R.id.content)).getChildAt(0)
+        val bmp = Bitmap.createBitmap(root.width.coerceAtLeast(1), root.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { root.draw(android.graphics.Canvas(bmp)) }
         val dir = File("build/nightclock-shots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
