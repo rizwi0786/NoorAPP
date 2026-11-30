@@ -93,7 +93,7 @@ fun NamesScreen(onBack: () -> Unit) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 GlassCard(Modifier.fillMaxWidth()) {
                     Text(
-                        HADITH_AR, color = Noor.colors.gold, fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI), fontSize = 19.sp, lineHeight = 36.sp,
+                        HADITH_AR, color = Noor.colors.gold, fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), fontSize = 19.sp, lineHeight = 36.sp,
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), style = TextStyle(textDirection = TextDirection.Rtl),
                     )
                     if (lang != "ar") {
@@ -123,7 +123,7 @@ private fun NameCard(n: AllahName, lang: String) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(app.noor.domain.model.Numerals.apply(n.number.toString(), app.noor.domain.model.ClockNumerals.LOCALE, lang), style = MaterialTheme.typography.labelSmall, color = Noor.colors.gold.copy(alpha = 0.7f))
             Text(
-                n.arabic, color = Noor.colors.gold, fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI),
+                n.arabic, color = Noor.colors.gold, fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN),
                 fontSize = if (n.arabic.length > 14) 20.sp else 28.sp, lineHeight = 48.sp, textAlign = TextAlign.Center,
                 style = TextStyle(textDirection = TextDirection.Rtl),
             )
@@ -158,7 +158,7 @@ fun NameOfTheDayCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                 }
             }
             Text(
-                n.arabic, color = Noor.colors.gold, fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI),
+                n.arabic, color = Noor.colors.gold, fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN),
                 fontSize = if (n.arabic.length > 14) 22.sp else 34.sp, lineHeight = 56.sp,
                 style = TextStyle(textDirection = TextDirection.Rtl), modifier = Modifier.padding(start = 12.dp),
             )

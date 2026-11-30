@@ -296,7 +296,7 @@ private fun NameBlock(m: NightClock, u: Dp, a: Float) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 n.arabic, color = Gold.copy(alpha = 0.95f * a), fontSize = sp(u * if (n.arabic.length > 14) 26 else 36),
-                fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI), textAlign = TextAlign.Center,
+                fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), textAlign = TextAlign.Center,
                 lineHeight = sp(u * 58), style = TextStyle(textDirection = TextDirection.Rtl),
             )
             Text(n.transliteration.uppercase(), color = Soft.copy(alpha = 0.72f * a), fontSize = sp(u * 11.5f), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp, textAlign = TextAlign.Center)
@@ -354,7 +354,7 @@ private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
             val start = (m.windowStartMinute % 720) / 720f * 360f - 90f
             val sweep = m.windowMinutes / 720f * 360f
             val rr = r * 0.947f
-            drawArc(Gold.copy(alpha = 0.22f * a), start, sweep, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(r * 0.07f, cap = StrokeCap.Butt))
+            drawArc(Gold.copy(alpha = 0.3f * a), start, sweep, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(r * 0.06f, cap = StrokeCap.Butt))
         }
 
         // Minute dots.
