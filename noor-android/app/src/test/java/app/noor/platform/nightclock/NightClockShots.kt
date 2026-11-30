@@ -1,6 +1,7 @@
 package app.noor.platform.nightclock
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -65,6 +66,10 @@ class NightClockShots {
     private fun shot(name: String, w: Int, h: Int, m: NightClock) {
         rule.mainClock.autoAdvance = false
         rule.setContent { NightClockFace(m, Modifier.size(w.dp, h.dp), drift = false) }
+        save(name)
+    }
+
+    private fun save(name: String) {
         rule.mainClock.advanceTimeBy(3_000)
         rule.waitForIdle()
         // Draw the content view straight into a bitmap (captureToImage waits for a redraw that
@@ -74,6 +79,20 @@ class NightClockShots {
         rule.runOnUiThread { root.draw(android.graphics.Canvas(bmp)) }
         val dir = File("build/nightclock-shots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    // Diagnostic: the same words at several sizes, plain Text (no animation), to check mark placement.
+    @Test fun marks() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Column(Modifier.size(412.dp, 892.dp).then(Modifier.background(androidx.compose.ui.graphics.Color.Black))) {
+                for (sz in listOf(19, 28, 36, 48)) for (w in listOf("الرَّحْمَٰنُ", "الْوَدُودُ", "تَطْمَئِنُّ الْقُلُوبُ")) {
+                    androidx.compose.material3.Text(w, color = androidx.compose.ui.graphics.Color.White, fontSize = androidx.compose.ui.unit.TextUnit(sz.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
+                        fontFamily = app.noor.ui.theme.QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl))
+                }
+            }
+        }
+        save("marks")
     }
 
     @Test fun portrait() = shot("portrait", 412, 892, model())
