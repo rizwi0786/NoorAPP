@@ -27,7 +27,7 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = android.app.Application::class, sdk = [34], qualifiers = "w960dp-h960dp-xhdpi")
+@Config(application = android.app.Application::class, sdk = [35], qualifiers = "w960dp-h960dp-xhdpi")
 class NightClockShots {
     @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
