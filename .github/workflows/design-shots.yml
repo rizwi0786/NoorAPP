@@ -34,9 +34,12 @@ jobs:
       - name: Render Night Clock
         run: ./gradlew :app:testDebugUnitTest --tests "*NightClockShots*" -Pnoor.shots=true --stacktrace
       - name: Publish to design-shots branch
+        if: always()
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          mkdir -p app/build/nightclock-shots
+          cp app/build/test-results/testDebugUnitTest/*.xml app/build/nightclock-shots/ 2>/dev/null || true
           cd app/build/nightclock-shots
           git init -q
           git checkout -q -b design-shots
