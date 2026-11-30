@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.CropFree
@@ -124,6 +125,8 @@ class PreviewViewModel @Inject constructor(
     fun setMinimal(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(minimalClock = v) } }
     fun setAodReminder(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showReminder = v) } }
     fun setAodPrayer(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showNextPrayer = v) } }
+    fun setAodNames(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showNames = v) } }
+    fun setAodAnalog(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(analogLandscape = v) } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -224,15 +227,23 @@ fun AodScreen(onBack: () -> Unit, vm: PreviewViewModel = hiltViewModel()) {
     val model by app.noor.platform.nightclock.rememberNightClock(vm.nightClock, key = state.settings to state.active?.content?.id)
     val dreamIntent = remember { Intent(Settings.ACTION_DREAM_SETTINGS) }
     val hasDreams = remember { dreamIntent.resolveActivity(context.packageManager) != null }
+    var sideways by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(containerColor = Color.Transparent, topBar = { NoorTopBar(stringResource(R.string.aod_title), onBack) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    FilterChip(!sideways, { sideways = false }, { Text(stringResource(R.string.nc_upright)) })
+                    FilterChip(sideways, { sideways = true }, { Text(stringResource(R.string.nc_sideways)) })
+                }
+            }
+            item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val shape = RoundedCornerShape(28.dp)
                     app.noor.platform.nightclock.NightClockFace(
                         model,
-                        Modifier.width(240.dp).aspectRatio(9f / 19.5f).clip(RoundedCornerShape(28.dp))
-                            .border(1.dp, Noor.colors.gold.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
+                        (if (sideways) Modifier.fillMaxWidth().aspectRatio(19.5f / 9f) else Modifier.width(250.dp).aspectRatio(9f / 19.5f))
+                            .clip(shape).border(1.dp, Noor.colors.gold.copy(alpha = 0.35f), shape),
                         drift = false,
                     )
                 }
@@ -271,6 +282,8 @@ fun AodScreen(onBack: () -> Unit, vm: PreviewViewModel = hiltViewModel()) {
                     SettingSwitchRow(stringResource(R.string.aod_minimal), aod.minimalClock, { vm.setMinimal(it) }, icon = Icons.Rounded.Schedule, subtitle = stringResource(R.string.aod_minimal_desc))
                     SettingSwitchRow(stringResource(R.string.aod_reminder), aod.showReminder, { vm.setAodReminder(it) }, icon = Icons.Rounded.AutoStories)
                     SettingSwitchRow(stringResource(R.string.aod_prayer), aod.showNextPrayer, { vm.setAodPrayer(it) }, icon = Icons.Rounded.Mosque)
+                    SettingSwitchRow(stringResource(R.string.names_title), aod.showNames, { vm.setAodNames(it) }, icon = Icons.Rounded.AutoAwesome, subtitle = stringResource(R.string.nc_names_desc))
+                    SettingSwitchRow(stringResource(R.string.nc_analog), aod.analogLandscape, { vm.setAodAnalog(it); if (it) sideways = true }, icon = Icons.Rounded.Schedule, subtitle = stringResource(R.string.nc_analog_desc))
                 }
             }
             item { InfoNote(stringResource(R.string.aod_tip), icon = Icons.Rounded.Info) }

@@ -516,7 +516,6 @@
     <string name="widget_preview_verse">آج کی آیت یا حدیث حوالے کے ساتھ یہاں ظاہر ہوگی۔</string>
     <string name="widget_preview_transparent">”آج کی آیت، سیدھی آپ کے وال پیپر پر۔“</string>
     <string name="aod_minimal_desc">ہجری تاریخ، طلوع اور غروب چھپائیں۔</string>
-    <string name="nc_preview">براہ راست پیش منظر</string>
     <string name="nc_dream_name">نور نائٹ کلاک</string>
     <string name="nc_dream_title">چارجنگ کے دوران اسکرین سیور</string>
     <string name="nc_dream_desc">فون چارج ہوتے ہی خود شروع ہوتا ہے۔ اسکرین سیور کی ترتیبات میں ”نور نائٹ کلاک“ منتخب کریں اور اسے چارجنگ کے دوران شروع ہونے پر سیٹ کریں۔</string>
@@ -528,4 +527,15 @@
     <string name="nc_dimmer">مدھم</string>
     <string name="nc_brighter">روشن</string>
     <string name="nc_exit">باہر</string>
+    <string name="names_title">اللہ کے ۹۹ نام</string>
+    <string name="names_today">آج کا اسمِ حسنیٰ</string>
+    <string name="names_all">تمام ۹۹ نام</string>
+    <string name="names_search">نام یا معنی تلاش کریں</string>
+    <string name="names_hadith">”اللہ کے ننانوے نام ہیں، ایک کم سو؛ جو انہیں یاد کرے گا وہ جنت میں داخل ہوگا۔“</string>
+    <string name="names_source">صحیح بخاری ۲۷۳۶ · صحیح مسلم ۲۶۷۷۔ ناموں کی فہرست جامع ترمذی ۳۵۰۷ کے مطابق ہے۔</string>
+    <string name="nc_names_desc">ہر ۳ منٹ بعد نیا نام، معنی کے ساتھ۔</string>
+    <string name="nc_analog">آڑا رکھنے پر اسلامی سوئیوں والی گھڑی</string>
+    <string name="nc_analog_desc">خطاطی میں ”اللہ“، ستاروں والے گھنٹوں کے نشان، اور موجودہ نماز کا وقت سنہری قوس میں۔</string>
+    <string name="nc_upright">سیدھا</string>
+    <string name="nc_sideways">آڑا</string>
 </resources>

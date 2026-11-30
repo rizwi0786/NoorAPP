@@ -83,6 +83,7 @@ object Routes {
     const val CLOCK = "clock"
     const val PREVIEW = "preview"
     const val AOD = "aod"
+    const val NAMES = "names"
 
     fun wallpaper(id: String) = "wallpaper/$id"
     fun reminder(id: String) = "reminder/$id"
@@ -174,6 +175,7 @@ fun NoorApp(settings: AppSettings) {
                                     onOpenContentSettings = { nav.navigate(Routes.ROTATION) },
                                     onOpenPreview = { nav.navigate(Routes.PREVIEW) },
                                     onOpenAod = { nav.navigate(Routes.AOD) },
+                                    onOpenNames = { nav.navigate(Routes.NAMES) },
                                     onOpenPrayer = { goTo(Routes.PRAYER) },
                                     onOpenReminder = { nav.navigate(Routes.reminder(it)) },
                                 )
@@ -208,6 +210,7 @@ fun NoorApp(settings: AppSettings) {
                     composable(Routes.CLOCK) { ClockStudioScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.PREVIEW) { LockPreviewScreen(onBack = { nav.popBackStack() }, onOpenClock = { nav.navigate(Routes.CLOCK) }) }
                     composable(Routes.AOD) { AodScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.NAMES) { app.noor.feature.names.NamesScreen(onBack = { nav.popBackStack() }) }
                 }
             }
         }

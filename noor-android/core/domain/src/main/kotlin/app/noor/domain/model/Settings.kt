@@ -58,4 +58,8 @@ data class AodPreferences(
     val minimalClock: Boolean = true,
     val showReminder: Boolean = true,
     val showNextPrayer: Boolean = true,
+    /** Night Clock: one of the 99 Names of Allah, changing every few minutes. */
+    val showNames: Boolean = true,
+    /** Night Clock: Islamic analog clock when the phone lies sideways. */
+    val analogLandscape: Boolean = true,
 )

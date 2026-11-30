@@ -56,6 +56,12 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { t ->
+            val shots = (project.findProperty("noor.shots") ?: "false").toString()
+            t.systemProperty("noor.shots", shots)
+            if (shots != "true") t.exclude("**/NightClockShots*")
+        }
     }
 }
 
@@ -113,6 +119,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.truth)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Off-device screenshots of the Night Clock (run with -Pnoor.shots=true).
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)

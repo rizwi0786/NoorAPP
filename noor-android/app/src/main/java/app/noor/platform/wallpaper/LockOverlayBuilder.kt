@@ -78,15 +78,35 @@ class LockOverlayBuilder @Inject constructor(
         val tl = s.content.translationLanguage
         val lang = s.lockTextLanguage.resolve(tl)
         val numerals = s.clock.numerals
+        fun digits(x: String) = Numerals.apply(x, numerals, lang)
         val is24 = s.clock.use24Hour ?: android.text.format.DateFormat.is24HourFormat(context)
-        val digits = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(now)
+        val clock = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(now)
         val date = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale(lang)).format(now)
         val hijri = if (!aod.minimalClock) {
             val h = app.noor.data.hijri.HijriDates.resolve(now.toLocalDate(), s.clock.hijriCalendar, s.clock.hijriOffsetDays)
             "${h.day} ${app.noor.data.hijri.HijriDates.monthName(h.month, lang)} ${h.year}${app.noor.data.hijri.HijriDates.yearSuffix(lang)}"
         } else null
+
+        // Prayer: the ongoing period plus the whole day as a strip (and as marks on the analog dial).
+        val res = localized(lang)
+        val day = now.toLocalDate()
+        val today = if (aod.showNextPrayer) prayers.schedule(day) else null
+        val current = today?.let { PrayerTimeCalculator.currentPrayer(it, prayers.schedule(day.plusDays(1)), now.toInstant(), prayers.schedule(day.minusDays(1))) }
         val prayer = if (aod.showNextPrayer) prayerPanel(now, lang, numerals, s.clock.use24Hour, live = true)
             ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it } else null
+        val strip = today?.times.orEmpty().filter { it.name != PrayerName.SUNRISE }.map { t ->
+            NightPrayer(
+                name = res.getString(label(t.name)),
+                time = digits(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(t.time)),
+                minuteOfDay = t.time.hour * 60 + t.time.minute,
+                current = current?.name == t.name,
+            )
+        }
+        val window = current?.let {
+            val start = it.start.withZoneSameInstant(now.zone)
+            val minutes = Duration.between(it.start, it.end).toMinutes().toInt().coerceIn(0, 720)
+            (start.hour * 60 + start.minute) to minutes
+        }
 
         var arabic: String? = null
         var translation: String? = null
@@ -98,26 +118,40 @@ class LockOverlayBuilder @Inject constructor(
                 val t = c.translation(tl)?.text?.takeIf { tl != ContentLanguage.ARABIC }
                 // Never cut sacred text: drop the Arabic for long items, and show only the reference if
                 // even the translation is too long for a glanceable screen (same rule as the lock card).
-                translation = t?.takeIf { it.length <= 360 }
-                arabic = c.arabicForDisplay.takeIf { s.content.showArabic && it.length <= 240 && (t == null || t.length <= 200) }
-                if (arabic == null && translation == null && tl == ContentLanguage.ARABIC && c.arabicForDisplay.length <= 360) arabic = c.arabicForDisplay
+                translation = t?.takeIf { it.length <= 300 }
+                arabic = c.arabicForDisplay.takeIf { s.content.showArabic && it.length <= 200 && (t == null || t.length <= 160) }
+                if (arabic == null && translation == null && tl == ContentLanguage.ARABIC && c.arabicForDisplay.length <= 300) arabic = c.arabicForDisplay
                 reference = WallpaperRepositoryImpl.referenceLabel(c, tl)
             }
         }
+
+        val epochMinute = now.toEpochSecond() / 60
+        val name = if (aod.showNames) app.noor.domain.names.AsmaUlHusna.forEpochMinute(epochMinute) else null
         return NightClock(
-            time = Numerals.apply(digits, numerals, lang),
+            time = digits(clock),
             amPm = if (is24) null else DateTimeFormatter.ofPattern("a", Locale(lang)).format(now),
-            date = Numerals.apply(date, numerals, lang),
-            hijri = hijri?.let { Numerals.apply(it, numerals, lang) },
+            hour = now.hour,
+            minute = now.minute,
+            date = digits(date),
+            hijri = hijri?.let { digits(it) },
             prayer = prayer,
+            prayers = strip,
+            windowStartMinute = window?.first,
+            windowMinutes = window?.second,
             arabic = arabic,
             arabicFont = arabicFont,
             translation = translation,
             translationFont = if (tl == ContentLanguage.URDU) s.quoteFonts.urdu else s.quoteFonts.english,
             translationRtl = tl == ContentLanguage.URDU,
             reference = reference,
+            name = name,
+            nameMeaning = name?.meaning(lang),
+            nameNumber = name?.let { digits("${it.number} / 99") },
+            dialNumerals = listOf(12, 3, 6, 9).map { digits(it.toString()) },
             rtl = lang != "en",
             amoled = aod.amoledBlack,
+            analogLandscape = aod.analogLandscape,
+            epochMinute = epochMinute,
         )
     }
 
@@ -187,15 +221,31 @@ class LockOverlayBuilder @Inject constructor(
 data class NightClock(
     val time: String,
     val amPm: String?,
+    val hour: Int,
+    val minute: Int,
     val date: String,
     val hijri: String?,
     val prayer: PrayerPanel?,
+    /** Fajr … Isha for today (sunrise excluded). */
+    val prayers: List<NightPrayer>,
+    /** The ongoing prayer period, as minute-of-day start and length (for the arc on the analog dial). */
+    val windowStartMinute: Int?,
+    val windowMinutes: Int?,
     val arabic: String?,
     val arabicFont: app.noor.ui.theme.QuoteFont,
     val translation: String?,
     val translationFont: app.noor.ui.theme.QuoteFont,
     val translationRtl: Boolean,
     val reference: String?,
+    val name: app.noor.domain.names.AllahName?,
+    val nameMeaning: String?,
+    val nameNumber: String?,
+    /** "12", "3", "6", "9" in the user's digits. */
+    val dialNumerals: List<String>,
     val rtl: Boolean,
     val amoled: Boolean,
+    val analogLandscape: Boolean,
+    val epochMinute: Long,
 )
+
+data class NightPrayer(val name: String, val time: String, val minuteOfDay: Int, val current: Boolean)

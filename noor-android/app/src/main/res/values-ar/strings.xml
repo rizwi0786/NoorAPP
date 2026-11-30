@@ -516,7 +516,6 @@
     <string name="widget_preview_verse">تظهر هنا آية أو حديث اليوم مع المرجع.</string>
     <string name="widget_preview_transparent">«آية يومك، مباشرة على خلفيتك.»</string>
     <string name="aod_minimal_desc">إخفاء التاريخ الهجري والشروق والغروب.</string>
-    <string name="nc_preview">معاينة مباشرة</string>
     <string name="nc_dream_name">ساعة نور الليلية</string>
     <string name="nc_dream_title">شاشة توقف أثناء الشحن</string>
     <string name="nc_dream_desc">تبدأ تلقائيًا عند شحن الهاتف. في إعدادات شاشة التوقف اختر «ساعة نور الليلية» واجعلها تبدأ أثناء الشحن.</string>
@@ -528,4 +527,15 @@
     <string name="nc_dimmer">أخفت</string>
     <string name="nc_brighter">أسطع</string>
     <string name="nc_exit">خروج</string>
+    <string name="names_title">أسماء الله الحسنى</string>
+    <string name="names_today">اسم اليوم من أسماء الله الحسنى</string>
+    <string name="names_all">الأسماء التسعة والتسعون</string>
+    <string name="names_search">ابحث عن اسم أو معنى</string>
+    <string name="names_hadith">إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة.</string>
+    <string name="names_source">صحيح البخاري ٢٧٣٦ · صحيح مسلم ٢٦٧٧. الأسماء على رواية جامع الترمذي ٣٥٠٧.</string>
+    <string name="nc_names_desc">اسم جديد كل ٣ دقائق مع معناه.</string>
+    <string name="nc_analog">ساعة عقارب إسلامية عند الوضع الأفقي</string>
+    <string name="nc_analog_desc">«الله» بالخط العربي، وعلامات الساعات نجوم، ووقت الصلاة الحالية قوس ذهبي.</string>
+    <string name="nc_upright">عمودي</string>
+    <string name="nc_sideways">أفقي</string>
 </resources>

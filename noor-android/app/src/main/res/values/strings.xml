@@ -516,7 +516,6 @@
     <string name="widget_preview_verse">Your daily Qur’an verse or Hadith appears here, with its reference.</string>
     <string name="widget_preview_transparent">“Your daily verse, right on your wallpaper.”</string>
     <string name="aod_minimal_desc">Hide the Hijri date, sunrise and sunset.</string>
-    <string name="nc_preview">Live preview</string>
     <string name="nc_dream_name">NOOR Night Clock</string>
     <string name="nc_dream_title">Screensaver while charging</string>
     <string name="nc_dream_desc">Starts by itself when the phone charges. In Screen saver settings choose “NOOR Night Clock” and set it to start while charging.</string>
@@ -528,4 +527,15 @@
     <string name="nc_dimmer">Dimmer</string>
     <string name="nc_brighter">Brighter</string>
     <string name="nc_exit">Exit</string>
+    <string name="names_title">99 Names of Allah</string>
+    <string name="names_today">Name of Allah for today</string>
+    <string name="names_all">All 99 Names</string>
+    <string name="names_search">Search a name or meaning</string>
+    <string name="names_hadith">“Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.”</string>
+    <string name="names_source">Sahih al-Bukhari 2736 · Sahih Muslim 2677. The list follows Jami‘ at-Tirmidhi 3507.</string>
+    <string name="nc_names_desc">A new Name every 3 minutes, with its meaning.</string>
+    <string name="nc_analog">Islamic analog clock when sideways</string>
+    <string name="nc_analog_desc">“Allah” in calligraphy, star hour marks, and the current prayer time as a gold arc.</string>
+    <string name="nc_upright">Upright</string>
+    <string name="nc_sideways">Sideways</string>
 </resources>

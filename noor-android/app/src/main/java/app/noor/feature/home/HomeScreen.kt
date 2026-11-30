@@ -161,6 +161,7 @@ fun HomeScreen(
     onOpenContentSettings: () -> Unit,
     onOpenPreview: () -> Unit,
     onOpenAod: () -> Unit,
+    onOpenNames: () -> Unit,
     onOpenPrayer: () -> Unit,
     onOpenReminder: (String) -> Unit,
     vm: HomeViewModel = hiltViewModel(),
@@ -317,6 +318,8 @@ fun HomeScreen(
                 }
             }
         }
+
+        item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
 
         // Quick actions (S04)
         item {
