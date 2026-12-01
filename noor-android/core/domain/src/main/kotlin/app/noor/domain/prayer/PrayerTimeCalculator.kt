@@ -4,6 +4,8 @@ import app.noor.domain.model.AsrSchool
 import app.noor.domain.model.CalculationMethod
 import app.noor.domain.model.HighLatitudeRule
 import app.noor.domain.model.CurrentPrayer
+import app.noor.domain.model.Forenoon
+import app.noor.domain.model.ForenoonTimes
 import app.noor.domain.model.NextPrayer
 import app.noor.domain.model.PrayerCalculationPreferences
 import app.noor.domain.model.PrayerDaySchedule
@@ -71,7 +73,7 @@ object PrayerTimeCalculator {
     }
 
     /**
-     * The ongoing period at [now] (sunrise counts as its own period, ending at Dhuhr).
+     * The ongoing period at [now]. Between sunrise and Dhuhr it is one of the Hanafi [Forenoon] periods.
      * Before today's Fajr it is still last night's Isha; [yesterday] gives its exact start
      * (otherwise today's Isha − 1 day is used, which differs by about a minute).
      */
@@ -87,7 +89,41 @@ object PrayerTimeCalculator {
         val end = all.getOrNull(idx + 1)?.time
             ?: today.times.firstOrNull { it.name == PrayerName.FAJR }?.time?.plusDays(if (started.time.toLocalDate() == today.date) 1 else 2)
             ?: return null
+        if (started.name == PrayerName.SUNRISE) {
+            val day = listOfNotNull(yesterday, today, tomorrow).firstOrNull { d -> d.times.any { it.name == PrayerName.SUNRISE && it.time == started.time } }
+            val f = day?.let { forenoon(it) }
+            if (f != null) {
+                return when {
+                    now.isBefore(f.ishraq.toInstant()) -> CurrentPrayer(started.name, started.time, f.ishraq, Forenoon.BEFORE_ISHRAQ)
+                    now.isBefore(f.chasht.toInstant()) -> CurrentPrayer(started.name, f.ishraq, f.chasht, Forenoon.ISHRAQ)
+                    now.isBefore(f.dahwaKubra.toInstant()) -> CurrentPrayer(started.name, f.chasht, f.dahwaKubra, Forenoon.CHASHT)
+                    else -> CurrentPrayer(started.name, f.dahwaKubra, end, Forenoon.ZAWAL)
+                }
+            }
+        }
         return CurrentPrayer(started.name, started.time, end)
+    }
+
+    /** Ishraq starts this long after sunrise (common Hanafi timetables). */
+    const val ISHRAQ_AFTER_SUNRISE_MINUTES = 20L
+
+    /**
+     * Hanafi forenoon times. The shari day (nahar shar'i) runs from Fajr (subh sadiq) to sunset
+     * (Maghrib): Chasht (the preferred Duha time) starts once a quarter of it has passed, and
+     * Dahwa-e-Kubra, its midpoint, begins the makruh time that lasts until zawal / Dhuhr.
+     */
+    fun forenoon(day: PrayerDaySchedule): ForenoonTimes? {
+        fun t(n: PrayerName) = day.times.firstOrNull { it.name == n }?.time
+        val fajr = t(PrayerName.FAJR) ?: return null
+        val sunrise = t(PrayerName.SUNRISE) ?: return null
+        val dhuhr = t(PrayerName.DHUHR) ?: return null
+        val maghrib = t(PrayerName.MAGHRIB) ?: return null
+        val nahar = java.time.Duration.between(fajr, maghrib)
+        if (nahar.isNegative || !sunrise.isBefore(dhuhr)) return null
+        val dahwa = fajr.plus(nahar.dividedBy(2)).let { if (it.isAfter(dhuhr)) dhuhr else it }
+        val ishraq = sunrise.plusMinutes(ISHRAQ_AFTER_SUNRISE_MINUTES).let { if (it.isAfter(dahwa)) dahwa else it }
+        val chasht = fajr.plus(nahar.dividedBy(4)).let { if (it.isBefore(ishraq)) ishraq else if (it.isAfter(dahwa)) dahwa else it }
+        return ForenoonTimes(ishraq, chasht, dahwa)
     }
 
     /** Next entry after [now] using today's and tomorrow's schedules. */

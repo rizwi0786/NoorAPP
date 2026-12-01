@@ -135,4 +135,39 @@ class PrayerTimeCalculatorTest {
         // Without tomorrow, Isha still ends at (approximately) the next Fajr.
         assertThat(PrayerTimeCalculator.currentPrayer(today, null, lateNight)!!.end.toLocalDate()).isEqualTo(LocalDate.of(2024, 6, 22))
     }
+
+    @Test
+    fun forenoon_showsIshraqAndChasht_neverSunrise() {
+        val today = makkah()
+        val tomorrow = PrayerTimeCalculator.calculate(LocalDate.of(2024, 6, 22), 21.4225, 39.8262, makkahZone, PrayerCalculationPreferences(method = CalculationMethod.UMM_AL_QURA), "Makkah")!!
+        val f = PrayerTimeCalculator.forenoon(today)!!
+        val sunrise = today.time(PrayerName.SUNRISE)
+        val fajr = today.time(PrayerName.FAJR)
+        val maghrib = today.time(PrayerName.MAGHRIB)
+        assertThat(f.ishraq).isEqualTo(sunrise.plusMinutes(20))
+        assertThat(f.chasht).isEqualTo(fajr.plus(Duration.between(fajr, maghrib).dividedBy(4)))
+        assertThat(f.dahwaKubra).isEqualTo(fajr.plus(Duration.between(fajr, maghrib).dividedBy(2)))
+        assertThat(f.dahwaKubra).isLessThan(today.time(PrayerName.DHUHR))
+
+        fun at(t: java.time.ZonedDateTime) = PrayerTimeCalculator.currentPrayer(today, tomorrow, t.toInstant())!!
+        at(sunrise.plusMinutes(5)).let {
+            assertThat(it.forenoon).isEqualTo(app.noor.domain.model.Forenoon.BEFORE_ISHRAQ)
+            assertThat(it.upcoming).isTrue()
+            assertThat(it.end).isEqualTo(f.ishraq)
+        }
+        at(f.ishraq.plusMinutes(1)).let {
+            assertThat(it.forenoon).isEqualTo(app.noor.domain.model.Forenoon.ISHRAQ)
+            assertThat(it.start).isEqualTo(f.ishraq); assertThat(it.end).isEqualTo(f.chasht)
+        }
+        at(f.chasht.plusMinutes(1)).let {
+            assertThat(it.forenoon).isEqualTo(app.noor.domain.model.Forenoon.CHASHT)
+            assertThat(it.end).isEqualTo(f.dahwaKubra)
+        }
+        at(f.dahwaKubra.plusMinutes(1)).let {
+            assertThat(it.forenoon).isEqualTo(app.noor.domain.model.Forenoon.ZAWAL)
+            assertThat(it.upcoming).isTrue()
+            assertThat(it.end).isEqualTo(today.time(PrayerName.DHUHR))
+        }
+        assertThat(at(today.time(PrayerName.DHUHR).plusMinutes(1)).forenoon).isNull()
+    }
 }

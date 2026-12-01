@@ -164,6 +164,9 @@
     <string name="prayer_maghrib">مغرب</string>
     <string name="prayer_isha">عشاء</string>
     <string name="prayer_sunrise_note">فجر کا وقت ختم</string>
+    <string name="prayer_ishraq">اشراق</string>
+    <string name="prayer_chasht">چاشت</string>
+    <string name="prayer_starts">%1$s شروع</string>
     <string name="prayer_next">اگلی</string>
     <string name="prayer_in">%1$s میں</string>
     <string name="prayer_today">آج</string>

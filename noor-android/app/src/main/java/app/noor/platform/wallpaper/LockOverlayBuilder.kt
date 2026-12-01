@@ -3,6 +3,9 @@ package app.noor.platform.wallpaper
 import android.content.Context
 import android.content.res.Configuration
 import app.noor.R
+import app.noor.ui.util.iconName
+import app.noor.ui.util.stateRes
+import app.noor.ui.util.titleRes
 import app.noor.data.prefs.SettingsRepository
 import app.noor.data.repository.WallpaperRepositoryImpl
 import app.noor.domain.model.ClockNumerals
@@ -93,17 +96,7 @@ class LockOverlayBuilder @Inject constructor(
         val today = if (aod.showNextPrayer) prayers.schedule(day) else null
         val current = today?.let { PrayerTimeCalculator.currentPrayer(it, prayers.schedule(day.plusDays(1)), now.toInstant(), prayers.schedule(day.minusDays(1))) }
         val prayer = if (aod.showNextPrayer) prayerPanel(now, lang, numerals, s.clock.use24Hour, live = true)
-            ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it }
-            ?.let { p ->
-                // Sunrise is not a prayer: between sunrise and Dhuhr show "Next · Dhuhr · in 3h 12m" instead.
-                if (current?.name != PrayerName.SUNRISE) p else p.copy(
-                    label = res.getString(R.string.prayer_next),
-                    name = res.getString(label(PrayerName.DHUHR)),
-                    icon = icon(PrayerName.DHUHR),
-                    countdown = p.countdown?.let { cd -> String.format(Locale.US, res.getString(R.string.prayer_in), cd) },
-                    countdownCaption = null,
-                )
-            } else null
+            ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it } else null
         val strip = today?.times.orEmpty().filter { it.name != PrayerName.SUNRISE }.map { t ->
             NightPrayer(
                 name = res.getString(label(t.name)),
@@ -177,14 +170,16 @@ class LockOverlayBuilder @Inject constructor(
         val is24 = use24 ?: android.text.format.DateFormat.is24HourFormat(context)
         fun time(t: ZonedDateTime) = formatTime(t, is24, lang, numerals)
         val sun = prayers.sunTimes(date)
+        // Between sunrise and Dhuhr: Ishraq / Chasht, or "Next" in the makruh stretches (never "Sunrise").
+        val cd = if (live) countdown(current.remaining(now.toInstant()), res, lang, numerals) else null
         return PrayerPanel(
-            label = res.getString(R.string.lock_now),
-            name = res.getString(label(current.name)),
-            icon = icon(current.name),
-            range = "${time(current.start)} – ${time(current.end)}",
+            label = res.getString(current.stateRes()),
+            name = res.getString(current.titleRes()),
+            icon = icon(current.iconName),
+            range = if (current.upcoming) res.getString(R.string.prayer_starts, time(current.end)) else "${time(current.start)} – ${time(current.end)}",
             progress = if (live) current.progress(now.toInstant()) else null,
-            countdown = if (live) countdown(current.remaining(now.toInstant()), res, lang, numerals) else null,
-            countdownCaption = if (live) res.getString(R.string.lock_left_word) else null,
+            countdown = if (current.upcoming) cd?.let { res.getString(R.string.prayer_in, it) } else cd,
+            countdownCaption = if (live && !current.upcoming) res.getString(R.string.lock_left_word) else null,
             sunrise = sun?.let { res.getString(R.string.prayer_sunrise) + "  " + time(it.sunrise) },
             sunset = sun?.let { res.getString(R.string.sun_sunset) + "  " + time(it.sunset) },
             rtl = lang != "en",

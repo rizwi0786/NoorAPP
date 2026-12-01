@@ -150,13 +150,16 @@ object NoorWidgets {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { updateAll(context.applicationContext) }
     }
 
-    /** At each prayer time: widgets advance to the next prayer and a static lock wallpaper re-renders its prayer line. */
+    /** At each prayer time (and forenoon boundary): widgets advance to the next prayer and a static lock wallpaper re-renders its prayer line. */
     private suspend fun scheduleNextBoundary(context: Context) {
         val prayers = context.widgetDeps().prayers()
         val today = prayers.schedule(LocalDate.now()) ?: return
         val tomorrow = prayers.schedule(LocalDate.now().plusDays(1))
-        val next = (today.times + tomorrow?.times.orEmpty())
-            .map { it.time.toInstant() }
+        // Also the Ishraq / Chasht / Dahwa-e-Kubra boundaries, so the forenoon period stays current.
+        val forenoon = listOfNotNull(today, tomorrow).mapNotNull { PrayerTimeCalculator.forenoon(it) }
+            .flatMap { listOf(it.ishraq, it.chasht, it.dahwaKubra) }
+        val next = (today.times.map { it.time } + tomorrow?.times.orEmpty().map { it.time } + forenoon)
+            .map { it.toInstant() }
             .filter { it.isAfter(Instant.now()) }
             .minOrNull() ?: return
         val alarm = context.getSystemService(AlarmManager::class.java) ?: return

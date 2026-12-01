@@ -8,6 +8,8 @@ import app.noor.domain.model.ClockFont
 import app.noor.domain.model.ClockNumerals
 import app.noor.domain.model.ClockStyle
 import app.noor.domain.model.HighLatitudeRule
+import app.noor.domain.model.CurrentPrayer
+import app.noor.domain.model.Forenoon
 import app.noor.domain.model.PrayerName
 import app.noor.domain.model.ReviewStatus
 import app.noor.domain.model.RotationInterval
@@ -21,6 +23,27 @@ import app.noor.domain.model.WallpaperCategory
     PrayerName.MAGHRIB -> R.string.prayer_maghrib
     PrayerName.ISHA -> R.string.prayer_isha
 }
+
+/** Name of the ongoing period; between sunrise and Dhuhr: Ishraq / Chasht, or Dhuhr when it is next. */
+@StringRes fun CurrentPrayer.titleRes(): Int = when (forenoon) {
+    Forenoon.BEFORE_ISHRAQ, Forenoon.ISHRAQ -> R.string.prayer_ishraq
+    Forenoon.CHASHT -> R.string.prayer_chasht
+    Forenoon.ZAWAL -> R.string.prayer_dhuhr
+    null -> name.label()
+}
+
+/** "Now", or "Next" in the makruh stretches (see [CurrentPrayer.upcoming]). */
+@StringRes fun CurrentPrayer.stateRes(): Int = if (upcoming) R.string.prayer_next else R.string.lock_now
+
+/** Which prayer icon fits: sunrise-like for Ishraq, sun for Chasht and Dhuhr. */
+val CurrentPrayer.iconName: PrayerName get() = when (forenoon) {
+    Forenoon.BEFORE_ISHRAQ, Forenoon.ISHRAQ -> PrayerName.SUNRISE
+    Forenoon.CHASHT, Forenoon.ZAWAL -> PrayerName.DHUHR
+    null -> name
+}
+
+/** The time shown with the name: when an upcoming one starts, else when this one started. */
+val CurrentPrayer.shownTime: java.time.ZonedDateTime get() = if (upcoming) end else start
 
 @StringRes fun CalculationMethod.label(): Int = when (this) {
     CalculationMethod.MUSLIM_WORLD_LEAGUE -> R.string.method_mwl

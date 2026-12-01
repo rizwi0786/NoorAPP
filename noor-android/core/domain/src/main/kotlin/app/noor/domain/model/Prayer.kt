@@ -81,7 +81,19 @@ data class PrayerDaySchedule(
  * The ongoing period: the latest entry (prayer or sunrise) that has started, and when it ends
  * (the following entry). E.g. between Dhuhr and Asr → DHUHR, start = Dhuhr, end = Asr.
  */
-data class CurrentPrayer(val name: PrayerName, val start: ZonedDateTime, val end: ZonedDateTime) {
+data class CurrentPrayer(
+    val name: PrayerName,
+    val start: ZonedDateTime,
+    val end: ZonedDateTime,
+    /** Set between sunrise and Dhuhr (then [name] is SUNRISE): which forenoon period is shown instead. */
+    val forenoon: Forenoon? = null,
+) {
+    /**
+     * True in the two forbidden (makruh) stretches, where the screen shows what comes next and when
+     * it starts ([end]) instead of an ongoing prayer: Ishraq after sunrise, Dhuhr after Dahwa-e-Kubra.
+     */
+    val upcoming: Boolean get() = forenoon == Forenoon.BEFORE_ISHRAQ || forenoon == Forenoon.ZAWAL
+
     /** 0..1 elapsed fraction of the period. */
     fun progress(now: java.time.Instant): Float {
         val total = java.time.Duration.between(start.toInstant(), end.toInstant()).seconds.coerceAtLeast(1)
@@ -91,6 +103,18 @@ data class CurrentPrayer(val name: PrayerName, val start: ZonedDateTime, val end
     fun remaining(now: java.time.Instant): java.time.Duration =
         java.time.Duration.between(now, end.toInstant()).let { if (it.isNegative) java.time.Duration.ZERO else it }
 }
+
+/**
+ * Hanafi periods between sunrise and Dhuhr, shown instead of "Sunrise" (which is not a prayer):
+ *  - BEFORE_ISHRAQ: sunrise → Ishraq (makruh; shows "Next · Ishraq")
+ *  - ISHRAQ:        Ishraq → Chasht
+ *  - CHASHT:        Chasht (Duha) → Dahwa-e-Kubra
+ *  - ZAWAL:         Dahwa-e-Kubra → Dhuhr (makruh; shows "Next · Dhuhr")
+ */
+enum class Forenoon { BEFORE_ISHRAQ, ISHRAQ, CHASHT, ZAWAL }
+
+/** The forenoon boundaries of one day, see [Forenoon]. */
+data class ForenoonTimes(val ishraq: ZonedDateTime, val chasht: ZonedDateTime, val dahwaKubra: ZonedDateTime)
 
 /** The next upcoming entry (prayer or sunrise) relative to [now]. */
 data class NextPrayer(val prayer: PrayerTime, val previous: PrayerTime?)

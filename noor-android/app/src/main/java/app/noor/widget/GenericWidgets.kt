@@ -46,6 +46,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import app.noor.MainActivity
 import app.noor.R
+import app.noor.ui.util.iconName
+import app.noor.ui.util.shownTime
+import app.noor.ui.util.stateRes
+import app.noor.ui.util.titleRes
 import app.noor.domain.model.PrayerName
 
 // ---- Generic (Material You) design -------------------------------------------------------------
@@ -170,13 +174,13 @@ private fun NextPrayerCardContent(context: Context, d: WidgetData) {
     Card {
         Column(GlanceModifier.fillMaxSize()) {
             val cur = d.current
-            Header(cur?.let { prayerIcon(it.name) } ?: R.drawable.ic_wp_sun, context.getString(R.string.lock_now))
+            Header(cur?.let { prayerIcon(it.iconName) } ?: R.drawable.ic_wp_sun, context.getString(cur?.stateRes() ?: R.string.lock_now))
             Spacer(GlanceModifier.defaultWeight())
             if (cur == null) {
                 Text(context.getString(R.string.home_prayer_setup), style = ts(13, GlanceTheme.colors.onSurfaceVariant))
             } else {
-                Text(label(context, cur.name), style = ts(24, GlanceTheme.colors.onSurface, bold = true), maxLines = 1)
-                Text(d.time(cur.start) + " – " + d.time(cur.end), style = ts(13, GlanceTheme.colors.onSurfaceVariant), maxLines = 1)
+                Text(context.getString(cur.titleRes()), style = ts(24, GlanceTheme.colors.onSurface, bold = true), maxLines = 1)
+                Text(if (cur.upcoming) context.getString(R.string.prayer_starts, d.time(cur.end)) else d.time(cur.start) + " – " + d.time(cur.end), style = ts(13, GlanceTheme.colors.onSurfaceVariant), maxLines = 1)
                 Spacer(GlanceModifier.height(4.dp))
                 AndroidRemoteViews(genericCountdown(context, cur.end, 15f))
             }
@@ -290,7 +294,7 @@ private fun DashboardCardContent(context: Context, d: WidgetData) {
                 val cur = d.current
                 if (cur != null) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(label(context, cur.name) + " · " + d.time(cur.start), style = ts(14, GlanceTheme.colors.onSurface, bold = true), maxLines = 1)
+                        Text(context.getString(cur.titleRes()) + " · " + d.time(cur.shownTime), style = ts(14, GlanceTheme.colors.onSurface, bold = true), maxLines = 1)
                         AndroidRemoteViews(genericCountdown(context, cur.end, 12f))
                     }
                 }

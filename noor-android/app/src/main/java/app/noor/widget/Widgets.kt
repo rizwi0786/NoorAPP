@@ -48,6 +48,8 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.noor.MainActivity
 import app.noor.R
+import app.noor.ui.util.shownTime
+import app.noor.ui.util.titleRes
 import app.noor.domain.model.ContentLanguage
 import app.noor.domain.model.ContentType
 import app.noor.domain.model.PrayerName
@@ -240,11 +242,11 @@ private fun NextPrayerContent(context: Context, d: WidgetData) {
             if (cur == null) {
                 Label(context.getString(R.string.lock_now)); Spacer(GlanceModifier.height(8.dp)); NoLocation(context); return@Column
             }
-            Label(prayerLabel(context, cur.name), Gold)
+            Label(context.getString(cur.titleRes()), Gold)
             Spacer(GlanceModifier.defaultWeight())
-            val (digits, ampm) = d.dotTime(cur.start)
+            val (digits, ampm) = d.dotTime(cur.shownTime)
             Row(verticalAlignment = Alignment.Bottom) {
-                DotText(digits, 40.dp, description = d.time(cur.start))
+                DotText(digits, 40.dp, description = d.time(cur.shownTime))
                 if (ampm != null) { Spacer(GlanceModifier.width(4.dp)); Text(ampm, style = style(11.sp, Grey)) }
             }
             Spacer(GlanceModifier.height(4.dp))
@@ -300,11 +302,11 @@ private fun DashboardContent(context: Context, d: WidgetData) {
                 if (cur == null) {
                     Label(context.getString(R.string.lock_now)); Spacer(GlanceModifier.height(8.dp)); NoLocation(context)
                 } else {
-                    Label(prayerLabel(context, cur.name), Gold)
+                    Label(context.getString(cur.titleRes()), Gold)
                     Spacer(GlanceModifier.defaultWeight())
-                    val (digits, ampm) = d.dotTime(cur.start)
+                    val (digits, ampm) = d.dotTime(cur.shownTime)
                     Row(verticalAlignment = Alignment.Bottom) {
-                        DotText(digits, 40.dp, description = d.time(cur.start))
+                        DotText(digits, 40.dp, description = d.time(cur.shownTime))
                         if (ampm != null) { Spacer(GlanceModifier.width(4.dp)); Text(ampm, style = style(11.sp, Grey)) }
                     }
                     Spacer(GlanceModifier.height(2.dp))

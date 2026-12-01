@@ -77,6 +77,9 @@ import app.noor.ui.util.TimeFmt
 import app.noor.ui.util.currentLanguage
 import app.noor.ui.util.currentLocale
 import app.noor.ui.util.label
+import app.noor.ui.util.iconName
+import app.noor.ui.util.stateRes
+import app.noor.ui.util.titleRes
 import app.noor.ui.util.rememberNow
 import java.time.Duration
 
@@ -232,11 +235,12 @@ fun CurrentPrayerHero(current: app.noor.domain.model.CurrentPrayer, now: java.ti
     val progress = current.progress(now.toInstant())
     val gold = Noor.colors.gold
     val track = MaterialTheme.colorScheme.outlineVariant
-    val label = stringResource(current.name.label())
+    val label = stringResource(current.titleRes())
     val locale = currentLocale()
     val use24 = is24Hour(null)
-    val range = TimeFmt.shortTime(current.start, use24, lang, locale) + " – " + TimeFmt.shortTime(current.end, use24, lang, locale)
-    val left = stringResource(R.string.lock_left, TimeFmt.countdown(remaining, lang))
+    val range = if (current.upcoming) stringResource(R.string.prayer_starts, TimeFmt.shortTime(current.end, use24, lang, locale))
+        else TimeFmt.shortTime(current.start, use24, lang, locale) + " – " + TimeFmt.shortTime(current.end, use24, lang, locale)
+    val left = stringResource(if (current.upcoming) R.string.prayer_in else R.string.lock_left, TimeFmt.countdown(remaining, lang))
     GlassCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
         contentDescription = "$label, $range, $left"
     }) {
@@ -249,14 +253,14 @@ fun CurrentPrayerHero(current: app.noor.domain.model.CurrentPrayer, now: java.ti
                     drawArc(track, -90f, 360f, false, tl, arc, style = Stroke(sw))
                     drawArc(Brush.sweepGradient(listOf(gold.copy(alpha = 0.4f), gold)), -90f, 360f * progress, false, tl, arc, style = Stroke(sw, cap = StrokeCap.Round))
                 }
-                Icon(current.name.icon(), null, tint = gold, modifier = Modifier.size(if (compact) 30.dp else 40.dp))
+                Icon(current.iconName.icon(), null, tint = gold, modifier = Modifier.size(if (compact) 30.dp else 40.dp))
             }
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(gold))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.lock_now).uppercase(), style = MaterialTheme.typography.labelSmall, color = gold)
+                    Text(stringResource(current.stateRes()).uppercase(), style = MaterialTheme.typography.labelSmall, color = gold)
                 }
                 Text(label, style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall)
                 Text(range, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
