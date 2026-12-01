@@ -93,7 +93,17 @@ class LockOverlayBuilder @Inject constructor(
         val today = if (aod.showNextPrayer) prayers.schedule(day) else null
         val current = today?.let { PrayerTimeCalculator.currentPrayer(it, prayers.schedule(day.plusDays(1)), now.toInstant(), prayers.schedule(day.minusDays(1))) }
         val prayer = if (aod.showNextPrayer) prayerPanel(now, lang, numerals, s.clock.use24Hour, live = true)
-            ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it } else null
+            ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it }
+            ?.let { p ->
+                // Sunrise is not a prayer: between sunrise and Dhuhr show "Next · Dhuhr · in 3h 12m" instead.
+                if (current?.name != PrayerName.SUNRISE) p else p.copy(
+                    label = res.getString(R.string.prayer_next),
+                    name = res.getString(label(PrayerName.DHUHR)),
+                    icon = icon(PrayerName.DHUHR),
+                    countdown = p.countdown?.let { cd -> String.format(Locale.US, res.getString(R.string.prayer_in), cd) },
+                    countdownCaption = null,
+                )
+            } else null
         val strip = today?.times.orEmpty().filter { it.name != PrayerName.SUNRISE }.map { t ->
             NightPrayer(
                 name = res.getString(label(t.name)),
