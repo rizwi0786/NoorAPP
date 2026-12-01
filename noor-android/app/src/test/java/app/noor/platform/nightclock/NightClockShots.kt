@@ -81,22 +81,8 @@ class NightClockShots {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    // Diagnostic: the same words at several sizes, plain Text (no animation), to check mark placement.
-    @Test fun marks() {
-        rule.mainClock.autoAdvance = false
-        rule.setContent {
-            androidx.compose.foundation.layout.Column(Modifier.size(412.dp, 892.dp).then(Modifier.background(androidx.compose.ui.graphics.Color.Black))) {
-                for (sz in listOf(19, 28, 36, 48)) for (w in listOf("الرَّحْمَٰنُ", "الْوَدُودُ", "تَطْمَئِنُّ الْقُلُوبُ")) {
-                    androidx.compose.material3.Text(w, color = androidx.compose.ui.graphics.Color.White, fontSize = androidx.compose.ui.unit.TextUnit(sz.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
-                        fontFamily = app.noor.ui.theme.QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl))
-                }
-            }
-        }
-        save("marks")
-    }
-
     @Test fun portrait() = shot("portrait", 412, 892, model())
     @Test fun landscapeAnalog() = shot("landscape_analog", 892, 412, model())
-    @Test fun landscapeReminderTurn() = shot("landscape_reminder", 892, 412, model().copy(epochMinute = 3))
+    @Test fun landscapeLongName() = shot("landscape_long_name", 892, 412, model(nameIndex = 84))
     @Test fun portraitUrdu() = shot("portrait_urdu", 412, 892, model("ur", 0).copy(translation = "سن لو! اللہ کی یاد ہی میں دلوں کا چین ہے", translationFont = QuoteFont.NASTALIQ, translationRtl = true))
 }

@@ -533,9 +533,9 @@
     <string name="names_search">Search a name or meaning</string>
     <string name="names_hadith">“Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.”</string>
     <string name="names_source">Sahih al-Bukhari 2736 · Sahih Muslim 2677. The list follows Jami‘ at-Tirmidhi 3507.</string>
-    <string name="nc_names_desc">A new Name every 3 minutes, with its meaning.</string>
+    <string name="nc_names_desc">One of the 99 Names inside the clock, changing every hour.</string>
     <string name="nc_analog">Islamic analog clock when sideways</string>
-    <string name="nc_analog_desc">“Allah” in calligraphy, star hour marks, and the current prayer time as a gold arc.</string>
+    <string name="nc_analog_desc">“Allah” in calligraphy with the Name of the hour, star hour marks, and the current prayer time as a gold arc.</string>
     <string name="nc_upright">Upright</string>
     <string name="nc_sideways">Sideways</string>
 </resources>

@@ -131,8 +131,8 @@ object AsmaUlHusna {
 
     private fun n(ar: String, tr: String, en: String, ur: String) = AllahName(0, ar, tr, en, ur)
 
-    /** A new Name every [minutesPerName] minutes, cycling through all 99 in order. */
-    fun forEpochMinute(epochMinute: Long, minutesPerName: Int = 3): AllahName =
+    /** A new Name every [minutesPerName] minutes (default: every hour), cycling through all 99 in order. */
+    fun forEpochMinute(epochMinute: Long, minutesPerName: Int = 60): AllahName =
         all[((epochMinute / minutesPerName) % all.size).toInt()]
 
     /** The Name for a calendar day (epoch day), used for "Name of Allah for today". */

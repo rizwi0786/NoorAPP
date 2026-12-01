@@ -16,8 +16,8 @@ class AsmaUlHusnaTest {
 
     @Test fun rotation_cyclesThroughAllNames() {
         assertThat(AsmaUlHusna.forEpochMinute(0).number).isEqualTo(1)
-        assertThat(AsmaUlHusna.forEpochMinute(3).number).isEqualTo(2)
-        assertThat(AsmaUlHusna.forEpochMinute(99L * 3).number).isEqualTo(1)
+        assertThat(AsmaUlHusna.forEpochMinute(60).number).isEqualTo(2)
+        assertThat(AsmaUlHusna.forEpochMinute(99L * 60).number).isEqualTo(1)
         assertThat(AsmaUlHusna.forEpochDay(-1).number).isEqualTo(99)
         assertThat(AsmaUlHusna.forEpochDay(98).number).isEqualTo(99)
     }

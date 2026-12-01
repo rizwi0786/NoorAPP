@@ -126,7 +126,9 @@ class LockOverlayBuilder @Inject constructor(
         }
 
         val epochMinute = now.toEpochSecond() / 60
-        val name = if (aod.showNames) app.noor.domain.names.AsmaUlHusna.forEpochMinute(epochMinute) else null
+        // Local wall-clock minutes, so the Name changes exactly on the hour (also in +5:30-style zones).
+        val localMinute = (now.toEpochSecond() + now.offset.totalSeconds) / 60
+        val name = if (aod.showNames) app.noor.domain.names.AsmaUlHusna.forEpochMinute(localMinute) else null
         return NightClock(
             time = digits(clock),
             amPm = if (is24) null else DateTimeFormatter.ofPattern("a", Locale(lang)).format(now),

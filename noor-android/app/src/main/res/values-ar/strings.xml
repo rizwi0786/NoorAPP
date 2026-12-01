@@ -533,9 +533,9 @@
     <string name="names_search">ابحث عن اسم أو معنى</string>
     <string name="names_hadith">إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة.</string>
     <string name="names_source">صحيح البخاري ٢٧٣٦ · صحيح مسلم ٢٦٧٧. الأسماء على رواية جامع الترمذي ٣٥٠٧.</string>
-    <string name="nc_names_desc">اسم جديد كل ٣ دقائق مع معناه.</string>
+    <string name="nc_names_desc">اسم من الأسماء الحسنى داخل الساعة، يتغير كل ساعة.</string>
     <string name="nc_analog">ساعة عقارب إسلامية عند الوضع الأفقي</string>
-    <string name="nc_analog_desc">«الله» بالخط العربي، وعلامات الساعات نجوم، ووقت الصلاة الحالية قوس ذهبي.</string>
+    <string name="nc_analog_desc">«الله» بالخط العربي مع اسم الساعة، وعلامات الساعات نجوم، ووقت الصلاة الحالية قوس ذهبي.</string>
     <string name="nc_upright">عمودي</string>
     <string name="nc_sideways">أفقي</string>
 </resources>

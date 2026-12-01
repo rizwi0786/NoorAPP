@@ -123,9 +123,9 @@ export default {
   names_search: ["Search a name or meaning","ابحث عن اسم أو معنى","نام یا معنی تلاش کریں"],
   names_hadith: ["“Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.”","إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة.","”اللہ کے ننانوے نام ہیں، ایک کم سو؛ جو انہیں یاد کرے گا وہ جنت میں داخل ہوگا۔“"],
   names_source: ["Sahih al-Bukhari 2736 · Sahih Muslim 2677. The list follows Jami‘ at-Tirmidhi 3507.","صحيح البخاري ٢٧٣٦ · صحيح مسلم ٢٦٧٧. الأسماء على رواية جامع الترمذي ٣٥٠٧.","صحیح بخاری ۲۷۳۶ · صحیح مسلم ۲۶۷۷۔ ناموں کی فہرست جامع ترمذی ۳۵۰۷ کے مطابق ہے۔"],
-  nc_names_desc: ["A new Name every 3 minutes, with its meaning.","اسم جديد كل ٣ دقائق مع معناه.","ہر ۳ منٹ بعد نیا نام، معنی کے ساتھ۔"],
+  nc_names_desc: ["One of the 99 Names inside the clock, changing every hour.","اسم من الأسماء الحسنى داخل الساعة، يتغير كل ساعة.","ننانوے ناموں میں سے ایک نام گھڑی کے اندر، ہر گھنٹے بدلتا ہے۔"],
   nc_analog: ["Islamic analog clock when sideways","ساعة عقارب إسلامية عند الوضع الأفقي","آڑا رکھنے پر اسلامی سوئیوں والی گھڑی"],
-  nc_analog_desc: ["“Allah” in calligraphy, star hour marks, and the current prayer time as a gold arc.","«الله» بالخط العربي، وعلامات الساعات نجوم، ووقت الصلاة الحالية قوس ذهبي.","خطاطی میں ”اللہ“، ستاروں والے گھنٹوں کے نشان، اور موجودہ نماز کا وقت سنہری قوس میں۔"],
+  nc_analog_desc: ["“Allah” in calligraphy with the Name of the hour, star hour marks, and the current prayer time as a gold arc.","«الله» بالخط العربي مع اسم الساعة، وعلامات الساعات نجوم، ووقت الصلاة الحالية قوس ذهبي.","خطاطی میں ”اللہ“ اور اس گھنٹے کا نام، ستاروں والے گھنٹوں کے نشان، اور موجودہ نماز کا وقت سنہری قوس میں۔"],
   nc_upright: ["Upright","عمودي","سیدھا"],
   nc_sideways: ["Sideways","أفقي","آڑا"],
 };

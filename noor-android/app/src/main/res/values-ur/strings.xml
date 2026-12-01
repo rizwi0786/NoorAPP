@@ -533,9 +533,9 @@
     <string name="names_search">نام یا معنی تلاش کریں</string>
     <string name="names_hadith">”اللہ کے ننانوے نام ہیں، ایک کم سو؛ جو انہیں یاد کرے گا وہ جنت میں داخل ہوگا۔“</string>
     <string name="names_source">صحیح بخاری ۲۷۳۶ · صحیح مسلم ۲۶۷۷۔ ناموں کی فہرست جامع ترمذی ۳۵۰۷ کے مطابق ہے۔</string>
-    <string name="nc_names_desc">ہر ۳ منٹ بعد نیا نام، معنی کے ساتھ۔</string>
+    <string name="nc_names_desc">ننانوے ناموں میں سے ایک نام گھڑی کے اندر، ہر گھنٹے بدلتا ہے۔</string>
     <string name="nc_analog">آڑا رکھنے پر اسلامی سوئیوں والی گھڑی</string>
-    <string name="nc_analog_desc">خطاطی میں ”اللہ“، ستاروں والے گھنٹوں کے نشان، اور موجودہ نماز کا وقت سنہری قوس میں۔</string>
+    <string name="nc_analog_desc">خطاطی میں ”اللہ“ اور اس گھنٹے کا نام، ستاروں والے گھنٹوں کے نشان، اور موجودہ نماز کا وقت سنہری قوس میں۔</string>
     <string name="nc_upright">سیدھا</string>
     <string name="nc_sideways">آڑا</string>
 </resources>

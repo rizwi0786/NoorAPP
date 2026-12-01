@@ -80,8 +80,8 @@ import kotlin.math.sin
  *
  * Designed for OLED at night: pure black, few lit pixels, dim gold and soft white. Upright it is a
  * digital clock; lying sideways (e.g. on a charging stand) it becomes an Islamic analog dial with
- * "الله" in Ruqʿah calligraphy, eight-pointed-star hour marks and the current prayer window as a gold
- * arc. The only motion is a slow drift once a minute so no pixel stays lit in place (burn-in).
+ * "الله" in Ruqʿah calligraphy with the Name of Allah for the hour beneath it, eight-pointed-star hour
+ * marks and the current prayer window as a gold arc. The only motion is a slow drift once a minute so no pixel stays lit in place (burn-in).
  */
 
 private val Gold = Color(0xFFE3C27A)
@@ -140,21 +140,15 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                     if (model.analogLandscape) {
                         IslamicDial(model, Modifier.size(dial), a)
                     } else {
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { DigitalClock(model, u, a, big = true) }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { NameCrown(model, u, a); DigitalClock(model, u, a, big = true) }
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         if (model.analogLandscape) {
                             DigitalClock(model, u, a, big = false)
                             Ornament(u, a)
                         }
-                        if (model.prayers.isNotEmpty() || model.prayer != null) { PrayerStrip(model, u, a); Ornament(u, a) }
-                        // Not enough height for both: the Name and the reminder take turns every 3 minutes.
-                        val showName = model.name != null && (model.reference == null || (model.epochMinute / 3) % 2 == 0L)
-                        AnimatedContent(showName, transitionSpec = { fadeIn(tween(1500)) togetherWith fadeOut(tween(1500)) }, label = "slot") { nameNow ->
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (nameNow) NameBlock(model, u, a) else if (model.reference != null) ReminderBlock(model, u, a)
-                            }
-                        }
+                        if (model.prayer != null) { PrayerStrip(model, u, a); Ornament(u, a) }
+                        if (model.reference != null) ReminderBlock(model, u, a)
                     }
                 }
             } else {
@@ -165,9 +159,9 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                     Modifier.fillMaxWidth().offset(dx, dy).padding(horizontal = u * 26),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    NameCrown(model, u, a)
                     DigitalClock(model, u, a, big = true)
-                    if (model.prayers.isNotEmpty() || model.prayer != null) { Ornament(u, a); PrayerStrip(model, u, a) }
-                    if (model.name != null) { Ornament(u, a); NameBlock(model, u, a) }
+                    if (model.prayer != null) { Ornament(u, a); PrayerStrip(model, u, a) }
                     if (model.reference != null) { Ornament(u, a); ReminderBlock(model, u, a) }
                 }
             }
@@ -262,54 +256,24 @@ private fun PrayerStrip(m: NightClock, u: Dp, a: Float) {
                         )
                     }
                 }
-                Spacer(Modifier.height(u * 12))
-            }
-            if (m.prayers.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth()) {
-                    m.prayers.forEach { t ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(u * 4).clip(RoundedCornerShape(50)).background(if (t.current) Gold.copy(alpha = 0.9f * a) else Color.Transparent))
-                            Spacer(Modifier.height(u * 4))
-                            Text(t.name, color = if (t.current) Gold.copy(alpha = 0.95f * a) else Soft.copy(alpha = 0.5f * a), fontSize = sp(u * 11), fontFamily = Latin,
-                                fontWeight = if (t.current) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
-                            Text(t.time, color = if (t.current) Soft.copy(alpha = 0.9f * a) else Soft.copy(alpha = 0.42f * a), fontSize = sp(u * 12), fontFamily = Latin, maxLines = 1)
-                        }
-                    }
-                }
-            }
-            if (m.prayer?.sunrise != null || m.prayer?.sunset != null) {
-                Spacer(Modifier.height(u * 8))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("↑ " + m.prayer?.sunrise.orEmpty(), color = Soft.copy(alpha = 0.35f * a), fontSize = sp(u * 10.5f), fontFamily = Latin)
-                    Text("↓ " + m.prayer?.sunset.orEmpty(), color = Soft.copy(alpha = 0.35f * a), fontSize = sp(u * 10.5f), fontFamily = Latin)
-                }
             }
         }
     }
 }
 
-/** One of the 99 Names, cross-fading when it changes. */
+/** The Name of Allah for this hour, crowning the digital clock (the analog dial carries it inside). */
 @Composable
-private fun NameBlock(m: NightClock, u: Dp, a: Float) {
+private fun NameCrown(m: NightClock, u: Dp, a: Float) {
     val name = m.name ?: return
     AnimatedContent(name, transitionSpec = { fadeIn(tween(1800)) togetherWith fadeOut(tween(1800)) }, label = "name") { n ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                n.arabic, color = Gold.copy(alpha = 0.95f * a), fontSize = sp(u * if (n.arabic.length > 14) 26 else 36),
-                fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), textAlign = TextAlign.Center,
-                lineHeight = sp(u * 58), style = TextStyle(textDirection = TextDirection.Rtl),
+                n.arabic, color = Gold.copy(alpha = 0.95f * a), fontSize = sp(u * if (n.arabic.length > 14) 24 else 32),
+                fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), textAlign = TextAlign.Center, maxLines = 1,
+                lineHeight = sp(u * 52), style = TextStyle(textDirection = TextDirection.Rtl),
             )
-            Text(n.transliteration.uppercase(), color = Soft.copy(alpha = 0.72f * a), fontSize = sp(u * 11.5f), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp, textAlign = TextAlign.Center)
-            if (m.nameMeaning != null && m.name == n) {
-                Spacer(Modifier.height(u * 3))
-                val urdu = !m.nameMeaning.all { it.code < 0x0600 }
-                Text(
-                    m.nameMeaning, color = Soft.copy(alpha = 0.6f * a), fontSize = sp(u * if (urdu) 15 else 13),
-                    fontFamily = if (urdu) QuoteTypefaces.family(QuoteFont.NASTALIQ) else Latin, textAlign = TextAlign.Center,
-                    lineHeight = sp(u * if (urdu) 30 else 18), style = dirStyle(urdu),
-                )
-            }
-            m.nameNumber?.let { Text(it, color = Gold.copy(alpha = 0.4f * a), fontSize = sp(u * 10), fontFamily = Latin, letterSpacing = 1.sp, modifier = Modifier.padding(top = u * 4)) }
+            Text(n.transliteration.uppercase(), color = Soft.copy(alpha = 0.6f * a), fontSize = sp(u * 10.5f), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
+            Spacer(Modifier.height(u * 14))
         }
     }
 }
@@ -339,6 +303,7 @@ private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
     val context = LocalContext.current
     val ruqaa = remember { runCatching { ResourcesCompat.getFont(context, R.font.aref_ruqaa) }.getOrNull() }
     val latin = remember { runCatching { ResourcesCompat.getFont(context, R.font.manrope) }.getOrNull() }
+    val amiri = remember { runCatching { ResourcesCompat.getFont(context, R.font.amiri_quran) }.getOrNull() }
     Canvas(modifier) {
         val r = size.minDimension / 2f * 0.97f
         val c = center
@@ -360,12 +325,6 @@ private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
         // Minute dots.
         for (i in 0 until 60) if (i % 5 != 0) drawCircle(Soft.copy(alpha = 0.3f * a), 0.9f * s, polar(c, r * 0.947f, i * 6f))
 
-        // Prayer times as small stars on the bezel; the current one bright.
-        m.prayers.forEach { p ->
-            val pos = polar(c, r * 0.947f, (p.minuteOfDay % 720) / 720f * 360f)
-            drawPath(star8(pos.x, pos.y, r * if (p.current) 0.04f else 0.028f), Gold.copy(alpha = (if (p.current) 1f else 0.55f) * a))
-        }
-
         // Hour marks: numerals at the quarters, eight-pointed stars between.
         val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Gold.copy(alpha = 0.9f * a).toArgb(); textSize = r * 0.13f; textAlign = Paint.Align.CENTER; typeface = latin
@@ -386,14 +345,33 @@ private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
             drawLine(Gold.copy(alpha = 0.12f * a), polar(c, rr, i * 30f), polar(c, rr, (i + 5) * 30f), strokeWidth = 0.7f * s)
         }
 
-        // الله in Ruqʿah calligraphy, and the current prayer under the centre.
+        // الله in Ruqʿah calligraphy above the centre; the Name of Allah for this hour below it
+        // (or the current prayer when the Names are switched off).
         drawIntoCanvas { cv ->
             val allah = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Gold.copy(alpha = 0.92f * a).toArgb(); textSize = r * 0.27f; textAlign = Paint.Align.CENTER
                 typeface = ruqaa ?: Typeface.SERIF
             }
             cv.nativeCanvas.drawText("الله", c.x, c.y - r * 0.27f, allah)
-            m.prayer?.let { p ->
+            val n = m.name
+            if (n != null) {
+                val ar = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Gold.copy(alpha = 0.95f * a).toArgb(); textSize = r * 0.17f; textAlign = Paint.Align.CENTER
+                    typeface = amiri ?: Typeface.SERIF
+                }
+                // Long names (e.g. Dhul-Jalali wal-Ikram) shrink to fit inside the rosette.
+                val w = ar.measureText(n.arabic)
+                if (w > r * 0.95f) ar.textSize *= r * 0.95f / w
+                cv.nativeCanvas.drawText(n.arabic, c.x, c.y + r * 0.4f, ar)
+                val tr = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Soft.copy(alpha = 0.62f * a).toArgb(); textSize = r * 0.056f; textAlign = Paint.Align.CENTER
+                    typeface = latin; letterSpacing = 0.14f; isFakeBoldText = true
+                }
+                val t = n.transliteration.uppercase()
+                val tw = tr.measureText(t)
+                if (tw > r * 0.9f) tr.textSize *= r * 0.9f / tw
+                cv.nativeCanvas.drawText(t, c.x, c.y + r * 0.53f, tr)
+            } else m.prayer?.let { p ->
                 val name = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = Gold.copy(alpha = 0.75f * a).toArgb(); textSize = r * 0.085f; textAlign = Paint.Align.CENTER; typeface = latin; isFakeBoldText = true
                     letterSpacing = if (p.rtl) 0f else 0.12f
