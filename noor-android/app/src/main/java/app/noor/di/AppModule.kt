@@ -6,9 +6,11 @@ import app.noor.data.db.ContentDao
 import app.noor.data.db.NoorDatabase
 import app.noor.data.db.PrayerDao
 import app.noor.data.db.WallpaperDao
+import app.noor.data.places.OverpassPlacesSource
 import app.noor.data.repository.ContentRepositoryImpl
 import app.noor.data.repository.PrayerRepositoryImpl
 import app.noor.data.repository.WallpaperRepositoryImpl
+import app.noor.domain.places.NearbyPlacesSource
 import app.noor.domain.repository.ContentRepository
 import app.noor.domain.repository.PrayerRepository
 import app.noor.domain.repository.WallpaperRepository
@@ -47,4 +49,7 @@ abstract class BindingsModule {
     @Binds @Singleton abstract fun wallpaperRepository(impl: WallpaperRepositoryImpl): WallpaperRepository
     @Binds @Singleton abstract fun wallpaperPlatform(impl: AndroidWallpaperPlatform): WallpaperPlatformDataSource
     @Binds @Singleton abstract fun locationDataSource(impl: FusedLocationDataSource): LocationDataSource
+
+    // Nearby mosques: OpenStreetMap today; bind a Google Places implementation here to switch.
+    @Binds @Singleton abstract fun nearbyPlacesSource(impl: OverpassPlacesSource): NearbyPlacesSource
 }

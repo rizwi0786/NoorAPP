@@ -162,6 +162,7 @@ fun HomeScreen(
     onOpenPreview: () -> Unit,
     onOpenAod: () -> Unit,
     onOpenNames: () -> Unit,
+    onOpenMosques: () -> Unit,
     onOpenPrayer: () -> Unit,
     onOpenReminder: (String) -> Unit,
     vm: HomeViewModel = hiltViewModel(),
@@ -319,6 +320,7 @@ fun HomeScreen(
             }
         }
 
+        item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
         item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
 
         // Quick actions (S04)
