@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.Alignment
@@ -281,10 +282,13 @@ private fun androidx.compose.foundation.layout.RowScope.CompactTab(
         Box(
             Modifier.clip(androidx.compose.foundation.shape.CircleShape)
                 .background(if (selected) indicator else androidx.compose.ui.graphics.Color.Transparent)
-                .padding(horizontal = 20.dp, vertical = 4.dp),
+                // Only the selected tab has the pill; padding on the narrow icon-only tabs would
+                // squeeze their icons.
+                .padding(horizontal = if (selected) 20.dp else 0.dp, vertical = 4.dp),
         ) {
             Icon(
                 if (selected) t.selectedIcon else t.icon,
+                modifier = Modifier.size(24.dp),
                 contentDescription = if (selected) null else label,
                 tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
             )
