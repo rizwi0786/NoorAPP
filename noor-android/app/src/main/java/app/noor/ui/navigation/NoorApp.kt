@@ -13,6 +13,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -213,37 +219,79 @@ private fun AnimatedContentTransitionScope<*>.fadeEnter(reduced: Boolean): Enter
 private fun AnimatedContentTransitionScope<*>.fadeExit(reduced: Boolean): ExitTransition =
     if (reduced) ExitTransition.None else fadeOut(tween(180))
 
-/** Bottom bar for the five top-level tabs. */
+/**
+ * Bottom bar for the five top-level tabs. Labels never wrap ("Wallpape / rs"):
+ *  - normal font sizes: the standard bar; labels grow with the font setting only up to 1.3x and
+ *    shrink to fit their fifth of the width;
+ *  - large font sizes (1.3x+, or whenever a label still cannot fit): the selected tab takes double
+ *    width and shows its full label; the others are icons only, with their names kept for TalkBack.
+ */
 @Composable
 internal fun NoorBottomBar(current: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    // Labels never wrap ("Wallpape / rs"): they grow with the font-size setting only up to
-    // 1.3x, shrink to fit if still too wide, and at very large sizes (or if a label still
-    // cannot fit) only the selected tab shows its label, like Google's own apps. The
-    // label stays in the accessibility tree, so TalkBack still reads every tab.
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     var labelOverflow by androidx.compose.runtime.remember(fontScale) { androidx.compose.runtime.mutableStateOf(false) }
-    val compact = fontScale >= 1.6f || labelOverflow
+    val compact = fontScale >= 1.3f || labelOverflow
     val base = MaterialTheme.typography.labelMedium
     val labelStyle = base.copy(fontSize = app.noor.ui.components.cappedSp(base.fontSize))
+    val indicator = MaterialTheme.colorScheme.primaryContainer
     NavigationBar(modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
         topLevel.forEachIndexed { i, t ->
             val selected = current == i
-            NavigationBarItem(
-                selected = selected,
-                onClick = { onSelect(i) },
-                icon = { Icon(if (selected) t.selectedIcon else t.icon, contentDescription = null) },
-                label = {
-                    app.noor.ui.components.FitText(
-                        stringResource(t.label), style = labelStyle,
-                        onFit = { fits -> if (!fits && !labelOverflow) labelOverflow = true },
-                    )
-                },
-                alwaysShowLabel = !compact,
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
+            if (compact) {
+                CompactTab(t, selected, labelStyle, indicator) { onSelect(i) }
+            } else {
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { onSelect(i) },
+                    icon = { Icon(if (selected) t.selectedIcon else t.icon, contentDescription = null) },
+                    label = {
+                        app.noor.ui.components.FitText(
+                            stringResource(t.label), style = labelStyle, minScale = 0.85f,
+                            onFit = { fits -> if (!fits && !labelOverflow) labelOverflow = true },
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = indicator,
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.CompactTab(
+    t: TopDest,
+    selected: Boolean,
+    labelStyle: androidx.compose.ui.text.TextStyle,
+    indicator: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(t.label)
+    val weight by androidx.compose.animation.core.animateFloatAsState(if (selected) 2f else 1f, label = "tab")
+    androidx.compose.foundation.layout.Column(
+        Modifier.weight(weight)
+            .heightIn(min = 80.dp)
+            .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Box(
+            Modifier.clip(androidx.compose.foundation.shape.CircleShape)
+                .background(if (selected) indicator else androidx.compose.ui.graphics.Color.Transparent)
+                .padding(horizontal = 20.dp, vertical = 4.dp),
+        ) {
+            Icon(
+                if (selected) t.selectedIcon else t.icon,
+                contentDescription = if (selected) null else label,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (selected) {
+            androidx.compose.foundation.layout.Spacer(Modifier.height(4.dp))
+            app.noor.ui.components.FitText(label, style = labelStyle, color = MaterialTheme.colorScheme.onSurface, minScale = 0.7f)
         }
     }
 }

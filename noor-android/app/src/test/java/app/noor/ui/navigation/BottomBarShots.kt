@@ -38,10 +38,10 @@ class BottomBarShots {
             NoorTheme {
                 Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val d = LocalDensity.current
-                    for (scale in listOf(1.0f, 1.3f, 1.6f, 2.0f)) {
+                    for ((scale, sel) in listOf(1.0f to 1, 1.15f to 1, 1.3f to 1, 2.0f to 1, 2.0f to 2)) {
                         Text("font ×$scale", color = Color.White)
                         CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
-                            NoorBottomBar(current = 1, onSelect = {})
+                            NoorBottomBar(current = sel, onSelect = {})
                         }
                     }
                 }
