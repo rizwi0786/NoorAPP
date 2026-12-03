@@ -6,7 +6,9 @@ import app.noor.domain.places.OsmPlaces
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -92,27 +94,37 @@ class OverpassPlacesSource @Inject constructor() : NearbyPlacesSource {
         throw last ?: IOException("Overpass unavailable")
     }
 
-    private suspend fun race(q: String): String = coroutineScope {
+    private suspend fun race(q: String): String {
         val answers = Channel<Result<String>>(ENDPOINTS.size)
-        val jobs = ENDPOINTS.map { endpoint ->
-            launch(Dispatchers.IO) { answers.send(runCatching { post(endpoint, q) }) }
-        }
+        // Not children of the caller: once one server answers we return at once instead of waiting
+        // for the slower requests, which are cancelled (their sockets closed) in the background.
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        ENDPOINTS.forEach { endpoint -> scope.launch { answers.send(runCatching { post(endpoint, q) }) } }
         var error: Throwable? = null
         try {
             repeat(ENDPOINTS.size) {
                 val r = answers.receive()
                 val body = r.getOrNull()
-                // A server-side timeout still answers 200, with a "remark" and no elements.
-                if (body != null && !(body.contains("\"remark\"") && body.contains("runtime error"))) return@coroutineScope body
-                error = r.exceptionOrNull() ?: IOException("Overpass timeout")
+                if (body != null && isGoodAnswer(body)) return body
+                error = r.exceptionOrNull() ?: IOException("Overpass: unusable answer")
             }
             throw (error ?: IOException("Overpass unavailable"))
         } finally {
-            jobs.forEach { it.cancel() }
+            scope.cancel()
         }
     }
 
+    /**
+     * Busy servers sometimes reply "200 OK" with an XML/HTML error page, or JSON whose "remark"
+     * says the query timed out: neither is a real answer.
+     */
+    private fun isGoodAnswer(body: String): Boolean {
+        val t = body.trimStart()
+        return t.startsWith("{") && t.contains("\"elements\"") && !(t.contains("\"remark\"") && t.contains("runtime error"))
+    }
+
     /** Blocking POST; cancelling the coroutine disconnects the socket. */
+    @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
     private suspend fun post(endpoint: String, q: String): String {
         val c = URL(endpoint).openConnection() as HttpURLConnection
         c.connectTimeout = 8_000; c.readTimeout = 35_000
@@ -121,7 +133,7 @@ class OverpassPlacesSource @Inject constructor() : NearbyPlacesSource {
         // Generic client name only (Overpass asks clients to identify themselves).
         c.setRequestProperty("User-Agent", "NOOR-Android")
         val job = currentCoroutineContext()[Job]
-        val hook = job?.invokeOnCompletion { if (it != null) c.disconnect() }
+        val hook = job?.invokeOnCompletion(onCancelling = true, invokeImmediately = true) { if (it != null) c.disconnect() }
         try {
             c.outputStream.use { it.write(("data=" + URLEncoder.encode(q, "UTF-8")).toByteArray()) }
             if (c.responseCode != 200) throw IOException("Overpass HTTP ${c.responseCode}")

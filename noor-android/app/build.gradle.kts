@@ -60,6 +60,8 @@ android {
         unitTests.all { t ->
             val shots = (project.findProperty("noor.shots") ?: "false").toString()
             t.systemProperty("noor.shots", shots)
+            t.systemProperty("noor.live", (project.findProperty("noor.live") ?: "false").toString())
+            t.testLogging.showStandardStreams = project.findProperty("noor.live") == "true"
             if (shots != "true") t.exclude("**/*Shots*")
         }
     }
