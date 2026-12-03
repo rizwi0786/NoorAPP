@@ -60,7 +60,7 @@ android {
         unitTests.all { t ->
             val shots = (project.findProperty("noor.shots") ?: "false").toString()
             t.systemProperty("noor.shots", shots)
-            if (shots != "true") t.exclude("**/NightClockShots*")
+            if (shots != "true") t.exclude("**/*Shots*")
         }
     }
 }

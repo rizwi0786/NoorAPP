@@ -36,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -129,21 +130,7 @@ fun NoorApp(settings: AppSettings) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (onMain) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
-                    topLevel.forEachIndexed { i, t ->
-                        val selected = pager.currentPage == i
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { goTo(t.route) },
-                            icon = { Icon(if (selected) t.selectedIcon else t.icon, contentDescription = null) },
-                            label = { Text(stringResource(t.label), style = MaterialTheme.typography.labelMedium) },
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
-                        )
-                    }
-                }
+                NoorBottomBar(pager.currentPage) { goTo(topLevel[it].route) }
             }
         },
     ) { padding ->
@@ -225,3 +212,38 @@ private fun AnimatedContentTransitionScope<*>.fadeEnter(reduced: Boolean): Enter
 
 private fun AnimatedContentTransitionScope<*>.fadeExit(reduced: Boolean): ExitTransition =
     if (reduced) ExitTransition.None else fadeOut(tween(180))
+
+/** Bottom bar for the five top-level tabs. */
+@Composable
+internal fun NoorBottomBar(current: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    // Labels never wrap ("Wallpape / rs"): they grow with the font-size setting only up to
+    // 1.3x, shrink to fit if still too wide, and at very large sizes (or if a label still
+    // cannot fit) only the selected tab shows its label, like Google's own apps. The
+    // label stays in the accessibility tree, so TalkBack still reads every tab.
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    var labelOverflow by androidx.compose.runtime.remember(fontScale) { androidx.compose.runtime.mutableStateOf(false) }
+    val compact = fontScale >= 1.6f || labelOverflow
+    val base = MaterialTheme.typography.labelMedium
+    val labelStyle = base.copy(fontSize = app.noor.ui.components.cappedSp(base.fontSize))
+    NavigationBar(modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
+        topLevel.forEachIndexed { i, t ->
+            val selected = current == i
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(i) },
+                icon = { Icon(if (selected) t.selectedIcon else t.icon, contentDescription = null) },
+                label = {
+                    app.noor.ui.components.FitText(
+                        stringResource(t.label), style = labelStyle,
+                        onFit = { fits -> if (!fits && !labelOverflow) labelOverflow = true },
+                    )
+                },
+                alwaysShowLabel = !compact,
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            )
+        }
+    }
+}
