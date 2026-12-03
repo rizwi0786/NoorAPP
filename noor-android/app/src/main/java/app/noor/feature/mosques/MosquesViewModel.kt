@@ -21,6 +21,14 @@ enum class MosquesPhase { LOCATING, SEARCHING, NEED_LOCATION, ERROR, READY }
 data class MosquesUi(
     val phase: MosquesPhase = MosquesPhase.LOCATING,
     val result: NearbyResult? = null,
+    /** Showing an earlier search while fresh data loads. */
+    val refreshing: Boolean = false,
+    /** Famous mosques & dargahs still loading. */
+    val notablePending: Boolean = false,
+    val originLat: Double = 0.0,
+    val originLng: Double = 0.0,
+    /** Only "approximate location" was granted: distances can be off by a few km. */
+    val approximate: Boolean = false,
     /** Label of the saved (manual / last known) city, offered when location is not allowed. */
     val savedCity: String? = null,
     /** True when results are around the saved city rather than the live position. */
@@ -42,18 +50,20 @@ class MosquesViewModel @Inject constructor(
 
     fun hasPermission() = location.hasForegroundPermission()
 
-    /** Live position when allowed; otherwise asks for permission (or the saved city). */
+    /** Live position when allowed; otherwise asks for permission (or offers the saved city). */
     fun load(force: Boolean = false) {
         job?.cancel()
         job = viewModelScope.launch {
             val s = settings.current()
-            _state.update { it.copy(savedCity = s.location?.label, numerals = s.clock.numerals) }
+            _state.update {
+                it.copy(savedCity = s.location?.label, numerals = s.clock.numerals, approximate = location.hasForegroundPermission() && !location.hasPrecisePermission())
+            }
             if (!location.hasForegroundPermission()) {
                 _state.update { it.copy(phase = MosquesPhase.NEED_LOCATION) }
                 return@launch
             }
-            _state.update { it.copy(phase = MosquesPhase.LOCATING) }
-            when (val r = location.currentLocation()) {
+            if (_state.value.result == null) _state.update { it.copy(phase = MosquesPhase.LOCATING) }
+            when (val r = location.currentLocation(precise = true)) {
                 is NoorResult.Ok -> search(r.value.latitude, r.value.longitude, force, fromSaved = false)
                 is NoorResult.Err -> {
                     val saved = s.location
@@ -73,16 +83,26 @@ class MosquesViewModel @Inject constructor(
     }
 
     private suspend fun search(lat: Double, lng: Double, force: Boolean, fromSaved: Boolean) {
-        _state.update { it.copy(phase = MosquesPhase.SEARCHING, fromSavedCity = fromSaved) }
-        val result = try {
-            repo.nearby(lat, lng, force)
+        _state.update {
+            it.copy(
+                phase = if (it.result != null) MosquesPhase.READY else MosquesPhase.SEARCHING,
+                refreshing = it.result != null, fromSavedCity = fromSaved, originLat = lat, originLng = lng,
+            )
+        }
+        try {
+            repo.search(lat, lng, force).collect { u ->
+                _state.update {
+                    it.copy(phase = MosquesPhase.READY, result = u.result, refreshing = u.stale, notablePending = u.notablePending)
+                }
+            }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            null
-        }
-        _state.update {
-            if (result == null) it.copy(phase = MosquesPhase.ERROR) else it.copy(phase = MosquesPhase.READY, result = result)
+            // Keep showing what we have (cached results) if anything; otherwise an error.
+            _state.update {
+                if (it.result != null) it.copy(phase = MosquesPhase.READY, refreshing = false, notablePending = false)
+                else it.copy(phase = MosquesPhase.ERROR)
+            }
         }
     }
 }

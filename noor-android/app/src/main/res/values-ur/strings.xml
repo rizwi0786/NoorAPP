@@ -565,4 +565,16 @@
     <string name="mosques_show_map">نقشے پر دکھائیں</string>
     <string name="dist_m">%1$s میٹر</string>
     <string name="dist_km">%1$s کلومیٹر</string>
+    <string name="mosques_closest">آپ کے سب سے قریب</string>
+    <string name="mosques_more">قریب کی مزید مساجد</string>
+    <string name="mosques_directions">راستہ دیکھیں</string>
+    <string name="mosques_walk">%1$s منٹ پیدل</string>
+    <string name="mosques_drive">%1$s منٹ گاڑی سے</string>
+    <string name="mosques_no_name">نام ابھی نقشے پر درج نہیں</string>
+    <string name="mosques_updating">تازہ ہو رہا ہے…</string>
+    <string name="mosques_loading_famous">مشہور مساجد اور درگاہیں تلاش ہو رہی ہیں…</string>
+    <string name="mosques_approx">آپ کا فون صرف اندازاً مقام دے رہا ہے، اس لیے فاصلوں میں ۲–۳ کلومیٹر کا فرق ہو سکتا ہے۔</string>
+    <string name="mosques_precise">درست مقام استعمال کریں</string>
+    <string name="mosques_add_missing">کوئی مسجد غائب ہے؟ اسے نقشے میں شامل کریں</string>
+    <string name="mosques_slow_note">مفت نقشہ سروس مصروف ہو تو ایک منٹ تک لگ سکتا ہے۔</string>
 </resources>

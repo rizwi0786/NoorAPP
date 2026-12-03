@@ -4,8 +4,12 @@ import app.noor.domain.places.NearbyPlace
 import app.noor.domain.places.NearbyPlacesSource
 import app.noor.domain.places.OsmPlaces
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -33,13 +37,17 @@ class OverpassPlacesSource @Inject constructor() : NearbyPlacesSource {
     override val attribution = "© OpenStreetMap contributors"
 
     override suspend fun mosques(latitude: Double, longitude: Double, minCount: Int): List<NearbyPlace> {
-        // Dense cities have hundreds of mosques within a few km and Overpass cannot sort by
-        // distance, so start small and widen only when needed.
+        // Overpass cannot sort by distance, so search a city-sized circle first and widen only when
+        // it holds too few (each extra round trip costs seconds on the busy public servers).
         var found = emptyList<NearbyPlace>()
-        for (radius in listOf(1_500, 5_000, 15_000)) {
-            val q = "[out:json][timeout:20];" +
-                "nwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$radius,${ll(latitude, longitude)});" +
-                "out center tags 400;"
+        for (radius in listOf(3_000, 10_000, 25_000)) {
+            val a = "(around:$radius,${ll(latitude, longitude)})"
+            // Also mosques tagged without religion=muslim but named "masjid", and building=mosque.
+            val q = "[out:json][timeout:25];" +
+                "nwr[\"amenity\"=\"place_of_worship\"]$a->.p;" +
+                "(nwr.p[\"religion\"=\"muslim\"];nwr.p[\"name\"~\"masjid|mosque|musalla|مسجد|مصلى\",i];" +
+                "nwr[\"building\"=\"mosque\"]$a;);" +
+                "out center tags 500;"
             found = parse(query(q))
             if (found.size >= minCount) break
         }
@@ -65,39 +73,61 @@ class OverpassPlacesSource @Inject constructor() : NearbyPlacesSource {
 
     private fun ll(lat: Double, lng: Double) = String.format(Locale.US, "%.5f,%.5f", lat, lng)
 
-    /** Tries each public server, twice, with a short back-off: they are often busy. */
-    private suspend fun query(q: String): String = withContext(Dispatchers.IO) {
+    /**
+     * Sends the query to every public server at once and uses the first good answer (they are often
+     * busy, and whichever is free answers in seconds); the slower requests are cancelled. One retry.
+     */
+    private suspend fun query(q: String): String {
         var last: Exception? = null
-        for (attempt in 0 until 2) {
-            for (endpoint in ENDPOINTS) {
-                try {
-                    val body = post(endpoint, q)
-                    // A server-side timeout still answers 200, with a "remark" and no elements.
-                    if (body.contains("\"remark\"") && body.contains("runtime error")) throw IOException("Overpass timeout")
-                    return@withContext body
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    last = e
-                }
+        repeat(2) { attempt ->
+            try {
+                return race(q)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                last = e
             }
             delay(2_000L * (attempt + 1))
         }
         throw last ?: IOException("Overpass unavailable")
     }
 
-    private fun post(endpoint: String, q: String): String {
+    private suspend fun race(q: String): String = coroutineScope {
+        val answers = Channel<Result<String>>(ENDPOINTS.size)
+        val jobs = ENDPOINTS.map { endpoint ->
+            launch(Dispatchers.IO) { answers.send(runCatching { post(endpoint, q) }) }
+        }
+        var error: Throwable? = null
+        try {
+            repeat(ENDPOINTS.size) {
+                val r = answers.receive()
+                val body = r.getOrNull()
+                // A server-side timeout still answers 200, with a "remark" and no elements.
+                if (body != null && !(body.contains("\"remark\"") && body.contains("runtime error"))) return@coroutineScope body
+                error = r.exceptionOrNull() ?: IOException("Overpass timeout")
+            }
+            throw (error ?: IOException("Overpass unavailable"))
+        } finally {
+            jobs.forEach { it.cancel() }
+        }
+    }
+
+    /** Blocking POST; cancelling the coroutine disconnects the socket. */
+    private suspend fun post(endpoint: String, q: String): String {
         val c = URL(endpoint).openConnection() as HttpURLConnection
-        c.connectTimeout = 10_000; c.readTimeout = 60_000
+        c.connectTimeout = 8_000; c.readTimeout = 35_000
         c.requestMethod = "POST"; c.doOutput = true
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
         // Generic client name only (Overpass asks clients to identify themselves).
         c.setRequestProperty("User-Agent", "NOOR-Android")
+        val job = currentCoroutineContext()[Job]
+        val hook = job?.invokeOnCompletion { if (it != null) c.disconnect() }
         try {
             c.outputStream.use { it.write(("data=" + URLEncoder.encode(q, "UTF-8")).toByteArray()) }
             if (c.responseCode != 200) throw IOException("Overpass HTTP ${c.responseCode}")
             return c.inputStream.bufferedReader().use { it.readText() }
         } finally {
+            hook?.dispose()
             c.disconnect()
         }
     }

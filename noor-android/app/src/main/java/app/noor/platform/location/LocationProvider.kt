@@ -27,7 +27,11 @@ import javax.inject.Singleton
 interface LocationDataSource {
     fun hasForegroundPermission(): Boolean
     fun hasPrecisePermission(): Boolean
-    suspend fun currentLocation(): NoorResult<LocationSnapshot>
+    /**
+     * @param precise use GPS-level accuracy and a fresh fix (nearby mosques); otherwise balanced
+     * power and a fix up to 30 minutes old is fine (prayer times).
+     */
+    suspend fun currentLocation(precise: Boolean = false): NoorResult<LocationSnapshot>
 }
 
 @Singleton
@@ -41,7 +45,7 @@ class FusedLocationDataSource @Inject constructor(@ApplicationContext private va
     private fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission") // checked in hasForegroundPermission()
-    override suspend fun currentLocation(): NoorResult<LocationSnapshot> {
+    override suspend fun currentLocation(precise: Boolean): NoorResult<LocationSnapshot> {
         if (!hasForegroundPermission()) return NoorResult.Err(NoorError.PermissionDenied)
         if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) != ConnectionResult.SUCCESS) {
             return NoorResult.Err(NoorError.LocationUnavailable)
@@ -50,8 +54,8 @@ class FusedLocationDataSource @Inject constructor(@ApplicationContext private va
         val cts = CancellationTokenSource()
         val request = CurrentLocationRequest.Builder()
             // Balanced power is sufficient for prayer times and works with approximate permission.
-            .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
-            .setMaxUpdateAgeMillis(30 * 60_000L)
+            .setPriority(if (precise) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+            .setMaxUpdateAgeMillis(if (precise) 2 * 60_000L else 30 * 60_000L)
             .build()
         val location = try {
             withTimeoutOrNull(15_000) { client.getCurrentLocation(request, cts.token).await() }

@@ -565,4 +565,16 @@
     <string name="mosques_show_map">Show on map</string>
     <string name="dist_m">%1$s m</string>
     <string name="dist_km">%1$s km</string>
+    <string name="mosques_closest">Closest to you</string>
+    <string name="mosques_more">More mosques nearby</string>
+    <string name="mosques_directions">Get directions</string>
+    <string name="mosques_walk">%1$s min walk</string>
+    <string name="mosques_drive">%1$s min drive</string>
+    <string name="mosques_no_name">Name not on the map yet</string>
+    <string name="mosques_updating">Updating…</string>
+    <string name="mosques_loading_famous">Finding famous mosques and dargahs…</string>
+    <string name="mosques_approx">Your phone is sharing only an approximate location, so distances can be off by 2–3 km.</string>
+    <string name="mosques_precise">Use precise location</string>
+    <string name="mosques_add_missing">Missing a mosque? Add it to the map</string>
+    <string name="mosques_slow_note">The free map service can take up to a minute when it is busy.</string>
 </resources>

@@ -565,4 +565,16 @@
     <string name="mosques_show_map">عرض على الخريطة</string>
     <string name="dist_m">%1$s م</string>
     <string name="dist_km">%1$s كم</string>
+    <string name="mosques_closest">الأقرب إليك</string>
+    <string name="mosques_more">مساجد أخرى قريبة</string>
+    <string name="mosques_directions">الاتجاهات</string>
+    <string name="mosques_walk">%1$s د سيرًا</string>
+    <string name="mosques_drive">%1$s د بالسيارة</string>
+    <string name="mosques_no_name">الاسم غير مسجّل في الخريطة بعد</string>
+    <string name="mosques_updating">جارٍ التحديث…</string>
+    <string name="mosques_loading_famous">جارٍ البحث عن المساجد والأضرحة المشهورة…</string>
+    <string name="mosques_approx">هاتفك يشارك موقعًا تقريبيًا فقط، لذا قد تختلف المسافات بمقدار ٢–٣ كم.</string>
+    <string name="mosques_precise">استخدم الموقع الدقيق</string>
+    <string name="mosques_add_missing">مسجد غير موجودة؟ أضفها إلى الخريطة</string>
+    <string name="mosques_slow_note">قد تستغرق خدمة الخرائط المجانية حتى دقيقة عند الازدحام.</string>
 </resources>
