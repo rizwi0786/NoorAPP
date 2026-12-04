@@ -18,6 +18,8 @@ enum class WallpaperCategory { PHOTOS, GEOMETRIC, ARCHES, NIGHT, MINIMAL, AMOLED
 enum class PatternKind {
     STAR_8, STAR_6_HEX, GIRIH_10, ARABESQUE_LATTICE, MASHRABIYA, ARCH_COLONNADE,
     MIHRAB, CRESCENT_SKY, DOME_SILHOUETTE, LANTERNS, MINIMAL_RING, GRADIENT_VEIL,
+    /** Classical interlaced star patterns (Hankin construction on polygon grids), Cairo style. */
+    CAIRO_STAR_8, ROSETTE_12, MEDALLION_12, HEXAGRAM_WEAVE,
     /** A user-chosen photo (not part of the generated catalogue). */
     PHOTO,
 }

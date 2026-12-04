@@ -161,5 +161,9 @@ val CurrentPrayer.shownTime: java.time.ZonedDateTime get() = if (upcoming) end e
     app.noor.domain.model.PatternKind.LANTERNS -> R.string.pat_lanterns
     app.noor.domain.model.PatternKind.MINIMAL_RING -> R.string.pat_rings
     app.noor.domain.model.PatternKind.GRADIENT_VEIL -> R.string.pat_veil
+    app.noor.domain.model.PatternKind.CAIRO_STAR_8 -> R.string.pat_cairo_star
+    app.noor.domain.model.PatternKind.ROSETTE_12 -> R.string.pat_rosette12
+    app.noor.domain.model.PatternKind.MEDALLION_12 -> R.string.pat_medallion12
+    app.noor.domain.model.PatternKind.HEXAGRAM_WEAVE -> R.string.pat_hex_weave
     app.noor.domain.model.PatternKind.PHOTO -> R.string.pat_photo
 }

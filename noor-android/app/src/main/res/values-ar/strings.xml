@@ -450,6 +450,10 @@
     <string name="lock_glass">بطاقات زجاجية</string>
     <string name="lock_glass_desc">تأثير زجاج مُصنفر يُموّه الخلفية خلف التذكير</string>
     <string name="wp_cat_photos">صورك</string>
+    <string name="pat_cairo_star">نجمة القاهرة</string>
+    <string name="pat_rosette12">وردة اثنا عشرية</string>
+    <string name="pat_medallion12">ميدالية مملوكية</string>
+    <string name="pat_hex_weave">نسيج سداسي</string>
     <string name="pat_photo">صورتك</string>
     <string name="wp_add_photo">إضافة صورة</string>
     <string name="wp_add_photo_hint">من معرض الصور</string>

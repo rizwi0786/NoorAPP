@@ -65,6 +65,10 @@ android {
             val shots = (project.findProperty("noor.shots") ?: "false").toString()
             t.systemProperty("noor.shots", shots)
             t.systemProperty("noor.live", (project.findProperty("noor.live") ?: "false").toString())
+            // Design-shot options (wallpaper renders): -Pnoor.shots.specs=… / .palette / .only
+            for (k in listOf("noor.shots.specs", "noor.shots.palette", "noor.shots.only")) {
+                project.findProperty(k)?.let { t.systemProperty(k, it.toString()) }
+            }
             t.testLogging.showStandardStreams = project.findProperty("noor.live") == "true"
             if (shots != "true") t.exclude("**/*Shots*")
         }

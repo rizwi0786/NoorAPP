@@ -46,11 +46,20 @@ object WallpaperCatalog {
         else -> WallpaperCategory.GEOMETRIC
     }
 
-    /** 12 patterns × 10 palette pairings = 120 wallpapers, ids stable across releases. */
+    /** The first 12 patterns (WP-001…WP-120). Fixed list: ids must stay stable across releases. */
+    private val classic = listOf(
+        PatternKind.STAR_8, PatternKind.STAR_6_HEX, PatternKind.GIRIH_10, PatternKind.ARABESQUE_LATTICE,
+        PatternKind.MASHRABIYA, PatternKind.ARCH_COLONNADE, PatternKind.MIHRAB, PatternKind.CRESCENT_SKY,
+        PatternKind.DOME_SILHOUETTE, PatternKind.LANTERNS, PatternKind.MINIMAL_RING, PatternKind.GRADIENT_VEIL,
+    )
+
+    /** Interlaced star patterns added later (WP-121…). New patterns are appended, never inserted. */
+    private val starPatterns = listOf(PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE)
+
+    /** 12 patterns × 10 palette pairings = 120 wallpapers, then 4 star patterns × 10 = 40 more. */
     val all: List<Wallpaper> = buildList {
-        val patterns = PatternKind.entries - PatternKind.PHOTO
         var n = 0
-        for (round in 0 until 10) {
+        for ((patterns, rounds) in listOf(classic to 10, starPatterns to 10)) for (round in 0 until rounds) {
             for ((pi, pattern) in patterns.withIndex()) {
                 val paletteIndex = (pi * 5 + round * 7) % palettes.size
                 val palette = palettes[paletteIndex]
