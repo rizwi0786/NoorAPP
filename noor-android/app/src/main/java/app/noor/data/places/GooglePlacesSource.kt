@@ -170,8 +170,9 @@ class GooglePlacesSource @Inject constructor(@ApplicationContext private val con
     }
 
     companion object {
+        /** Photos are off for now (dummy thumbnails); add ",places.photos" here to turn them on — the UI already supports them. */
         private const val FIELDS = "places.id,places.displayName,places.shortFormattedAddress,places.location," +
-            "places.rating,places.userRatingCount,places.photos,places.currentOpeningHours.openNow,places.types"
+            "places.rating,places.userRatingCount,places.currentOpeningHours.openNow,places.types"
         private val json = Json { ignoreUnknownKeys = true }
 
         /** Parses a Places API (New) search response. [popularity]: review counts mark famous places. */
