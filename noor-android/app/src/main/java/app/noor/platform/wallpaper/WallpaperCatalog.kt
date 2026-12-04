@@ -56,10 +56,13 @@ object WallpaperCatalog {
     /** Interlaced star patterns added later (WP-121…). New patterns are appended, never inserted. */
     private val starPatterns = listOf(PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE)
 
+    /** Ten-fold girih (WP-161…WP-170). */
+    private val tenFold = listOf(PatternKind.DECAGON_GIRIH)
+
     /** 12 patterns × 10 palette pairings = 120 wallpapers, then 4 star patterns × 10 = 40 more. */
     val all: List<Wallpaper> = buildList {
         var n = 0
-        for ((patterns, rounds) in listOf(classic to 10, starPatterns to 10)) for (round in 0 until rounds) {
+        for ((patterns, rounds) in listOf(classic to 10, starPatterns to 10, tenFold to 10)) for (round in 0 until rounds) {
             for ((pi, pattern) in patterns.withIndex()) {
                 val paletteIndex = (pi * 5 + round * 7) % palettes.size
                 val palette = palettes[paletteIndex]

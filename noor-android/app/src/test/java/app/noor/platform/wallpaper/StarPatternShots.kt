@@ -19,7 +19,7 @@ class StarPatternShots {
     @Test fun render() {
         assumeTrue(System.getProperty("noor.shots") == "true")
         val dir = File("build/wallpaper-shots").apply { mkdirs() }
-        val kinds = setOf(PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE)
+        val kinds = setOf(PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE, PatternKind.DECAGON_GIRIH)
         val only = System.getProperty("noor.shots.only")?.split(",")?.toSet()
         for (w in WallpaperCatalog.all.filter { it.pattern in kinds }) {
             if (only != null && w.id !in only) continue

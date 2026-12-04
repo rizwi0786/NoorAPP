@@ -32,7 +32,7 @@ import kotlin.random.Random
  */
 internal object StarPatterns {
 
-    enum class Grid { OCT_SQUARE, DODECA_TRI, DODECA_HEX_SQUARE, HEX }
+    enum class Grid { OCT_SQUARE, DODECA_TRI, DODECA_HEX_SQUARE, HEX, DECAGON_BOWTIE }
 
     data class Spec(
         val grid: Grid,
@@ -44,10 +44,89 @@ internal object StarPatterns {
 
     data class Pt(val x: Double, val y: Double)
 
-    /** One tile of the polygon grid plus the star Hankin's method draws inside it. */
-    class Tile(val kind: Int, val corners: List<Pt>) {
-        /** Alternating edge-midpoint / inner-point star outline: m0, p1, m1, p2, … */
-        lateinit var star: List<Pt>
+    /** One tile of the polygon grid. */
+    class Tile(val kind: Int, val corners: List<Pt>)
+
+    /** A strap crossing at edge midpoint [m]: the strap towards [over] passes over the one towards [under]. */
+    class Crossing(val m: Pt, val over: Pt, val under: Pt)
+
+    /** What the construction draws inside one tile. */
+    class Motif(
+        /** Inlaid regions bounded by straps (stars, kites), with a material class. */
+        val fills: List<Pair<Int, List<Pt>>>,
+        /** Regions touching tile corners; merged with neighbouring tiles' pieces at the same corners. */
+        val cornerPieces: List<Pair<List<Pt>, List<Pt>>>,
+        /** Closed strap outlines. */
+        val rings: List<List<Pt>>,
+        val crossings: List<Crossing>,
+    )
+
+    /** Motif of a regular / convex tile: Hankin star, corner kites, crossings at every edge midpoint. */
+    fun convexMotif(t: Tile, contactDeg: Double): Motif {
+        val s = hankin(t.corners, contactDeg); val n = t.corners.size
+        val pieces = List(n) { i -> listOf(t.corners[(i + 1) % n]) to listOf(s[2 * i], t.corners[(i + 1) % n], s[(2 * i + 2) % (2 * n)], s[2 * i + 1]) }
+        val crossings = List(n) { i -> Crossing(s[2 * i], s[2 * i + 1], s[(2 * i - 1 + 2 * n) % (2 * n)]) }
+        return Motif(listOf(t.kind to s), pieces, listOf(s), crossings)
+    }
+
+    /**
+     * The girih "bow-tie" (concave hexagon, angles 72-72-216-72-72-216) at contact angle 54°:
+     * a small kite at each end; lines meet every edge at its midpoint, continuing the decagons' lines.
+     */
+    fun bowtieMotif(t: Tile, contactDeg: Double): Motif {
+        val c0 = t.corners; val n = 6
+        fun cross(i: Int): Double {
+            val a = c0[(i + n - 1) % n]; val b = c0[i]; val c = c0[(i + 1) % n]
+            return (a.x - b.x) * (c.y - b.y) - (a.y - b.y) * (c.x - b.x)
+        }
+        // rotate so that the two reflex corners sit at indices 1 and 4
+        val signs = List(n) { cross(it) > 0 }
+        val reflexSign = signs.groupingBy { it }.eachCount().minByOrNull { it.value }!!.key
+        val first = (0 until n).first { signs[it] == reflexSign }
+        val v = List(n) { c0[(first - 1 + it + n) % n] }
+        fun mid(i: Int) = Pt((v[i % n].x + v[(i + 1) % n].x) / 2, (v[i % n].y + v[(i + 1) % n].y) / 2)
+        val m = List(n) { mid(it) }
+        val cx = v.sumOf { it.x } / n; val cy = v.sumOf { it.y } / n
+        val th = contactDeg * PI / 180
+        fun ray(from: Pt, toward: Pt): Pt {
+            val dx = toward.x - from.x; val dy = toward.y - from.y; val l = hypot(dx, dy)
+            val ux = dx / l; val uy = dy / l; val c = cos(th); val sn = sin(th)
+            val r1 = Pt(ux * c - uy * sn, ux * sn + uy * c); val r2 = Pt(ux * c + uy * sn, -ux * sn + uy * c)
+            val tx = cx - from.x; val ty = cy - from.y
+            return if (r1.x * tx + r1.y * ty >= r2.x * tx + r2.y * ty) r1 else r2
+        }
+        fun meet(a: Pt, ra: Pt, b: Pt, rb: Pt): Pt {
+            val det = ra.x * (-rb.y) - ra.y * (-rb.x)
+            val tt = ((b.x - a.x) * (-rb.y) - (b.y - a.y) * (-rb.x)) / det
+            return Pt(a.x + tt * ra.x, a.y + tt * ra.y)
+        }
+        val xl = meet(m[0], ray(m[0], v[1]), m[4], ray(m[4], v[4]))
+        val xr = meet(m[1], ray(m[1], v[1]), m[3], ray(m[3], v[4]))
+        val left = listOf(m[5], m[0], xl, m[4]); val right = listOf(m[2], m[3], xr, m[1])
+        val pieces = listOf(
+            listOf(v[0]) to listOf(m[5], v[0], m[0]),
+            listOf(v[5]) to listOf(m[4], v[5], m[5]),
+            listOf(v[2]) to listOf(m[1], v[2], m[2]),
+            listOf(v[3]) to listOf(m[2], v[3], m[3]),
+            listOf(v[1], v[4]) to listOf(m[0], v[1], m[1], xr, m[3], v[4], m[4], xl),
+        )
+        // ends of the two straps at each midpoint; the one heading to the next corner goes over
+        val ends = listOf(m[5] to xl, xr to m[2], m[1] to m[3], m[2] to xr, xl to m[5], m[4] to m[0])
+        val crossings = List(n) { i ->
+            val fwd = v[(i + 1) % n]; val (a, b) = ends[i]
+            fun score(p: Pt) = (p.x - m[i].x) * (fwd.x - m[i].x) + (p.y - m[i].y) * (fwd.y - m[i].y)
+            if (score(a) >= score(b)) Crossing(m[i], a, b) else Crossing(m[i], b, a)
+        }
+        return Motif(listOf(1 to left, 1 to right), pieces, listOf(left, right), crossings)
+    }
+
+    fun motif(t: Tile, contactDeg: Double): Motif {
+        val n = t.corners.size
+        val convex = (0 until n).map { i ->
+            val a = t.corners[(i + n - 1) % n]; val b = t.corners[i]; val c = t.corners[(i + 1) % n]
+            (a.x - b.x) * (c.y - b.y) - (a.y - b.y) * (c.x - b.x) > 0
+        }.distinct().size == 1
+        return if (convex) convexMotif(t, contactDeg) else bowtieMotif(t, contactDeg)
     }
 
     // ── geometry (pure, unit-tested) ─────────────────────────────────────────────────────────
@@ -65,7 +144,7 @@ internal object StarPatterns {
     fun tiles(grid: Grid, a: Double, w: Double, h: Double): List<Tile> {
         val s3 = sqrt(3.0)
         // (lattice v1, v2) and the tiles of one cell: (kind, dx, dy, sides, normal)
-        data class Proto(val kind: Int, val dx: Double, val dy: Double, val n: Int, val normal: Double)
+        data class Proto(val kind: Int, val dx: Double, val dy: Double, val n: Int, val normal: Double, val shape: List<Pt>? = null)
         val v1: Pt; val v2: Pt; val cell: List<Proto>
         when (grid) {
             Grid.OCT_SQUARE -> {
@@ -101,6 +180,22 @@ internal object StarPatterns {
                 v1 = Pt(d, 0.0); v2 = Pt(d / 2, d * s3 / 2)
                 cell = listOf(Proto(0, 0.0, 0.0, 6, 0.0))
             }
+            Grid.DECAGON_BOWTIE -> {
+                // Decagons touching on a centred-rectangular lattice (neighbours at ±36°, ±144°);
+                // each gap between four decagons is a concave hexagon (the girih "bow-tie").
+                val r = a / (2 * kotlin.math.tan(PI / 10))
+                val d = 2 * r
+                val c36 = cos(PI / 5); val s36 = sin(PI / 5)
+                v1 = Pt(2 * d * c36, 0.0); v2 = Pt(d * c36, d * s36)
+                val g = Pt(0.0, d * s36)
+                val top = Pt(0.0, 2 * d * s36)
+                val dec0 = regular(0.0, 0.0, 10, a, 0.0)
+                val decT = regular(top.x, top.y, 10, a, 0.0)
+                // the three corners of each decagon that face the gap
+                val near = (dec0 + decT).filter { hypot(it.x - g.x, it.y - g.y) < a * 1.9 }
+                val bow = near.sortedBy { kotlin.math.atan2(it.y - g.y, it.x - g.x) }.map { Pt(it.x - g.x, it.y - g.y) }
+                cell = listOf(Proto(0, 0.0, 0.0, 10, 0.0), Proto(1, g.x, g.y, 6, 0.0, bow))
+            }
         }
         val step = min(hypot(v1.x, v1.y), abs(v2.y))
         val pad = 2.5 * hypot(v1.x, v2.y)
@@ -116,7 +211,7 @@ internal object StarPatterns {
                 for (p in cell) {
                     val cx = ox + p.dx; val cy = oy + p.dy
                     if (cx < -pad || cx > w + pad || cy < -pad || cy > h + pad) continue
-                    out += Tile(p.kind, regular(cx, cy, p.n, a, p.normal))
+                    out += Tile(p.kind, p.shape?.map { Pt(cx + it.x, cy + it.y) } ?: regular(cx, cy, p.n, a, p.normal))
                 }
             }
         }
@@ -168,9 +263,10 @@ internal object StarPatterns {
             Grid.DODECA_TRI -> (2 + sqrt(3f))
             Grid.DODECA_HEX_SQUARE -> (3 + sqrt(3f))
             Grid.HEX -> sqrt(3f)
+            Grid.DECAGON_BOWTIE -> 1f / kotlin.math.tan((PI / 10).toFloat())
         }).toDouble()
         val tiles = tiles(spec.grid, edge, w.toDouble(), h.toDouble())
-        tiles.forEach { it.star = hankin(it.corners, spec.contact) }
+        val motifs = tiles.map { motif(it, spec.contact) }
         val rnd = Random(seed)
 
         val light = Color.luminance(p.skyTop) > 0.5f
@@ -208,16 +304,19 @@ internal object StarPatterns {
             val col = if (jitter > 0) mix(base, Color.WHITE, jitter) else mix(base, Color.BLACK, -jitter)
             panels += Panel(path, col, b.left, b.top, b.right, b.bottom)
         }
-        for (t in tiles) panel(Path().apply { addPoly(t.star) }, if (t.kind == 0) starMat else mix(starMat, ground, if (inlay) 0.3f else 0f))
-        val corners = LinkedHashMap<Long, Path>()
-        for (t in tiles) {
-            val s = t.star; val n = t.corners.size
-            for (i in 0 until n) {
-                val v = t.corners[(i + 1) % n]
-                val key = (Math.round(v.x * 4) shl 32) xor (Math.round(v.y * 4) and 0xFFFFFFFFL)
-                corners.getOrPut(key) { Path() }.addPoly(listOf(s[2 * i], v, s[(2 * i + 2) % (2 * n)], s[2 * i + 1]))
-            }
+        for (mo in motifs) for ((kind, poly) in mo.fills) {
+            panel(Path().apply { addPoly(poly) }, if (kind == 0) starMat else mix(starMat, ground, if (inlay) 0.3f else 0f))
         }
+        // corner pieces of all tiles meeting at the same corner form one region (union-find on corners)
+        fun key(v: Pt) = (Math.round(v.x * 4) shl 32) xor (Math.round(v.y * 4) and 0xFFFFFFFFL)
+        val parent = HashMap<Long, Long>()
+        fun find(k: Long): Long { var x = k; while (parent[x] != null && parent[x] != x) x = parent[x]!!; return x }
+        for (mo in motifs) for ((vs, _) in mo.cornerPieces) {
+            val ks = vs.map(::key); ks.forEach { parent.putIfAbsent(it, it) }
+            for (k in ks.drop(1)) { val a = find(ks[0]); val b = find(k); if (a != b) parent[b] = a }
+        }
+        val corners = LinkedHashMap<Long, Path>()
+        for (mo in motifs) for ((vs, poly) in mo.cornerPieces) corners.getOrPut(find(key(vs[0]))) { Path() }.addPoly(poly)
         corners.values.forEach { panel(it, ground) }
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -244,7 +343,7 @@ internal object StarPatterns {
 
         // 2) raised straps
         val straps = Path()
-        tiles.forEach { straps.addPoly(it.star) }
+        motifs.forEach { mo -> mo.rings.forEach { straps.addPoly(it) } }
         if (!amoled) c.drawPath(straps, stroke(withAlpha(Color.BLACK, if (light) 60 else 140), bandW + outlineW * 4).apply {
             maskFilter = BlurMaskFilter(bandW * 0.5f, BlurMaskFilter.Blur.NORMAL)
         })
@@ -266,13 +365,11 @@ internal object StarPatterns {
         // corner goes over; redraw that piece on top with a shadow gap on the strap beneath.
         val overs = Path(); val gaps = Path()
         val seen = HashSet<Long>()
-        for (t in tiles) {
-            val s = t.star
-            for (i in s.indices step 2) {
-                val m = s[i]
-                val key = (Math.round(m.x * 4) shl 32) xor (Math.round(m.y * 4) and 0xFFFFFFFFL)
-                if (!seen.add(key)) continue
-                val q = s[i + 1]; val r = s[(i - 1 + s.size) % s.size]
+        for (mo in motifs) {
+            for (cr in mo.crossings) {
+                val m = cr.m
+                if (!seen.add(key(m))) continue
+                val q = cr.over; val r = cr.under
                 val dx = q.x - m.x; val dy = q.y - m.y; val len = hypot(dx, dy)
                 val ex = r.x - m.x; val ey = r.y - m.y; val len2 = hypot(ex, ey)
                 if (len < 1e-6 || len2 < 1e-6) continue

@@ -454,6 +454,7 @@
     <string name="pat_rosette12">Twelve-fold Rosette</string>
     <string name="pat_medallion12">Mamluk Medallion</string>
     <string name="pat_hex_weave">Woven Hexagram</string>
+    <string name="pat_girih10">Ten-fold Girih</string>
     <string name="pat_photo">Your photo</string>
     <string name="wp_add_photo">Add photo</string>
     <string name="wp_add_photo_hint">From your gallery</string>

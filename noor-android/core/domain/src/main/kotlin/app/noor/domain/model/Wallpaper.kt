@@ -20,6 +20,8 @@ enum class PatternKind {
     MIHRAB, CRESCENT_SKY, DOME_SILHOUETTE, LANTERNS, MINIMAL_RING, GRADIENT_VEIL,
     /** Classical interlaced star patterns (Hankin construction on polygon grids), Cairo style. */
     CAIRO_STAR_8, ROSETTE_12, MEDALLION_12, HEXAGRAM_WEAVE,
+    /** Ten-fold girih (decagons + bow-ties, 54° lines), as in the Topkapi-scroll / Persian tradition. */
+    DECAGON_GIRIH,
     /** A user-chosen photo (not part of the generated catalogue). */
     PHOTO,
 }

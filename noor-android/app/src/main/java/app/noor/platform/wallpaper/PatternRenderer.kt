@@ -51,7 +51,7 @@ object PatternRenderer {
             PatternKind.LANTERNS -> lanterns(canvas, width, height, u, p, rnd)
             PatternKind.MINIMAL_RING -> rings(canvas, width, height, u, p)
             PatternKind.GRADIENT_VEIL -> veil(canvas, width, height, u, p, rnd)
-            PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE ->
+            PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE, PatternKind.DECAGON_GIRIH ->
                 masked(canvas, width, height, 0.5f) {
                     StarPatterns.draw(it, width, height, u, p, starSpec(wallpaper.pattern), inlay = (wallpaper.seed / 7919) % 2 == 1, seed = wallpaper.seed)
                 }
@@ -64,6 +64,7 @@ object PatternRenderer {
         PatternKind.ROSETTE_12 -> StarPatterns.Spec(StarPatterns.Grid.DODECA_TRI, 72.0, 0.44f)
         PatternKind.MEDALLION_12 -> StarPatterns.Spec(StarPatterns.Grid.DODECA_HEX_SQUARE, 60.0, 0.52f)
         PatternKind.HEXAGRAM_WEAVE -> StarPatterns.Spec(StarPatterns.Grid.HEX, 60.0, 0.21f)
+        PatternKind.DECAGON_GIRIH -> StarPatterns.Spec(StarPatterns.Grid.DECAGON_BOWTIE, 54.0, 0.34f)
         else -> StarPatterns.Spec(StarPatterns.Grid.OCT_SQUARE, 70.0, 0.32f)
     }
 

@@ -39,6 +39,7 @@ export default {
   pat_rosette12: ["Twelve-fold Rosette","وردة اثنا عشرية","بارہ پنکھڑی گلاب"],
   pat_medallion12: ["Mamluk Medallion","ميدالية مملوكية","مملوک تمغہ"],
   pat_hex_weave: ["Woven Hexagram","نسيج سداسي","بُنا ہوا شش پہلو"],
+  pat_girih10: ["Ten-fold Girih","گره عشاري","دس پہلو گرہ"],
   pat_photo: ["Your photo", "صورتك", "آپ کی تصویر"],
   wp_add_photo: ["Add photo", "إضافة صورة", "تصویر شامل کریں"],
   wp_add_photo_hint: ["From your gallery", "من معرض الصور", "اپنی گیلری سے"],
