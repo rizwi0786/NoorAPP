@@ -455,6 +455,11 @@
     <string name="pat_medallion12">Mamluk Medallion</string>
     <string name="pat_hex_weave">Woven Hexagram</string>
     <string name="pat_girih10">Ten-fold Girih</string>
+    <string name="pat_zellige">Moroccan Zellige</string>
+    <string name="pat_persian_tile">Persian Girih Tile</string>
+    <string name="pat_samarkand">Samarkand Tilework</string>
+    <string name="pat_jali">Hyderabad Jali</string>
+    <string name="pat_ardabil">Ardabil Woodwork</string>
     <string name="pat_photo">Your photo</string>
     <string name="wp_add_photo">Add photo</string>
     <string name="wp_add_photo_hint">From your gallery</string>

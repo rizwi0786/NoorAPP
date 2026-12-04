@@ -59,10 +59,13 @@ object WallpaperCatalog {
     /** Ten-fold girih (WP-161…WP-170). */
     private val tenFold = listOf(PatternKind.DECAGON_GIRIH)
 
+    /** Regional crafts (WP-171…WP-220). */
+    private val regional = listOf(PatternKind.ZELLIGE_STAR, PatternKind.PERSIAN_TILE, PatternKind.SAMARKAND_TILE, PatternKind.JALI_SCREEN, PatternKind.ARDABIL_WOOD)
+
     /** 12 patterns × 10 palette pairings = 120 wallpapers, then 4 star patterns × 10 = 40 more. */
     val all: List<Wallpaper> = buildList {
         var n = 0
-        for ((patterns, rounds) in listOf(classic to 10, starPatterns to 10, tenFold to 10)) for (round in 0 until rounds) {
+        for ((patterns, rounds) in listOf(classic to 10, starPatterns to 10, tenFold to 10, regional to 10)) for (round in 0 until rounds) {
             for ((pi, pattern) in patterns.withIndex()) {
                 val paletteIndex = (pi * 5 + round * 7) % palettes.size
                 val palette = palettes[paletteIndex]

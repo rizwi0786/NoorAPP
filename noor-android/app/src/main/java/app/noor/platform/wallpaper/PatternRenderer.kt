@@ -51,13 +51,24 @@ object PatternRenderer {
             PatternKind.LANTERNS -> lanterns(canvas, width, height, u, p, rnd)
             PatternKind.MINIMAL_RING -> rings(canvas, width, height, u, p)
             PatternKind.GRADIENT_VEIL -> veil(canvas, width, height, u, p, rnd)
-            PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE, PatternKind.DECAGON_GIRIH ->
+            PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE, PatternKind.DECAGON_GIRIH,
+            PatternKind.ZELLIGE_STAR, PatternKind.PERSIAN_TILE, PatternKind.SAMARKAND_TILE, PatternKind.JALI_SCREEN, PatternKind.ARDABIL_WOOD ->
                 masked(canvas, width, height, 0.5f) {
-                    StarPatterns.draw(it, width, height, u, p, starSpec(wallpaper.pattern), inlay = (wallpaper.seed / 7919) % 2 == 1, seed = wallpaper.seed)
+                    StarPatterns.draw(it, width, height, u, p, starSpec(wallpaper.pattern), finish(wallpaper), seed = wallpaper.seed)
                 }
             PatternKind.PHOTO -> Unit
         }
         vignette(canvas, width, height, p)
+    }
+
+    /** Material for a star-pattern wallpaper: regional kinds have their own craft, the others alternate wood / stucco. */
+    internal fun finish(w: Wallpaper): StarPatterns.Finish = when (w.pattern) {
+        PatternKind.ZELLIGE_STAR -> StarPatterns.Finish.ZELLIGE
+        PatternKind.PERSIAN_TILE -> StarPatterns.Finish.PERSIAN_TILE
+        PatternKind.SAMARKAND_TILE -> StarPatterns.Finish.SAMARKAND_TILE
+        PatternKind.JALI_SCREEN -> StarPatterns.Finish.JALI
+        PatternKind.ARDABIL_WOOD -> StarPatterns.Finish.WOOD
+        else -> if ((w.seed / 7919) % 2 == 1) StarPatterns.Finish.WOOD else StarPatterns.Finish.STUCCO
     }
 
     internal fun starSpec(kind: PatternKind): StarPatterns.Spec = when (kind) {
@@ -65,6 +76,11 @@ object PatternRenderer {
         PatternKind.MEDALLION_12 -> StarPatterns.Spec(StarPatterns.Grid.DODECA_HEX_SQUARE, 60.0, 0.52f)
         PatternKind.HEXAGRAM_WEAVE -> StarPatterns.Spec(StarPatterns.Grid.HEX, 60.0, 0.21f)
         PatternKind.DECAGON_GIRIH -> StarPatterns.Spec(StarPatterns.Grid.DECAGON_BOWTIE, 54.0, 0.34f)
+        PatternKind.ZELLIGE_STAR -> StarPatterns.Spec(StarPatterns.Grid.OCT_SQUARE, 67.5, 0.24f)
+        PatternKind.PERSIAN_TILE -> StarPatterns.Spec(StarPatterns.Grid.DECAGON_BOWTIE, 54.0, 0.28f)
+        PatternKind.SAMARKAND_TILE -> StarPatterns.Spec(StarPatterns.Grid.DODECA_HEX_SQUARE, 60.0, 0.42f)
+        PatternKind.JALI_SCREEN -> StarPatterns.Spec(StarPatterns.Grid.HEX, 60.0, 0.17f)
+        PatternKind.ARDABIL_WOOD -> StarPatterns.Spec(StarPatterns.Grid.HEX, 74.0, 0.22f)
         else -> StarPatterns.Spec(StarPatterns.Grid.OCT_SQUARE, 70.0, 0.32f)
     }
 

@@ -250,14 +250,139 @@ internal object StarPatterns {
 
     // ── drawing ──────────────────────────────────────────────────────────────────────────────
 
+    /** Material treatments, after the crafts of different regions. */
+    enum class Finish {
+        /** Mamluk / Safavid woodwork: light inlaid stars in dark wood, raised woven straps. */
+        WOOD,
+        /** Carved stucco or stone: one material, relief only. */
+        STUCCO,
+        /** Moroccan zellige: cut glazed pieces in several colours, set in pale grout. */
+        ZELLIGE,
+        /** Persian glazed tile: cobalt / turquoise / white pieces, ochre or white woven bands. */
+        PERSIAN_TILE,
+        /** Central Asian (Samarkand, Bukhara) tilework: turquoise ground, cobalt and white stars. */
+        SAMARKAND_TILE,
+        /** Indian jali: a pierced stone screen, light shining through the stars. */
+        JALI,
+    }
+
+    /** Everything the renderer needs to know about one finish (colours are opaque ARGB). */
+    private class Look(
+        val ground: Int,
+        val star: Int, val small: Int, val mid: Int,
+        /** Corner regions alternate between these (zellige uses several glazes). */
+        val cornerA: Int, val cornerB: Int,
+        val strap: Int, val strapEdge: Int, val strapWidth: Float,
+        val weave: Boolean, val shine: Boolean, val shadow: Boolean,
+        val moulding: Boolean, val bevelHi: Int, val bevelLo: Int,
+        val gloss: Boolean, val jitter: Float, val grain: Boolean,
+        /** Stars are openings showing light (jali). */
+        val holes: Boolean = false,
+    )
+
+    private fun rgb(hex: Long) = hex.toInt() or 0xFF000000.toInt()
+
+    private fun look(p: ArtPalette, finish: Finish, variant: Int): Look {
+        val light = Color.luminance(p.skyTop) > 0.5f
+        val amoled = p.isAmoled
+        // On AMOLED themes everything sits on true black and glazes are dimmed.
+        fun dim(col: Int) = if (amoled) mix(col, Color.BLACK, 0.45f) else col
+        return when (finish) {
+            Finish.WOOD, Finish.STUCCO -> {
+                val inlay = finish == Finish.WOOD
+                val ground = when {
+                    amoled -> Color.BLACK
+                    light -> mix(p.skyBottom, Color.WHITE, 0.1f)
+                    else -> mix(p.skyBottom, Color.BLACK, 0.45f)
+                }
+                val star = when {
+                    !inlay -> ground
+                    amoled -> mix(p.accent, Color.BLACK, 0.8f)
+                    light -> mix(p.accent, Color.WHITE, 0.7f)
+                    else -> mix(p.accent, ground, 0.42f)
+                }
+                val gold = p.accent or 0xFF000000.toInt()
+                val small = if (inlay) mix(star, ground, 0.3f) else ground
+                Look(
+                    ground, star, small, small, ground, ground,
+                    gold, mix(gold, Color.BLACK, if (light) 0.5f else 0.65f), 1f,
+                    weave = true, shine = true, shadow = !amoled, moulding = true,
+                    bevelHi = if (amoled) withAlpha(Color.WHITE, 26) else withAlpha(Color.WHITE, if (light) 110 else 46),
+                    bevelLo = if (amoled) withAlpha(Color.BLACK, 120) else withAlpha(Color.BLACK, if (light) 46 else 120),
+                    gloss = false, jitter = if (amoled) 0f else 0.1f, grain = !amoled && !light,
+                )
+            }
+            Finish.ZELLIGE -> {
+                // grout, star, small star, corner A, corner B (traditional Fez glazes)
+                val schemes = listOf(
+                    listOf(0xF2ECDD, 0x1E7A50, 0x1B3F7A, 0xD3A23A, 0x242424),
+                    listOf(0xF2ECDD, 0x1B3F7A, 0xB33A2E, 0x2E8C83, 0xF7F2E8),
+                    listOf(0x1C1C1C, 0xEDE5D0, 0x1E7A50, 0xC88A2A, 0x2C4F8F),
+                    listOf(0xF2ECDD, 0x5E2A3A, 0x2E8C83, 0xE3C77A, 0x1B3F7A),
+                )
+                val s = schemes[variant % schemes.size].map { rgb(it.toLong()) }
+                val grout = if (amoled) Color.BLACK else s[0]
+                Look(
+                    grout, dim(s[1]), dim(s[2]), dim(mix(s[1], s[2], 0.5f)), dim(s[3]), dim(s[4]),
+                    grout, grout, 0.55f,
+                    weave = false, shine = false, shadow = false, moulding = false,
+                    bevelHi = withAlpha(Color.WHITE, 70), bevelLo = withAlpha(Color.BLACK, 70),
+                    gloss = true, jitter = 0.07f, grain = false,
+                )
+            }
+            Finish.PERSIAN_TILE -> {
+                // ground, star, small, band
+                val schemes = listOf(
+                    listOf(0x17357F, 0x2FA4B0, 0xF3EFE4, 0xD9A441),
+                    listOf(0x0F5E6B, 0xF3EFE4, 0x1B3A8C, 0xF2D27A),
+                    listOf(0xF1ECDF, 0x1B3A8C, 0x2FA4B0, 0x1B3A8C),
+                )
+                val s = schemes[variant % schemes.size].map { rgb(it.toLong()) }
+                val ground = if (amoled) Color.BLACK else s[0]
+                Look(
+                    ground, dim(s[1]), dim(s[2]), dim(mix(s[1], s[2], 0.5f)), ground, ground,
+                    dim(s[3]), rgb(0x1A1A1A), 0.85f,
+                    weave = true, shine = true, shadow = false, moulding = false,
+                    bevelHi = withAlpha(Color.WHITE, 60), bevelLo = withAlpha(Color.BLACK, 60),
+                    gloss = true, jitter = 0.05f, grain = false,
+                )
+            }
+            Finish.SAMARKAND_TILE -> {
+                val schemes = listOf(
+                    listOf(0x2AA3A8, 0x1B2F7A, 0xF4F0E6, 0xF4F0E6),
+                    listOf(0x1B2F7A, 0x2AA3A8, 0xF4F0E6, 0xE7B94A),
+                    listOf(0x3B9C9F, 0xF4F0E6, 0x16285E, 0x16285E),
+                )
+                val s = schemes[variant % schemes.size].map { rgb(it.toLong()) }
+                val ground = if (amoled) Color.BLACK else s[0]
+                Look(
+                    ground, dim(s[1]), dim(s[2]), dim(mix(s[1], s[0], 0.5f)), ground, mix(ground, Color.BLACK, 0.12f),
+                    dim(s[3]), mix(s[3], Color.BLACK, 0.55f), 0.7f,
+                    weave = false, shine = false, shadow = false, moulding = false,
+                    bevelHi = withAlpha(Color.WHITE, 55), bevelLo = withAlpha(Color.BLACK, 55),
+                    gloss = true, jitter = 0.06f, grain = false,
+                )
+            }
+            Finish.JALI -> {
+                val stones = listOf(0xB8693F, 0xE6DFD2, 0xC9A27A) // red sandstone, white marble, buff sandstone
+                val stone = rgb(stones[variant % stones.size].toLong()).let { if (amoled) mix(it, Color.BLACK, 0.7f) else it }
+                Look(
+                    stone, stone, stone, stone, stone, stone,
+                    stone, mix(stone, Color.BLACK, 0.35f), 2.6f,
+                    weave = false, shine = true, shadow = false, moulding = true,
+                    bevelHi = withAlpha(Color.WHITE, 90), bevelLo = withAlpha(Color.BLACK, 110),
+                    gloss = false, jitter = 0.05f, grain = !amoled, holes = true,
+                )
+            }
+        }
+    }
+
     /**
-     * Drawn like a carved panel: every region between the straps is a separate inset piece with a
-     * moulded edge, lit from the top-left; the straps are raised and woven over / under.
-     *
-     * [inlay]: stars in a contrasting light material, the rest in dark wood (Mamluk woodwork);
-     * otherwise one material throughout (carved stucco / stone).
+     * Draws the pattern with the given [finish]: every region between the straps is a separate
+     * piece (inlay, glazed tile or pierced opening), the straps are raised (and woven where the
+     * craft weaves them), lit from the top-left.
      */
-    fun draw(c: Canvas, w: Float, h: Float, u: Float, p: ArtPalette, spec: Spec, inlay: Boolean, seed: Int) {
+    fun draw(c: Canvas, w: Float, h: Float, u: Float, p: ArtPalette, spec: Spec, finish: Finish, seed: Int) {
         val edge = (spec.scale * 1080f * u / when (spec.grid) {
             Grid.OCT_SQUARE -> (1 + sqrt(2f))
             Grid.DODECA_TRI -> (2 + sqrt(3f))
@@ -268,46 +393,30 @@ internal object StarPatterns {
         val tiles = tiles(spec.grid, edge, w.toDouble(), h.toDouble())
         val motifs = tiles.map { motif(it, spec.contact) }
         val rnd = Random(seed)
-
-        val light = Color.luminance(p.skyTop) > 0.5f
+        val lk = look(p, finish, Math.floorMod(seed / 7919, 12))
+        val light = Color.luminance(lk.ground) > 0.5f
         val amoled = p.isAmoled
-        val bandW = (edge * 0.12).toFloat().coerceIn(4f * u, 18f * u)
+
+        val bandW = ((edge * 0.12).toFloat() * lk.strapWidth).coerceIn(3f * u, 26f * u)
         val outlineW = max(1f, bandW * 0.16f)
         val halfStrap = bandW / 2 + outlineW
         val bevel = max(1.5f * u, bandW * 0.32f)
 
-        // materials
-        val ground = when {
-            amoled -> Color.BLACK
-            light -> mix(p.skyBottom, Color.WHITE, 0.1f)
-            else -> mix(p.skyBottom, Color.BLACK, 0.45f)
-        }
-        val starMat = when {
-            !inlay -> ground
-            amoled -> mix(p.accent, Color.BLACK, 0.8f)
-            light -> mix(p.accent, Color.WHITE, 0.7f)
-            else -> mix(p.accent, ground, 0.42f)
-        }
-        val gold = p.accent or 0xFF000000.toInt()
-        val strapEdge = mix(gold, Color.BLACK, if (light) 0.5f else 0.65f)
-        val hi = if (amoled) withAlpha(Color.WHITE, 26) else withAlpha(Color.WHITE, if (light) 110 else 46)
-        val lo = if (amoled) withAlpha(Color.BLACK, 120) else withAlpha(Color.BLACK, if (light) 46 else 120)
+        c.drawColor(lk.ground)
 
-        c.drawColor(ground)
-
-        // 1) panels: one per star, one per corner region (all tiles' corner kites around a vertex)
-        class Panel(val path: Path, val color: Int, val left: Float, val top: Float, val right: Float, val bottom: Float)
+        // 1) panels: one per star / kite, one per corner region (corner pieces of all tiles
+        //    meeting at the same corners, merged with a union-find on corner positions)
+        class Panel(val path: Path, val color: Int, val hole: Boolean, val left: Float, val top: Float, val right: Float, val bottom: Float)
         val panels = ArrayList<Panel>()
-        fun panel(path: Path, base: Int) {
+        fun panel(path: Path, base: Int, hole: Boolean) {
             val b = android.graphics.RectF(); path.computeBounds(b, true)
-            val jitter = (rnd.nextFloat() - 0.5f) * (if (amoled) 0f else 0.1f) // AMOLED: keep pure black
-            val col = if (jitter > 0) mix(base, Color.WHITE, jitter) else mix(base, Color.BLACK, -jitter)
-            panels += Panel(path, col, b.left, b.top, b.right, b.bottom)
+            val j = (rnd.nextFloat() - 0.5f) * (if (amoled && !hole && base == Color.BLACK) 0f else lk.jitter)
+            val col = if (j > 0) mix(base, Color.WHITE, j) else mix(base, Color.BLACK, -j)
+            panels += Panel(path, col, hole, b.left, b.top, b.right, b.bottom)
         }
         for (mo in motifs) for ((kind, poly) in mo.fills) {
-            panel(Path().apply { addPoly(poly) }, if (kind == 0) starMat else mix(starMat, ground, if (inlay) 0.3f else 0f))
+            panel(Path().apply { addPoly(poly) }, when (kind) { 0 -> lk.star; 1 -> lk.small; else -> lk.mid }, lk.holes)
         }
-        // corner pieces of all tiles meeting at the same corner form one region (union-find on corners)
         fun key(v: Pt) = (Math.round(v.x * 4) shl 32) xor (Math.round(v.y * 4) and 0xFFFFFFFFL)
         val parent = HashMap<Long, Long>()
         fun find(k: Long): Long { var x = k; while (parent[x] != null && parent[x] != x) x = parent[x]!!; return x }
@@ -317,56 +426,84 @@ internal object StarPatterns {
         }
         val corners = LinkedHashMap<Long, Path>()
         for (mo in motifs) for ((vs, poly) in mo.cornerPieces) corners.getOrPut(find(key(vs[0]))) { Path() }.addPoly(poly)
-        corners.values.forEach { panel(it, ground) }
+        // corner regions alternate colour by the parity of their (rounded) position, so zellige
+        // corner pieces of one kind get one glaze consistently across the repeat
+        for ((k, path) in corners) {
+            val b = android.graphics.RectF(); path.computeBounds(b, true)
+            val alt = (Math.round((b.centerX() + b.centerY() * 1.7f) / (edge.toFloat() * 0.9f)) and 1) == 1
+            panel(path, if (alt) lk.cornerB else lk.cornerA, lk.holes)
+        }
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         val ring = stroke(0, 0f).apply { strokeJoin = Paint.Join.MITER }
-        // The strap covers halfStrap on each side of the panel outline, so a stroke of width
-        // 2·(halfStrap + x) shows exactly x inside the panel.
         for (pn in panels) {
+            if (pn.hole) {
+                // an opening: light from behind the screen (the theme's sky), brighter in the middle
+                val cx = (pn.left + pn.right) / 2; val cy = (pn.top + pn.bottom) / 2
+                val rad = max(8f, max(pn.right - pn.left, pn.bottom - pn.top) * 0.6f)
+                val glow = if (amoled) mix(p.accent, Color.BLACK, 0.6f) else mix(p.glow or 0xFF000000.toInt(), Color.WHITE, 0.55f)
+                val back = if (amoled) Color.BLACK else mix(p.skyTop, p.skyBottom, cy / h)
+                fillPaint.shader = android.graphics.RadialGradient(cx, cy, rad, glow, back, Shader.TileMode.CLAMP)
+                c.drawPath(pn.path, fillPaint)
+                fillPaint.shader = null
+                // depth of the cut: the stone's inner wall shows as a dark rim
+                c.save(); c.clipPath(pn.path)
+                ring.shader = null; ring.color = withAlpha(Color.BLACK, 150); ring.strokeWidth = 2 * (halfStrap + bevel * 1.2f)
+                c.drawPath(pn.path, ring)
+                c.restore()
+                continue
+            }
             fillPaint.color = pn.color
             c.drawPath(pn.path, fillPaint)
             if (amoled && pn.color == Color.BLACK) continue
             c.save(); c.clipPath(pn.path)
-            // incised line a little inside the edge (the panel's moulding)
-            ring.shader = null
-            ring.color = withAlpha(if (light) Color.BLACK else Color.WHITE, if (amoled) 30 else 40)
-            ring.strokeWidth = 2 * (halfStrap + bevel * 2.4f); c.drawPath(pn.path, ring)
-            ring.color = pn.color
-            ring.strokeWidth = 2 * (halfStrap + bevel * 2.4f) - 2 * max(1f, 0.9f * u); c.drawPath(pn.path, ring)
+            if (lk.moulding) {
+                ring.shader = null
+                ring.color = withAlpha(if (light) Color.BLACK else Color.WHITE, if (amoled) 30 else 40)
+                ring.strokeWidth = 2 * (halfStrap + bevel * 2.4f); c.drawPath(pn.path, ring)
+                ring.color = pn.color
+                ring.strokeWidth = 2 * (halfStrap + bevel * 2.4f) - 2 * max(1f, 0.9f * u); c.drawPath(pn.path, ring)
+            }
             // bevel: light on the top-left edges, shadow on the bottom-right
             ring.strokeWidth = 2 * (halfStrap + bevel)
-            ring.shader = LinearGradient(pn.left, pn.top, pn.right, pn.bottom, hi, lo, Shader.TileMode.CLAMP)
+            ring.shader = LinearGradient(pn.left, pn.top, pn.right, pn.bottom, lk.bevelHi, lk.bevelLo, Shader.TileMode.CLAMP)
             c.drawPath(pn.path, ring)
+            ring.shader = null
+            if (lk.gloss) {
+                // glaze: a soft specular highlight towards the top-left of each piece
+                val gx = pn.left + (pn.right - pn.left) * 0.32f; val gy = pn.top + (pn.bottom - pn.top) * 0.3f
+                val gr = max(6f, (pn.right - pn.left + pn.bottom - pn.top) * 0.3f)
+                fillPaint.shader = android.graphics.RadialGradient(gx, gy, gr, withAlpha(Color.WHITE, if (amoled) 30 else 70), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                c.drawRect(pn.left, pn.top, pn.right, pn.bottom, fillPaint)
+                fillPaint.shader = null
+            }
             c.restore()
         }
 
-        // 2) raised straps
+        // 2) straps
         val straps = Path()
         motifs.forEach { mo -> mo.rings.forEach { straps.addPoly(it) } }
-        if (!amoled) c.drawPath(straps, stroke(withAlpha(Color.BLACK, if (light) 60 else 140), bandW + outlineW * 4).apply {
+        if (lk.shadow) c.drawPath(straps, stroke(withAlpha(Color.BLACK, if (light) 60 else 140), bandW + outlineW * 4).apply {
             maskFilter = BlurMaskFilter(bandW * 0.5f, BlurMaskFilter.Blur.NORMAL)
         })
-        val bandShader = LinearGradient(0f, 0f, w, h, mix(gold, Color.WHITE, 0.1f), mix(gold, Color.BLACK, 0.15f), Shader.TileMode.CLAMP)
-        val outlinePaint = stroke(strapEdge, bandW + outlineW * 2)
-        val bandPaint = stroke(gold, bandW).apply { shader = bandShader }
-        val shinePaint = stroke(withAlpha(mix(gold, Color.WHITE, 0.55f), 130), max(1f, bandW * 0.2f))
+        val bandShader = LinearGradient(0f, 0f, w, h, mix(lk.strap, Color.WHITE, 0.1f), mix(lk.strap, Color.BLACK, 0.15f), Shader.TileMode.CLAMP)
+        val outlinePaint = stroke(lk.strapEdge, bandW + outlineW * 2)
+        val bandPaint = stroke(lk.strap, bandW).apply { shader = bandShader }
+        val shinePaint = stroke(withAlpha(mix(lk.strap, Color.WHITE, 0.55f), 130), max(1f, bandW * 0.2f))
         val shadeOffset = bandW * 0.18f
         fun strap(path: Path, cap: Paint.Cap) {
             outlinePaint.strokeCap = cap; bandPaint.strokeCap = cap; shinePaint.strokeCap = cap
-            c.drawPath(path, outlinePaint)
+            if (lk.strapEdge != lk.strap) c.drawPath(path, outlinePaint)
             c.drawPath(path, bandPaint)
-            // ridge highlight slightly up-left of the centre line: reads as a rounded, raised band
-            c.save(); c.translate(-shadeOffset, -shadeOffset); c.drawPath(path, shinePaint); c.restore()
+            if (lk.shine) { c.save(); c.translate(-shadeOffset, -shadeOffset); c.drawPath(path, shinePaint); c.restore() }
         }
         strap(straps, Paint.Cap.ROUND)
 
-        // 3) weaving: at each crossing (an edge midpoint) the strap heading to the tile's next
-        // corner goes over; redraw that piece on top with a shadow gap on the strap beneath.
-        val overs = Path(); val gaps = Path()
-        val seen = HashSet<Long>()
-        for (mo in motifs) {
-            for (cr in mo.crossings) {
+        // 3) weaving: at each crossing the strap heading to the tile's next corner goes over
+        if (lk.weave) {
+            val overs = Path(); val gaps = Path()
+            val seen = HashSet<Long>()
+            for (mo in motifs) for (cr in mo.crossings) {
                 val m = cr.m
                 if (!seen.add(key(m))) continue
                 val q = cr.over; val r = cr.under
@@ -374,22 +511,22 @@ internal object StarPatterns {
                 val ex = r.x - m.x; val ey = r.y - m.y; val len2 = hypot(ex, ey)
                 if (len < 1e-6 || len2 < 1e-6) continue
                 val sinA = abs((dx * ey - dy * ex) / (len * len2)).coerceAtLeast(0.2)
-                val cover = halfStrap / sinA // half-length of the under strap along this strap
+                val cover = halfStrap / sinA
                 val reach = min(cover + outlineW * 3, len * 0.48)
                 val gap = min(cover + outlineW * 1.5, reach)
                 val ux = dx / len; val uy = dy / len
                 overs.moveTo((m.x - ux * reach).toFloat(), (m.y - uy * reach).toFloat()); overs.lineTo((m.x + ux * reach).toFloat(), (m.y + uy * reach).toFloat())
                 gaps.moveTo((m.x - ux * gap).toFloat(), (m.y - uy * gap).toFloat()); gaps.lineTo((m.x + ux * gap).toFloat(), (m.y + uy * gap).toFloat())
             }
+            c.drawPath(gaps, stroke(lk.strapEdge, bandW + outlineW * 6).apply { strokeCap = Paint.Cap.BUTT })
+            strap(overs, Paint.Cap.BUTT)
         }
-        c.drawPath(gaps, stroke(withAlpha(strapEdge, 255), bandW + outlineW * 6).apply { strokeCap = Paint.Cap.BUTT })
-        strap(overs, Paint.Cap.BUTT)
 
-        // 4) gentle overall light, like a photographed panel
+        // 4) gentle overall light, like a photographed surface
         if (!amoled) c.drawRect(0f, 0f, w, h, Paint().apply {
             shader = LinearGradient(0f, 0f, w * 0.6f, h, withAlpha(Color.WHITE, 18), withAlpha(Color.BLACK, 46), Shader.TileMode.CLAMP)
         })
-        if (!amoled && !light) grain(c, w, h, u, seed, Color.WHITE)
+        if (lk.grain) grain(c, w, h, u, seed, if (light) Color.BLACK else Color.WHITE)
     }
 
     private fun Path.addPoly(pts: List<Pt>) {

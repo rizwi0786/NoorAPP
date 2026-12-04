@@ -41,7 +41,9 @@ class StarPatternsTest {
 
     @Test fun existingWallpaperIdsAreUnchanged() {
         val all = WallpaperCatalog.all
-        assertEquals(170, all.size)
+        assertEquals(220, all.size)
+        assertEquals("WP-171", all[170].id)
+        assertEquals(PatternKind.ZELLIGE_STAR, all[170].pattern)
         assertEquals("WP-161", all[160].id)
         assertEquals(PatternKind.DECAGON_GIRIH, all[160].pattern)
         assertEquals(PatternKind.STAR_8, all[0].pattern)

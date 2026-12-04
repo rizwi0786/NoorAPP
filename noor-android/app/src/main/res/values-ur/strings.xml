@@ -455,6 +455,11 @@
     <string name="pat_medallion12">مملوک تمغہ</string>
     <string name="pat_hex_weave">بُنا ہوا شش پہلو</string>
     <string name="pat_girih10">دس پہلو گرہ</string>
+    <string name="pat_zellige">مراکشی زلیج</string>
+    <string name="pat_persian_tile">فارسی گرہ کاشی</string>
+    <string name="pat_samarkand">سمرقندی کاشی کاری</string>
+    <string name="pat_jali">حیدرآبادی جالی</string>
+    <string name="pat_ardabil">اردبیلی چوب کاری</string>
     <string name="pat_photo">آپ کی تصویر</string>
     <string name="wp_add_photo">تصویر شامل کریں</string>
     <string name="wp_add_photo_hint">اپنی گیلری سے</string>

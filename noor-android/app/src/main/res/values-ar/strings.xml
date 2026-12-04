@@ -455,6 +455,11 @@
     <string name="pat_medallion12">ميدالية مملوكية</string>
     <string name="pat_hex_weave">نسيج سداسي</string>
     <string name="pat_girih10">گره عشاري</string>
+    <string name="pat_zellige">زليج مغربي</string>
+    <string name="pat_persian_tile">بلاط گره فارسي</string>
+    <string name="pat_samarkand">خزف سمرقند</string>
+    <string name="pat_jali">جالي حيدر آباد</string>
+    <string name="pat_ardabil">خشب أردبيل</string>
     <string name="pat_photo">صورتك</string>
     <string name="wp_add_photo">إضافة صورة</string>
     <string name="wp_add_photo_hint">من معرض الصور</string>

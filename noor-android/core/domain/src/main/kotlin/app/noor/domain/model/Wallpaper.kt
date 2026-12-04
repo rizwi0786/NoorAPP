@@ -22,6 +22,8 @@ enum class PatternKind {
     CAIRO_STAR_8, ROSETTE_12, MEDALLION_12, HEXAGRAM_WEAVE,
     /** Ten-fold girih (decagons + bow-ties, 54° lines), as in the Topkapi-scroll / Persian tradition. */
     DECAGON_GIRIH,
+    /** Regional crafts: Moroccan zellige, Persian girih tile, Samarkand tilework, Hyderabad jali, Ardabil woodwork. */
+    ZELLIGE_STAR, PERSIAN_TILE, SAMARKAND_TILE, JALI_SCREEN, ARDABIL_WOOD,
     /** A user-chosen photo (not part of the generated catalogue). */
     PHOTO,
 }

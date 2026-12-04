@@ -19,7 +19,8 @@ class StarPatternShots {
     @Test fun render() {
         assumeTrue(System.getProperty("noor.shots") == "true")
         val dir = File("build/wallpaper-shots").apply { mkdirs() }
-        val kinds = setOf(PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE, PatternKind.DECAGON_GIRIH)
+        val kinds = setOf(PatternKind.CAIRO_STAR_8, PatternKind.ROSETTE_12, PatternKind.MEDALLION_12, PatternKind.HEXAGRAM_WEAVE, PatternKind.DECAGON_GIRIH,
+            PatternKind.ZELLIGE_STAR, PatternKind.PERSIAN_TILE, PatternKind.SAMARKAND_TILE, PatternKind.JALI_SCREEN, PatternKind.ARDABIL_WOOD)
         val only = System.getProperty("noor.shots.only")?.split(",")?.toSet()
         for (w in WallpaperCatalog.all.filter { it.pattern in kinds }) {
             if (only != null && w.id !in only) continue
@@ -42,7 +43,7 @@ class StarSpecShots {
         for (s in specs.split(",")) {
             val (g, a, sc) = s.split(":")
             val bmp = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888)
-            StarPatterns.draw(Canvas(bmp), 400f, 400f, 400f / 1080f, p, StarPatterns.Spec(StarPatterns.Grid.valueOf(g), a.toDouble(), sc.toFloat()), inlay = true, seed = 1)
+            StarPatterns.draw(Canvas(bmp), 400f, 400f, 400f / 1080f, p, StarPatterns.Spec(StarPatterns.Grid.valueOf(g), a.toDouble(), sc.toFloat()), StarPatterns.Finish.WOOD, seed = 1)
             File(dir, "$g-$a.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
