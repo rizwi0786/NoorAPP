@@ -34,6 +34,8 @@ data class MosquesUi(
     /** True when results are around the saved city rather than the live position. */
     val fromSavedCity: Boolean = false,
     val numerals: ClockNumerals = ClockNumerals.LOCALE,
+    /** Google Places is configured (fast, with photos); otherwise the free OpenStreetMap service. */
+    val google: Boolean = false,
 )
 
 @HiltViewModel
@@ -41,8 +43,12 @@ class MosquesViewModel @Inject constructor(
     private val repo: NearbyPlacesRepository,
     private val location: LocationDataSource,
     private val settings: SettingsRepository,
+    private val google: app.noor.data.places.GooglePlacesSource,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(MosquesUi())
+    /** Loads a Google place photo (memory-cached), for the thumbnails. */
+    suspend fun photo(ref: String): android.graphics.Bitmap? = google.photo(ref)
+
+    private val _state = MutableStateFlow(MosquesUi(google = google.configured))
     val state: StateFlow<MosquesUi> = _state
     private var job: Job? = null
 

@@ -85,7 +85,9 @@ class NearbyPlacesRepository @Inject constructor(
             emit(NearbyUpdate(rank(mosques, finalNotable), stale = false, notablePending = false))
             val snap = Snapshot(lat, lng, System.currentTimeMillis(), mosques, finalNotable)
             memory = snap
-            runCatching { save(snap) }
+            // Google's terms forbid storing Places content: only OpenStreetMap data goes to disk.
+            if ((mosques + finalNotable).none { it.googlePlaceId != null }) runCatching { save(snap) }
+            else runCatching { file.delete() }
         }
     }.flowOn(Dispatchers.IO)
 

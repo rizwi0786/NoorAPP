@@ -24,6 +24,10 @@ android {
         vectorDrawables { useSupportLibrary = true }
         // Review Portal content feed (GitHub Pages), e.g. https://<user>.github.io/<repo>/content
         // Set noor.contentFeedUrl in gradle.properties. Empty = no remote updates.
+        // Google Places key from local.properties (never committed). Empty = OpenStreetMap only.
+        val placesKey = rootProject.file("local.properties").takeIf { it.exists() }
+            ?.readLines()?.firstOrNull { it.startsWith("GOOGLE_PLACES_KEY=") }?.substringAfter("=")?.trim().orEmpty()
+        buildConfigField("String", "GOOGLE_PLACES_KEY", "\"$placesKey\"")
         buildConfigField("String", "CONTENT_FEED_URL", "\"${(project.findProperty("noor.contentFeedUrl") as String?).orEmpty()}\"")
     }
 

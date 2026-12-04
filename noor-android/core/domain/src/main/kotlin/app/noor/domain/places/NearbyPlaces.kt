@@ -36,7 +36,17 @@ data class NearbyPlace(
     val fame: Int,
     /** Thumbnail URL. OpenStreetMap has none; a Google Places source will fill it. */
     val photoUrl: String? = null,
+    /** Provider photo reference (Google: "places/…/photos/…"), resolved to an image by the app. */
+    val photoRef: String? = null,
+    /** Who took the photo; must be shown with it (Google policy). */
+    val photoAuthor: String? = null,
+    val rating: Double? = null,
+    val ratingCount: Int? = null,
+    val openNow: Boolean? = null,
 ) {
+    /** Google place id when the place comes from Google (for exact directions). */
+    val googlePlaceId: String? get() = id.removePrefix("google:").takeIf { id.startsWith("google:") }
+
     fun name(lang: String): String? = names[lang] ?: names[""] ?: names["en"]
 }
 
@@ -48,7 +58,10 @@ data class NearbyResult(
     /** Famous mosques and dargahs / mazars in the wider area, best known first. */
     val notable: List<RankedPlace>,
     val attribution: String,
-)
+) {
+    /** Which provider the shown data came from: "google" or "osm" (drives the credit line). */
+    val provider: String get() = if ((nearest + notable).any { it.place.id.startsWith("google:") }) "google" else "osm"
+}
 
 /** A provider of places around a point. Throws on network / provider errors. */
 interface NearbyPlacesSource {
@@ -119,8 +132,11 @@ object NearbyRanking {
 
 /** Turns OpenStreetMap tags into a [NearbyPlace]. Pure, so it is unit-tested. */
 object OsmPlaces {
+    /** True for names like "Dargah …", "Mazar Sharif", "درگاہ", "Peer … Dargaha". */
+    fun looksLikeShrine(name: String?): Boolean = name != null && shrineWords.containsMatchIn(name)
+
     private val shrineWords = Regex(
-        "dargah|durgah|darga|mazar|mazaar|darbar|maqbara|maqbarah|shrine|ziyarat|tomb|" +
+        "dargah|durgah|darga|dargaha|mazar|mazaar|darbar|maqbara|maqbarah|shrine|ziyarat|tomb|" +
             "درگاہ|درگاه|مزار|دربار|مقبرہ|مقبرة|ضريح|زیارت",
         RegexOption.IGNORE_CASE,
     )

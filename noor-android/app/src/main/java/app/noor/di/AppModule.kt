@@ -6,7 +6,7 @@ import app.noor.data.db.ContentDao
 import app.noor.data.db.NoorDatabase
 import app.noor.data.db.PrayerDao
 import app.noor.data.db.WallpaperDao
-import app.noor.data.places.OverpassPlacesSource
+import app.noor.data.places.FallbackPlacesSource
 import app.noor.data.repository.ContentRepositoryImpl
 import app.noor.data.repository.PrayerRepositoryImpl
 import app.noor.data.repository.WallpaperRepositoryImpl
@@ -51,5 +51,5 @@ abstract class BindingsModule {
     @Binds @Singleton abstract fun locationDataSource(impl: FusedLocationDataSource): LocationDataSource
 
     // Nearby mosques: OpenStreetMap today; bind a Google Places implementation here to switch.
-    @Binds @Singleton abstract fun nearbyPlacesSource(impl: OverpassPlacesSource): NearbyPlacesSource
+    @Binds @Singleton abstract fun nearbyPlacesSource(impl: FallbackPlacesSource): NearbyPlacesSource
 }

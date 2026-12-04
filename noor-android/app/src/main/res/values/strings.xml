@@ -577,4 +577,8 @@
     <string name="mosques_precise">Use precise location</string>
     <string name="mosques_add_missing">Missing a mosque? Add it to the map</string>
     <string name="mosques_slow_note">The free map service can take up to a minute when it is busy.</string>
+    <string name="mosques_open_now">Open now</string>
+    <string name="mosques_closed_now">Closed now</string>
+    <string name="mosques_photo_by">Photo: %1$s</string>
+    <string name="mosques_loading_note">Finding mosques around you…</string>
 </resources>

@@ -577,4 +577,8 @@
     <string name="mosques_precise">استخدم الموقع الدقيق</string>
     <string name="mosques_add_missing">مسجد غير موجودة؟ أضفها إلى الخريطة</string>
     <string name="mosques_slow_note">قد تستغرق خدمة الخرائط المجانية حتى دقيقة عند الازدحام.</string>
+    <string name="mosques_open_now">مفتوح الآن</string>
+    <string name="mosques_closed_now">مغلق الآن</string>
+    <string name="mosques_photo_by">صورة: %1$s</string>
+    <string name="mosques_loading_note">جارٍ البحث عن المساجد حولك…</string>
 </resources>

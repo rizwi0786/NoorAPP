@@ -577,4 +577,8 @@
     <string name="mosques_precise">درست مقام استعمال کریں</string>
     <string name="mosques_add_missing">کوئی مسجد غائب ہے؟ اسے نقشے میں شامل کریں</string>
     <string name="mosques_slow_note">مفت نقشہ سروس مصروف ہو تو ایک منٹ تک لگ سکتا ہے۔</string>
+    <string name="mosques_open_now">ابھی کھلی ہے</string>
+    <string name="mosques_closed_now">ابھی بند ہے</string>
+    <string name="mosques_photo_by">تصویر: %1$s</string>
+    <string name="mosques_loading_note">آپ کے آس پاس مساجد تلاش کی جا رہی ہیں…</string>
 </resources>

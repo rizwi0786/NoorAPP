@@ -59,6 +59,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -68,6 +77,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.noor.R
@@ -89,6 +99,9 @@ import kotlin.math.ceil
 
 private val Ink = Color(0xFF1A1405)
 
+/** Loads a provider photo by reference (Google Places); null when there is none. */
+private val LocalPhotos = staticCompositionLocalOf<suspend (String) -> android.graphics.Bitmap?> { { null } }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MosquesScreen(onBack: () -> Unit, vm: MosquesViewModel = hiltViewModel()) {
@@ -99,6 +112,7 @@ fun MosquesScreen(onBack: () -> Unit, vm: MosquesViewModel = hiltViewModel()) {
     fun request() = ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     val fmt = Fmt(lang, state.numerals)
 
+    CompositionLocalProvider(LocalPhotos provides vm::photo) {
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
@@ -135,7 +149,7 @@ fun MosquesScreen(onBack: () -> Unit, vm: MosquesViewModel = hiltViewModel()) {
                                 stringResource(if (state.phase == MosquesPhase.LOCATING) R.string.mosques_locating else R.string.mosques_searching),
                                 style = MaterialTheme.typography.titleSmall, color = Noor.colors.gold,
                             )
-                            Text(stringResource(R.string.mosques_slow_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(if (state.google) R.string.mosques_loading_note else R.string.mosques_slow_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         item { Skeleton(hero = true) }
                         items(4) { Skeleton(hero = false) }
@@ -189,7 +203,7 @@ fun MosquesScreen(onBack: () -> Unit, vm: MosquesViewModel = hiltViewModel()) {
                         } else if (state.notablePending) item {
                             Text(stringResource(R.string.mosques_loading_famous), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        item {
+                        if (r.provider == "osm") item {
                             Spacer(Modifier.height(4.dp))
                             InfoNote(stringResource(R.string.mosques_missing_note), icon = Icons.Rounded.AddLocationAlt)
                             TextButton(
@@ -198,19 +212,21 @@ fun MosquesScreen(onBack: () -> Unit, vm: MosquesViewModel = hiltViewModel()) {
                             ) { Text(stringResource(R.string.mosques_add_missing)) }
                         }
                         item {
+                            val osm = r.provider == "osm"
                             Text(
-                                stringResource(R.string.mosques_attribution),
+                                if (osm) stringResource(R.string.mosques_attribution) else "Google Maps",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                                    .clickable { openUrl(context, "https://www.openstreetmap.org/copyright") }.padding(8.dp),
+                                    .clickable(enabled = osm) { openUrl(context, "https://www.openstreetmap.org/copyright") }.padding(8.dp),
                             )
                         }
                     }
                 }
             }
         }
+    }
     }
 }
 
@@ -236,6 +252,7 @@ private fun HeroCard(r: RankedPlace, s: MosquesUi, fmt: Fmt) {
             Column(Modifier.weight(1f)) {
                 Text(name ?: fallbackName(p), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Subtitle(p, name == null)
+                Rating(p, fmt)
                 Spacer(Modifier.height(6.dp))
                 Meta(r, s, fmt, big = true)
             }
@@ -243,7 +260,7 @@ private fun HeroCard(r: RankedPlace, s: MosquesUi, fmt: Fmt) {
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
-                onClick = { Directions.go(context, p.latitude, p.longitude, r.distanceMeters) },
+                onClick = { Directions.go(context, p.latitude, p.longitude, r.distanceMeters, p.googlePlaceId) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = Noor.colors.gold, contentColor = Ink),
             ) {
@@ -276,11 +293,12 @@ private fun PlaceRow(r: RankedPlace, s: MosquesUi, fmt: Fmt) {
             Column(Modifier.weight(1f)) {
                 Text(name ?: fallbackName(p), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Subtitle(p, name == null)
+                Rating(p, fmt)
                 Spacer(Modifier.height(3.dp))
                 Meta(r, s, fmt, big = false)
             }
             Spacer(Modifier.width(8.dp))
-            GoButton { Directions.go(context, p.latitude, p.longitude, r.distanceMeters) }
+            GoButton { Directions.go(context, p.latitude, p.longitude, r.distanceMeters, p.googlePlaceId) }
         }
     }
 }
@@ -310,7 +328,7 @@ private fun FamousCard(r: RankedPlace, s: MosquesUi, fmt: Fmt) {
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(fmt.distance(r.distanceMeters), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            GoButton(small = true) { Directions.go(context, p.latitude, p.longitude, r.distanceMeters) }
+            GoButton(small = true) { Directions.go(context, p.latitude, p.longitude, r.distanceMeters, p.googlePlaceId) }
         }
     }
 }
@@ -321,6 +339,19 @@ private fun Subtitle(p: NearbyPlace, unnamed: Boolean) {
         p.address != null -> Text(p.address!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         unnamed -> Text(stringResource(R.string.mosques_no_name), style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), maxLines = 1)
     }
+}
+
+/** "★ 4.6 (334) · Open now" when the provider has it (Google). */
+@Composable
+private fun Rating(p: NearbyPlace, fmt: Fmt) {
+    val parts = buildList {
+        p.rating?.let { add("★ " + fmt.num(String.format(Locale.US, "%.1f", it)) + (p.ratingCount?.let { c -> " (" + fmt.num(c.toString()) + ")" } ?: "")) }
+        p.openNow?.let { add(stringResource(if (it) R.string.mosques_open_now else R.string.mosques_closed_now)) }
+    }
+    if (parts.isNotEmpty()) Text(
+        parts.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** "400 m · 5 min walk" with an arrow pointing toward the place (north-up). */
@@ -361,10 +392,7 @@ private fun GoButton(small: Boolean = false, onClick: () -> Unit) {
     }
 }
 
-/**
- * Placeholder thumbnail (OpenStreetMap has no photos). When a Google Places source fills
- * [NearbyPlace.photoUrl], load that image here instead (e.g. with Coil) and keep this as fallback.
- */
+/** Place photo (Google) over a drawn placeholder (shown while loading, and for OpenStreetMap). */
 @Composable
 private fun Thumb(p: NearbyPlace, size: Dp, wide: Boolean = false) {
     val gold = Noor.colors.gold
@@ -380,6 +408,22 @@ private fun Thumb(p: NearbyPlace, size: Dp, wide: Boolean = false) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Rounded.Mosque, null, tint = gold.copy(alpha = 0.92f), modifier = Modifier.size(size * if (wide) 0.45f else 0.5f))
+        val load = LocalPhotos.current
+        var photo by remember(p.photoRef) { mutableStateOf<android.graphics.Bitmap?>(null) }
+        LaunchedEffect(p.photoRef) { p.photoRef?.let { photo = load(it) } }
+        photo?.let { bmp ->
+            Image(bmp.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            // Google requires the photographer's name with the photo.
+            p.photoAuthor?.let { author ->
+                Text(
+                    if (wide) stringResource(R.string.mosques_photo_by, author) else author,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = if (wide) 9.sp else 7.sp, lineHeight = if (wide) 10.sp else 8.sp),
+                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+        }
         if (p.fame > 0) Icon(Icons.Rounded.Star, null, tint = gold, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(14.dp))
     }
 }
@@ -408,6 +452,8 @@ private fun Skeleton(hero: Boolean) {
 // ───────────────────────── formatting ─────────────────────────
 
 private class Fmt(val lang: String, val numerals: ClockNumerals) {
+    fun num(text: String): String = Numerals.apply(text, numerals, lang)
+
     @Composable
     fun distance(m: Double): String {
         val text = if (m < 1_000) stringResource(R.string.dist_m, String.format(Locale.US, "%d", ((m / 10).toInt() * 10).coerceAtLeast(10)))

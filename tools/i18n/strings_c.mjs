@@ -164,4 +164,8 @@ export default {
   mosques_precise: ["Use precise location","استخدم الموقع الدقيق","درست مقام استعمال کریں"],
   mosques_add_missing: ["Missing a mosque? Add it to the map","مسجد غير موجودة؟ أضفها إلى الخريطة","کوئی مسجد غائب ہے؟ اسے نقشے میں شامل کریں"],
   mosques_slow_note: ["The free map service can take up to a minute when it is busy.","قد تستغرق خدمة الخرائط المجانية حتى دقيقة عند الازدحام.","مفت نقشہ سروس مصروف ہو تو ایک منٹ تک لگ سکتا ہے۔"],
+  mosques_open_now: ["Open now","مفتوح الآن","ابھی کھلی ہے"],
+  mosques_closed_now: ["Closed now","مغلق الآن","ابھی بند ہے"],
+  mosques_photo_by: ["Photo: %1$s","صورة: %1$s","تصویر: %1$s"],
+  mosques_loading_note: ["Finding mosques around you…","جارٍ البحث عن المساجد حولك…","آپ کے آس پاس مساجد تلاش کی جا رہی ہیں…"],
 };
