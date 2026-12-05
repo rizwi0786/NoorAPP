@@ -62,4 +62,6 @@ data class AodPreferences(
     val showNames: Boolean = true,
     /** Night Clock: Islamic analog clock when the phone lies sideways. */
     val analogLandscape: Boolean = true,
+    /** Night Clock analog dial: a smoothly sweeping seconds hand. */
+    val secondsHand: Boolean = true,
 )

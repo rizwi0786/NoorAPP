@@ -188,6 +188,7 @@ fun NoorApp(settings: AppSettings) {
                                     onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
                                     onOpenReminders = { goTo(Routes.REMINDERS) },
                                     onRestartOnboarding = { nav.navigate(Routes.ONBOARDING) { popUpTo(0) } },
+                                    onOpenRoute = { r -> if (topLevel.any { it.route == r }) goTo(r) else nav.navigate(r) },
                                 )
                             }
                         }

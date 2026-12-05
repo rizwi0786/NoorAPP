@@ -154,7 +154,7 @@ export default {
   report_thanks: ["Thank you. Your report was saved.", "شكرًا لك، حُفظ بلاغك.", "شکریہ، آپ کی اطلاع محفوظ ہو گئی۔"],
 
   // Rotation
-  rotation_title: ["Rotation", "التدوير", "تبدیلی کا نظام"],
+  rotation_title: ["Reminder & wallpaper changes", "تغيير التذكير والخلفية", "یاددہانی اور وال پیپر کی تبدیلی"],
   rotation_summary: ["When reminders and wallpapers change", "متى تتغيّر التذكيرات والخلفيات", "یاد دہانیاں اور وال پیپر کب بدلیں"],
   rotation_trigger: ["Change the reminder", "تغيير التذكير", "یاد دہانی بدلیں"],
   trigger_unlock: ["Each unlock", "عند كل فتح للقفل", "ہر بار فون کھولنے پر"],

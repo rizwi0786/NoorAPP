@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -304,7 +305,9 @@ private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
     val ruqaa = remember { runCatching { ResourcesCompat.getFont(context, R.font.aref_ruqaa) }.getOrNull() }
     val latin = remember { runCatching { ResourcesCompat.getFont(context, R.font.manrope) }.getOrNull() }
     val amiri = remember { runCatching { ResourcesCompat.getFont(context, R.font.amiri_quran) }.getOrNull() }
-    Canvas(modifier) {
+    Box(modifier) {
+    // The dial art is drawn into its own cached layer; only the hands Canvas below redraws per frame.
+    Canvas(Modifier.fillMaxSize().graphicsLayer { }) {
         val r = size.minDimension / 2f * 0.97f
         val c = center
         val s = r / 160f // stroke unit
@@ -384,13 +387,30 @@ private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
             }
         }
 
-        // Hands.
-        val hourAngle = ((m.hour % 12) + m.minute / 60f) * 30f
-        val minuteAngle = m.minute * 6f
-        rotate(hourAngle, c) { hand(c, r, length = 0.5f, width = 0.05f, diamond = true, color = Soft.copy(alpha = 0.92f * a), s = s) }
-        rotate(minuteAngle, c) { hand(c, r, length = 0.83f, width = 0.032f, diamond = false, color = Gold.copy(alpha = 0.95f * a), s = s) }
+    }
+    val sweep = app.noor.ui.util.rememberSweepClock(m.secondsHand, maxFps = 30)
+    Canvas(Modifier.fillMaxSize()) {
+        val r = size.minDimension / 2f * 0.97f
+        val c = center
+        val s = r / 160f
+        // With the seconds hand, hour and minute hands also glide (time read on every frame).
+        val t = if (m.secondsHand) java.time.LocalTime.now() else null
+        val hour = t?.hour ?: m.hour
+        val minute = (t?.minute ?: m.minute) + (t?.let { (it.second + it.nano / 1e9f) / 60f } ?: 0f)
+        rotate(((hour % 12) + minute / 60f) * 30f, c) { hand(c, r, length = 0.5f, width = 0.05f, diamond = true, color = Soft.copy(alpha = 0.92f * a), s = s) }
+        rotate(minute * 6f, c) { hand(c, r, length = 0.83f, width = 0.032f, diamond = false, color = Gold.copy(alpha = 0.95f * a), s = s) }
+        if (m.secondsHand) {
+            val sec = app.noor.ui.util.secondsOfMinute(sweep.value)
+            rotate(sec * 6f, c) {
+                val red = Color(0xFFE2725B).copy(alpha = 0.9f * a)
+                drawLine(Color.Black, Offset(c.x, c.y + r * 0.2f), Offset(c.x, c.y - r * 0.88f), 4f * s, StrokeCap.Round)
+                drawLine(red, Offset(c.x, c.y + r * 0.2f), Offset(c.x, c.y - r * 0.88f), 1.6f * s, StrokeCap.Round)
+                drawCircle(red, r * 0.03f, Offset(c.x, c.y + r * 0.17f))
+            }
+        }
         drawPath(star8(c.x, c.y, r * 0.05f), Gold.copy(alpha = a))
         drawCircle(Color.Black, r * 0.017f, c)
+    }
     }
 }
 

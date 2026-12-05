@@ -152,6 +152,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val aodPrayer = booleanPreferencesKey("aod_prayer")
         val aodNames = booleanPreferencesKey("aod_names")
         val aodAnalog = booleanPreferencesKey("aod_analog")
+        val aodSeconds = booleanPreferencesKey("aod_seconds_hand")
         val lockOverlay = booleanPreferencesKey("lock_reminder_overlay")
         val lockOverlayDate = stringPreferencesKey("lock_overlay_rendered_date")
         val lockGlass = booleanPreferencesKey("lock_glass")
@@ -242,6 +243,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 showNextPrayer = this[K.aodPrayer] ?: true,
                 showNames = this[K.aodNames] ?: true,
                 analogLandscape = this[K.aodAnalog] ?: true,
+                secondsHand = this[K.aodSeconds] ?: true,
             ),
             previewWallpaperId = this[K.pvWallpaper],
             lockReminderOverlay = this[K.lockOverlay] ?: true,
@@ -372,7 +374,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun updateAod(transform: (AodPreferences) -> AodPreferences) = store.edit { p ->
         val c = transform(p.toSettings().aod)
-        p[K.aodAmoled] = c.amoledBlack; p[K.aodMinimal] = c.minimalClock; p[K.aodReminder] = c.showReminder; p[K.aodPrayer] = c.showNextPrayer; p[K.aodNames] = c.showNames; p[K.aodAnalog] = c.analogLandscape
+        p[K.aodAmoled] = c.amoledBlack; p[K.aodMinimal] = c.minimalClock; p[K.aodReminder] = c.showReminder; p[K.aodPrayer] = c.showNextPrayer; p[K.aodNames] = c.showNames; p[K.aodAnalog] = c.analogLandscape; p[K.aodSeconds] = c.secondsHand
     }
 
     /** Data deletion (FR-009): resets everything except the seeded-content marker. */

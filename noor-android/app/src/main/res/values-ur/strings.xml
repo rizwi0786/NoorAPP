@@ -56,7 +56,7 @@
     <string name="wallpapers_title">وال پیپرز</string>
     <string name="wallpapers_subtitle">%1$d اصل ڈیزائن، آپ کے فون پر بنائے گئے</string>
     <string name="wp_name">%2$s %1$s</string>
-    <string name="wp_rotation">وال پیپر کی تبدیلی</string>
+    <string name="wp_rotation">وال پیپر کی خودکار تبدیلی</string>
     <string name="wp_rotation_independent">دوسری اسکرین سے الگ بدلتا ہے۔</string>
     <string name="wp_rotation_note">لاک اور ہوم کی تبدیلی الگ الگ ہے۔ نور کبھی وہ اسکرین نہیں بدلتا جو آپ نے نہ چنی ہو۔</string>
     <string name="wp_empty_title">یہاں ابھی کچھ نہیں</string>
@@ -300,7 +300,7 @@
     <string name="report_note">تفصیل (اختیاری)</string>
     <string name="report_local_note">یہ اس آلے پر مواد کی ٹیم کی جانچ کی فہرست کے لیے محفوظ ہوتا ہے۔ کچھ بھی خودبخود اپ لوڈ نہیں ہوتا۔</string>
     <string name="report_thanks">شکریہ، آپ کی اطلاع محفوظ ہو گئی۔</string>
-    <string name="rotation_title">تبدیلی کا نظام</string>
+    <string name="rotation_title">یاددہانی اور وال پیپر کی تبدیلی</string>
     <string name="rotation_summary">یاد دہانیاں اور وال پیپر کب بدلیں</string>
     <string name="rotation_trigger">یاد دہانی بدلیں</string>
     <string name="trigger_unlock">ہر بار فون کھولنے پر</string>
@@ -592,4 +592,19 @@
     <string name="mosques_closed_now">ابھی بند ہے</string>
     <string name="mosques_photo_by">تصویر: %1$s</string>
     <string name="mosques_loading_note">آپ کے آس پاس مساجد تلاش کی جا رہی ہیں…</string>
+    <string name="settings_intro">نور میں جو کچھ بدلا جا سکتا ہے، سب یہاں ہے۔ تلاش کریں یا نیچے کوئی حصہ کھولیں۔</string>
+    <string name="settings_search_hint">ترتیبات تلاش کریں — مثلاً فونٹ، سیکنڈ، وال پیپر</string>
+    <string name="settings_search_none">“%1$s” کے لیے کچھ نہیں ملا۔ کوئی اور لفظ آزمائیں۔</string>
+    <string name="settings_search_in">یہاں: %1$s</string>
+    <string name="settings_search_clear">تلاش صاف کریں</string>
+    <string name="clock_summary">انداز (ڈیجیٹل یا سوئیوں والی)، فونٹ، سائز، رنگ، سیکنڈ کی سوئی، ہجری تاریخ</string>
+    <string name="preview_summary">اپنی لاک اسکرین دیکھیں: یاددہانی کے فونٹ، زبان، شیشے والا کارڈ، نماز کے اوقات</string>
+    <string name="aod_summary">چارجنگ کے دوران سرہانے کی گھڑی: سوئیوں والی گھڑی، سیکنڈ کی سوئی، اسمائے حسنیٰ</string>
+    <string name="wallpapers_summary">نقش دیکھیں، اپنی تصاویر شامل کریں، پسندیدہ</string>
+    <string name="wp_rotation_summary">خود بخود بدلے: ہر یاددہانی کے ساتھ، فون کھولنے پر یا وقفے سے</string>
+    <string name="prayer_summary">مقام، حساب کا طریقہ، عصر (حنفی)، نماز کی اطلاعات</string>
+    <string name="nc_seconds">سیکنڈ کی سوئی</string>
+    <string name="nc_seconds_desc">گھڑی پر رواں انداز میں چلتی سیکنڈ کی سوئی</string>
+    <string name="clock_seconds_desc">سوئیوں والی: رواں سیکنڈ کی سوئی۔ ڈیجیٹل: سیکنڈ دکھاتی ہے۔</string>
+    <string name="clock_where_note">لاک اسکرین کی گھڑی اینڈرائیڈ خود بناتا ہے، ایپس اسے نہیں بدل سکتیں۔ یہ گھڑی نور کی ہوم اسکرین اور پیش منظر میں نظر آتی ہے؛ رات کی گھڑی کی اپنی سوئیوں والی گھڑی ہے۔</string>
 </resources>

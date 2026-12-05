@@ -56,7 +56,7 @@
     <string name="wallpapers_title">Wallpapers</string>
     <string name="wallpapers_subtitle">%1$d original designs, drawn on your device</string>
     <string name="wp_name">%1$s %2$s</string>
-    <string name="wp_rotation">Wallpaper rotation</string>
+    <string name="wp_rotation">Automatic wallpaper change</string>
     <string name="wp_rotation_independent">Rotates independently of the other screen.</string>
     <string name="wp_rotation_note">Lock and home rotation are independent. NOOR never changes a screen you did not choose.</string>
     <string name="wp_empty_title">Nothing here yet</string>
@@ -300,7 +300,7 @@
     <string name="report_note">Details (optional)</string>
     <string name="report_local_note">Saved on this device for the content team’s review queue. Nothing is uploaded automatically.</string>
     <string name="report_thanks">Thank you. Your report was saved.</string>
-    <string name="rotation_title">Rotation</string>
+    <string name="rotation_title">Reminder &amp; wallpaper changes</string>
     <string name="rotation_summary">When reminders and wallpapers change</string>
     <string name="rotation_trigger">Change the reminder</string>
     <string name="trigger_unlock">Each unlock</string>
@@ -592,4 +592,19 @@
     <string name="mosques_closed_now">Closed now</string>
     <string name="mosques_photo_by">Photo: %1$s</string>
     <string name="mosques_loading_note">Finding mosques around you…</string>
+    <string name="settings_intro">Everything you can change in NOOR. Search, or open a section below.</string>
+    <string name="settings_search_hint">Search settings — e.g. font, seconds, wallpaper</string>
+    <string name="settings_search_none">Nothing found for “%1$s”. Try another word.</string>
+    <string name="settings_search_in">In: %1$s</string>
+    <string name="settings_search_clear">Clear search</string>
+    <string name="clock_summary">Style (digital or analog), font, size, colour, seconds hand, Hijri date</string>
+    <string name="preview_summary">See your lock screen: reminder fonts, text language, glass card, prayer times</string>
+    <string name="aod_summary">Bedside clock while charging: analog dial, seconds hand, Names of Allah</string>
+    <string name="wallpapers_summary">Browse patterns, add your own photos, favourites</string>
+    <string name="wp_rotation_summary">Change by itself: with each reminder, on unlock or on a timer</string>
+    <string name="prayer_summary">Location, calculation method, Asr (Hanafi), prayer alerts</string>
+    <string name="nc_seconds">Seconds hand</string>
+    <string name="nc_seconds_desc">A smoothly sweeping seconds hand on the analog dial</string>
+    <string name="clock_seconds_desc">Analog: a smoothly sweeping seconds hand. Digital: shows seconds.</string>
+    <string name="clock_where_note">Android draws its own lock-screen clock, which apps cannot change. This clock appears on NOOR’s Home screen and previews; the Night clock has its own analog dial.</string>
 </resources>

@@ -68,7 +68,7 @@ export default {
   wallpapers_title: ["Wallpapers", "الخلفيات", "وال پیپرز"],
   wallpapers_subtitle: ["%1$d original designs, drawn on your device", "%1$d تصميمًا أصليًا يُرسم على جهازك", "%1$d اصل ڈیزائن، آپ کے فون پر بنائے گئے"],
   wp_name: ["%1$s %2$s", "%2$s %1$s", "%2$s %1$s"],
-  wp_rotation: ["Wallpaper rotation", "تدوير الخلفيات", "وال پیپر کی تبدیلی"],
+  wp_rotation: ["Automatic wallpaper change", "تغيير الخلفية تلقائيًا", "وال پیپر کی خودکار تبدیلی"],
   wp_rotation_independent: ["Rotates independently of the other screen.", "يتبدّل بشكل مستقل عن الشاشة الأخرى.", "دوسری اسکرین سے الگ بدلتا ہے۔"],
   wp_rotation_note: ["Lock and home rotation are independent. NOOR never changes a screen you did not choose.", "تدوير القفل والرئيسية مستقلان، ولا يغيّر نور شاشة لم تخترها.", "لاک اور ہوم کی تبدیلی الگ الگ ہے۔ نور کبھی وہ اسکرین نہیں بدلتا جو آپ نے نہ چنی ہو۔"],
   wp_empty_title: ["Nothing here yet", "لا شيء هنا بعد", "یہاں ابھی کچھ نہیں"],

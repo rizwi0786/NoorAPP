@@ -81,6 +81,16 @@ class NightClockShots {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    @Test fun landscapeSecondsHand() = shot("landscape_seconds", 892, 412, model().copy(secondsHand = true))
+    @Test fun analogClockSeconds() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(Modifier.size(300.dp).background(androidx.compose.ui.graphics.Color(0xFF0B1222))) {
+                app.noor.ui.components.AnalogClock(java.time.ZonedDateTime.now(), 280.dp, androidx.compose.ui.graphics.Color.White, minimal = false, showSeconds = true)
+            }
+        }
+        save("analog_clock_seconds")
+    }
     @Test fun portrait() = shot("portrait", 412, 892, model())
     @Test fun landscapeAnalog() = shot("landscape_analog", 892, 412, model())
     @Test fun landscapeLongName() = shot("landscape_long_name", 892, 412, model(nameIndex = 84))

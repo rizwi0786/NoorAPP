@@ -47,6 +47,33 @@ fun rememberNow(withSeconds: Boolean = true): State<ZonedDateTime> {
     return state
 }
 
+/**
+ * Milliseconds since the epoch, updated on every display frame (at most [maxFps] times a second) while
+ * [enabled]: drives a continuously sweeping seconds hand. Read it inside a draw lambda so only the
+ * drawing is repeated, not the composition.
+ */
+@Composable
+fun rememberSweepClock(enabled: Boolean, maxFps: Int = 60): State<Long> {
+    val state = remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(enabled, maxFps) {
+        if (!enabled) return@LaunchedEffect
+        val minGap = 1000L / maxFps.coerceIn(1, 120)
+        var last = 0L
+        while (true) {
+            androidx.compose.runtime.withFrameMillis { }
+            val now = System.currentTimeMillis()
+            if (now - last >= minGap - 2) { state.value = now; last = now }
+        }
+    }
+    return state
+}
+
+/** Seconds into the current minute (0 until 60, with fractions) for [epochMillis] in the device time zone. */
+fun secondsOfMinute(epochMillis: Long): Float {
+    val offset = java.util.TimeZone.getDefault().getOffset(epochMillis)
+    return (((epochMillis + offset) % 60_000L + 60_000L) % 60_000L) / 1000f
+}
+
 @Composable
 fun is24Hour(override: Boolean?): Boolean {
     val ctx = LocalContext.current

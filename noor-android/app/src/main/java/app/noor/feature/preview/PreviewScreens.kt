@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.CropFree
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -127,6 +128,7 @@ class PreviewViewModel @Inject constructor(
     fun setAodPrayer(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showNextPrayer = v) } }
     fun setAodNames(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showNames = v) } }
     fun setAodAnalog(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(analogLandscape = v) } }
+    fun setAodSeconds(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(secondsHand = v) } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -284,6 +286,7 @@ fun AodScreen(onBack: () -> Unit, vm: PreviewViewModel = hiltViewModel()) {
                     SettingSwitchRow(stringResource(R.string.aod_prayer), aod.showNextPrayer, { vm.setAodPrayer(it) }, icon = Icons.Rounded.Mosque)
                     SettingSwitchRow(stringResource(R.string.names_title), aod.showNames, { vm.setAodNames(it) }, icon = Icons.Rounded.AutoAwesome, subtitle = stringResource(R.string.nc_names_desc))
                     SettingSwitchRow(stringResource(R.string.nc_analog), aod.analogLandscape, { vm.setAodAnalog(it); if (it) sideways = true }, icon = Icons.Rounded.Schedule, subtitle = stringResource(R.string.nc_analog_desc))
+                    if (aod.analogLandscape) SettingSwitchRow(stringResource(R.string.nc_seconds), aod.secondsHand, { vm.setAodSeconds(it); sideways = true }, icon = Icons.Rounded.Timer, subtitle = stringResource(R.string.nc_seconds_desc))
                 }
             }
             item { InfoNote(stringResource(R.string.aod_tip), icon = Icons.Rounded.Info) }

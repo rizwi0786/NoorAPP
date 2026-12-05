@@ -127,6 +127,8 @@ fun ClockDisplay(
 @Composable
 fun AnalogClock(now: ZonedDateTime, size: Dp, color: Color, minimal: Boolean, showSeconds: Boolean, modifier: Modifier = Modifier) {
     val gold = NoorPalette.Gold300
+    // The seconds hand sweeps continuously (no ticking); only this Canvas redraws each frame.
+    val sweep = app.noor.ui.util.rememberSweepClock(showSeconds)
     Canvas(modifier.width(size).aspectRatio(1f)) {
         val r = min(this.size.width, this.size.height) / 2
         val c = center
@@ -149,10 +151,16 @@ fun AnalogClock(now: ZonedDateTime, size: Dp, color: Color, minimal: Boolean, sh
             )
         }
         val h = (now.hour % 12) + now.minute / 60f
-        val m = now.minute + now.second / 60f
+        val sec = if (showSeconds) app.noor.ui.util.secondsOfMinute(sweep.value) else now.second.toFloat()
+        // Before the once-a-second time update lands, keep the minute hand from stepping back.
+        val minute = if (showSeconds && sec < now.second) (now.minute + 1) % 60 else now.minute
+        val m = minute + sec / 60f
         rotate(h * 30f, c) { drawLine(color, c, Offset(c.x, c.y - r * 0.5f), r * 0.06f, StrokeCap.Round) }
         rotate(m * 6f, c) { drawLine(color, c, Offset(c.x, c.y - r * 0.74f), r * 0.035f, StrokeCap.Round) }
-        if (showSeconds) rotate(now.second * 6f, c) { drawLine(gold, Offset(c.x, c.y + r * 0.12f), Offset(c.x, c.y - r * 0.82f), r * 0.012f, StrokeCap.Round) }
+        if (showSeconds) rotate(sec * 6f, c) {
+            drawLine(gold, Offset(c.x, c.y + r * 0.18f), Offset(c.x, c.y - r * 0.86f), r * 0.014f, StrokeCap.Round)
+            drawCircle(gold, r * 0.035f, Offset(c.x, c.y + r * 0.16f)) // counterweight
+        }
         drawCircle(gold, r * 0.04f, c)
     }
 }

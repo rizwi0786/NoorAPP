@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
@@ -166,6 +167,7 @@ fun ClockStudioScreen(onBack: () -> Unit, vm: ClockViewModel = hiltViewModel()) 
                 contentPadding = PaddingValues(20.dp, 8.dp, 20.dp, 32.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                item { InfoNote(stringResource(R.string.clock_where_note), icon = Icons.Rounded.Info) }
                 item { SectionHeader(stringResource(R.string.clock_style)) }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -237,7 +239,7 @@ fun ClockStudioScreen(onBack: () -> Unit, vm: ClockViewModel = hiltViewModel()) 
                         SettingSwitchRow(stringResource(R.string.clock_show_date), c.showDate, { v -> vm.update { it.copy(showDate = v) } }, icon = Icons.Rounded.Today)
                         SettingSwitchRow(stringResource(R.string.clock_show_weekday), c.showWeekday, { v -> vm.update { it.copy(showWeekday = v) } }, icon = Icons.Rounded.CalendarMonth, enabled = c.showDate)
                         SettingSwitchRow(stringResource(R.string.clock_show_hijri), c.showHijriDate, { v -> vm.update { it.copy(showHijriDate = v) } }, icon = Icons.Rounded.DarkMode, subtitle = stringResource(R.string.clock_hijri_note))
-                        SettingSwitchRow(stringResource(R.string.clock_show_seconds), c.showSeconds, { v -> vm.update { it.copy(showSeconds = v) } }, icon = Icons.Rounded.Timer)
+                        SettingSwitchRow(stringResource(R.string.clock_show_seconds), c.showSeconds, { v -> vm.update { it.copy(showSeconds = v) } }, icon = Icons.Rounded.Timer, subtitle = stringResource(R.string.clock_seconds_desc))
                     }
                 }
                 item {

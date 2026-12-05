@@ -156,6 +156,7 @@ class LockOverlayBuilder @Inject constructor(
             rtl = lang != "en",
             amoled = aod.amoledBlack,
             analogLandscape = aod.analogLandscape,
+            secondsHand = aod.secondsHand,
             epochMinute = epochMinute,
         )
     }
@@ -252,6 +253,7 @@ data class NightClock(
     val rtl: Boolean,
     val amoled: Boolean,
     val analogLandscape: Boolean,
+    val secondsHand: Boolean = false,
     val epochMinute: Long,
 )
 

@@ -1,5 +1,12 @@
 package app.noor.feature.settings
 
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Place
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -117,6 +124,7 @@ fun SettingsScreen(
     onOpenDiagnostics: () -> Unit,
     onOpenReminders: () -> Unit,
     onRestartOnboarding: () -> Unit,
+    onOpenRoute: (String) -> Unit = {},
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -124,11 +132,66 @@ fun SettingsScreen(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var cacheCleared by rememberSaveable { mutableStateOf(false) }
 
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        item { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(bottom = 8.dp)) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var query by rememberSaveable { mutableStateOf("") }
+    val results = remember(query, s.language) { SettingsIndex.search(context, query) }
+    // Order of the keyed items below, for scrolling to a section from a search result.
+    val order = listOf("title", "search", HubSection.APPEARANCE, HubSection.LOCK, HubSection.REMINDERS, HubSection.WALLPAPERS, HubSection.PRAYER, HubSection.PRIVACY, HubSection.ABOUT)
+    fun open(e: SettingEntry) {
+        if (e.route == app.noor.ui.navigation.Routes.SETTINGS) {
+            query = ""
+            val i = order.indexOf(e.anchor).coerceAtLeast(0)
+            scope.launch { listState.animateScrollToItem(i) }
+        } else onOpenRoute(e.route)
+    }
 
-        item { SectionHeader(stringResource(R.string.section_appearance)) }
-        item {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), state = listState, contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item("title") {
+            Column(Modifier.padding(bottom = 8.dp)) {
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.settings_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item("search") {
+            androidx.compose.material3.OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(24.dp),
+                placeholder = { Text(stringResource(R.string.settings_search_hint), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) androidx.compose.material3.IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.settings_search_clear))
+                    }
+                },
+            )
+        }
+
+        if (query.isNotBlank()) {
+            if (results.isEmpty()) item("none") {
+                Text(stringResource(R.string.settings_search_none, query.trim()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp))
+            }
+            items(results.size, key = { "r" + it }) { i ->
+                val e = results[i]
+                GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(4.dp)) {
+                    SettingNavRow(
+                        stringResource(e.title),
+                        subtitle = listOfNotNull(e.description?.let { stringResource(it) }, stringResource(R.string.settings_search_in, stringResource(e.where))).joinToString("\n"),
+                        icon = Icons.Rounded.Search,
+                        onClick = { open(e) },
+                    )
+                }
+            }
+            return@LazyColumn
+        }
+
+        item(HubSection.APPEARANCE) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.section_appearance))
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Language, null, tint = Noor.colors.gold); Spacer(Modifier.width(10.dp))
@@ -150,10 +213,24 @@ fun SettingsScreen(
                 Spacer(Modifier.height(6.dp))
                 SettingSwitchRow(stringResource(R.string.settings_reduced_motion), s.reducedMotion, { vm.setReducedMotion(it) }, icon = Icons.Rounded.Animation)
             }
+            }
         }
 
-        item { SectionHeader(stringResource(R.string.section_reminders_content)) }
-        item {
+        item(HubSection.LOCK) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.section_lockscreen))
+            GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                SettingSwitchRow(stringResource(R.string.lock_overlay), s.lockReminderOverlay, { vm.setLockOverlay(it) }, icon = Icons.Rounded.LockClock, subtitle = stringResource(R.string.lock_overlay_desc))
+                SettingNavRow(stringResource(R.string.qa_preview), subtitle = stringResource(R.string.preview_summary), icon = Icons.Rounded.PhoneAndroid, onClick = onOpenPreview)
+                SettingNavRow(stringResource(R.string.qa_clock), subtitle = stringResource(R.string.clock_summary), icon = Icons.Rounded.Schedule, onClick = onOpenClock)
+                SettingNavRow(stringResource(R.string.qa_aod), subtitle = stringResource(R.string.aod_summary), icon = Icons.Rounded.DarkMode, onClick = onOpenAod)
+            }
+            }
+        }
+
+        item(HubSection.REMINDERS) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.section_reminders_content))
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Translate, null, tint = Noor.colors.gold); Spacer(Modifier.width(10.dp))
@@ -165,27 +242,36 @@ fun SettingsScreen(
                 SettingNavRow(stringResource(R.string.rotation_title), subtitle = stringResource(R.string.rotation_summary), icon = Icons.Rounded.Autorenew, onClick = onOpenRotation)
                 SettingNavRow(stringResource(R.string.report_issue), subtitle = stringResource(R.string.report_issue_desc), icon = Icons.Rounded.Flag, onClick = onOpenReminders)
             }
-        }
-
-        item { SectionHeader(stringResource(R.string.section_lockscreen)) }
-        item {
-            GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
-                SettingSwitchRow(stringResource(R.string.lock_overlay), s.lockReminderOverlay, { vm.setLockOverlay(it) }, icon = Icons.Rounded.LockClock, subtitle = stringResource(R.string.lock_overlay_desc))
-                SettingNavRow(stringResource(R.string.qa_clock), icon = Icons.Rounded.Schedule, onClick = onOpenClock)
-                SettingNavRow(stringResource(R.string.qa_preview), icon = Icons.Rounded.PhoneAndroid, onClick = onOpenPreview)
-                SettingNavRow(stringResource(R.string.qa_aod), icon = Icons.Rounded.DarkMode, onClick = onOpenAod)
             }
         }
 
-        item { SectionHeader(stringResource(R.string.nav_prayer)) }
-        item {
+        item(HubSection.WALLPAPERS) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.nav_wallpapers))
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
-                SettingNavRow(stringResource(R.string.prayer_settings), subtitle = s.location?.label ?: stringResource(R.string.loc_not_set), icon = Icons.Rounded.Mosque, onClick = onOpenPrayer)
+                SettingNavRow(stringResource(R.string.nav_wallpapers), subtitle = stringResource(R.string.wallpapers_summary), icon = Icons.Rounded.Wallpaper, onClick = { onOpenRoute(app.noor.ui.navigation.Routes.WALLPAPERS) })
+                SettingNavRow(stringResource(R.string.wp_rotation), subtitle = stringResource(R.string.wp_rotation_summary), icon = Icons.Rounded.Autorenew, onClick = onOpenRotation)
+            }
             }
         }
 
-        item { SectionHeader(stringResource(R.string.section_privacy)) }
-        item {
+        item(HubSection.PRAYER) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.nav_prayer))
+            GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                SettingNavRow(
+                    stringResource(R.string.prayer_settings),
+                    subtitle = (s.location?.label ?: stringResource(R.string.loc_not_set)) + "\n" + stringResource(R.string.prayer_summary),
+                    icon = Icons.Rounded.Mosque, onClick = onOpenPrayer,
+                )
+                SettingNavRow(stringResource(R.string.mosques_title), icon = Icons.Rounded.Place, onClick = { onOpenRoute(app.noor.ui.navigation.Routes.MOSQUES) })
+            }
+            }
+        }
+
+        item(HubSection.PRIVACY) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.section_privacy))
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
                 Text(stringResource(R.string.privacy_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))
                 SettingNavRow(
@@ -196,22 +282,23 @@ fun SettingsScreen(
                 )
                 SettingNavRow(stringResource(R.string.settings_delete_data), subtitle = stringResource(R.string.settings_delete_data_desc), icon = Icons.Rounded.DeleteForever, onClick = { confirmDelete = true })
             }
+            }
         }
 
-        item { SectionHeader(stringResource(R.string.section_about)) }
-        item {
+        item(HubSection.ABOUT) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionHeader(stringResource(R.string.section_about))
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
                 SettingNavRow(stringResource(R.string.about_title), subtitle = stringResource(R.string.about_summary), icon = Icons.Rounded.Gavel, onClick = onOpenAbout)
                 SettingNavRow(stringResource(R.string.diagnostics_title), subtitle = stringResource(R.string.diagnostics_summary), icon = Icons.Rounded.BugReport, onClick = onOpenDiagnostics)
                 SettingNavRow(stringResource(R.string.settings_onboarding_again), icon = Icons.Rounded.Replay, onClick = onRestartOnboarding)
             }
-        }
-        item {
             Text(
                 "NOOR ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${BuildConfig.BUILD_TYPE}",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             )
+            }
         }
     }
 
