@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="wg_bg">#FF0E1B18</color>
-    <color name="wg_on">#FFEDEFEA</color>
-    <color name="wg_on_var">#FFB7C2BC</color>
-    <color name="wg_primary">#FF7FD4B3</color>
-    <color name="wg_primary_container">#FF0B3528</color>
-    <color name="wg_on_primary_container">#FF7FD4B3</color>
-</resources>

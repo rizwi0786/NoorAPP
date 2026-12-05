@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -177,6 +178,7 @@ fun HomeScreen(
     onOpenMosques: () -> Unit,
     onOpenPrayer: () -> Unit,
     onOpenReminder: (String) -> Unit,
+    onOpenWidgets: () -> Unit = {},
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -334,6 +336,19 @@ fun HomeScreen(
 
         item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
         item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
+        item {
+            GlassCard(Modifier.fillMaxWidth(), onClick = onOpenWidgets, contentPadding = PaddingValues(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    app.noor.ui.components.IconTile(androidx.compose.material.icons.Icons.Rounded.Widgets)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.widgets_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.widgets_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
 
         item { Spacer(Modifier.height(12.dp)) }
     }

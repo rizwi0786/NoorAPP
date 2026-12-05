@@ -54,6 +54,12 @@ class NoorApplication : Application(), Configuration.Provider {
                 appScope.launch { runCatching { coordinator.reconcileOnForeground(); wallpapers.refreshLockIfDateChanged() } }
                 appScope.launch { runCatching { prayers.refresh(PrayerRefreshReason.APP_START); reminders.scheduleNext() } }
             }
+
+            override fun onStop(owner: LifecycleOwner) {
+                // Leaving the app: favourites, ticked prayers, language or fonts changed inside it
+                // now show on the home-screen widgets.
+                app.noor.widget.NoorWidgets.updateAllAsync(this@NoorApplication)
+            }
         })
 
         appScope.launch {

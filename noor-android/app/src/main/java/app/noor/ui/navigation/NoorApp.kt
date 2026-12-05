@@ -93,6 +93,7 @@ object Routes {
     const val AOD = "aod"
     const val NAMES = "names"
     const val MOSQUES = "mosques"
+    const val WIDGETS = "widgets"
 
     fun wallpaper(id: String) = "wallpaper/$id"
     fun reminder(id: String) = "reminder/$id"
@@ -114,7 +115,7 @@ private val topLevel = listOf(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun NoorApp(settings: AppSettings) {
+fun NoorApp(settings: AppSettings, open: String? = null, onOpened: () -> Unit = {}) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val onMain = entry?.destination?.route == Routes.HOME
@@ -125,6 +126,22 @@ fun NoorApp(settings: AppSettings) {
         val index = topLevel.indexOfFirst { it.route == route }.coerceAtLeast(0)
         if (!onMain) nav.popBackStack(Routes.HOME, inclusive = false)
         scope.launch { if (settings.reducedMotion) pager.scrollToPage(index) else pager.animateScrollToPage(index) }
+    }
+
+    // A home-screen widget asked for a screen: a tab of the pager, or a screen on top of it.
+    androidx.compose.runtime.LaunchedEffect(open) {
+        val route = open ?: return@LaunchedEffect
+        if (settings.onboardingComplete) {
+            runCatching {
+                if (topLevel.any { it.route == route }) {
+                    goTo(route)
+                } else {
+                    nav.popBackStack(Routes.HOME, inclusive = false)
+                    nav.navigate(route) { launchSingleTop = true }
+                }
+            }
+        }
+        onOpened()
     }
 
     // Back on another tab returns to Home before leaving the app.
@@ -172,6 +189,7 @@ fun NoorApp(settings: AppSettings) {
                                     onOpenAod = { nav.navigate(Routes.AOD) },
                                     onOpenNames = { nav.navigate(Routes.NAMES) },
                                     onOpenMosques = { nav.navigate(Routes.MOSQUES) },
+                                    onOpenWidgets = { nav.navigate(Routes.WIDGETS) },
                                     onOpenPrayer = { goTo(Routes.PRAYER) },
                                     onOpenReminder = { nav.navigate(Routes.reminder(it)) },
                                 )
@@ -209,6 +227,7 @@ fun NoorApp(settings: AppSettings) {
                     composable(Routes.AOD) { AodScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.NAMES) { app.noor.feature.names.NamesScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.MOSQUES) { app.noor.feature.mosques.MosquesScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.WIDGETS) { app.noor.feature.widgets.WidgetsScreen(onBack = { nav.popBackStack() }) }
                 }
             }
         }

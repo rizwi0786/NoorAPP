@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The live countdown laid over a widget's picture. Its size is in dp, like the picture it sits on.
+     One line by maxLines, not singleLine: a singleLine text is placed by scrolling, which a centred or
+     right-aligned countdown would then depend on; and when the band is too narrow this drops the
+     trailing word and keeps the whole time. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/countdown"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:countDown="true"
+    android:fontFamily="sans-serif-medium"
+    android:fontFeatureSettings="tnum"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textColor="#FFE3C27A"
+    android:textSize="14dp"
+    tools:ignore="SpUsage" />

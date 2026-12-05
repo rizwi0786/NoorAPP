@@ -5,19 +5,33 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.text.format.DateFormat
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import app.noor.background.RotationCoordinator
+import app.noor.data.hijri.HijriDates
+import app.noor.data.hijri.Occasions
+import app.noor.data.hijri.UpcomingOccasion
+import app.noor.data.prayer.PrayerLogRepository
 import app.noor.data.prefs.SettingsRepository
 import app.noor.data.repository.WallpaperRepositoryImpl
 import app.noor.domain.model.ClockNumerals
 import app.noor.domain.model.ContentLanguage
-import app.noor.domain.model.PrayerName
+import app.noor.domain.model.CurrentPrayer
+import app.noor.domain.model.Forenoon
+import app.noor.domain.model.Numerals
 import app.noor.domain.model.PrayerTime
 import app.noor.domain.model.ReligiousContent
+import app.noor.domain.names.AllahName
+import app.noor.domain.names.AsmaUlHusna
+import app.noor.domain.prayer.PrayerStreak
 import app.noor.domain.prayer.PrayerTimeCalculator
+import app.noor.domain.prayer.TrackerDay
 import app.noor.domain.repository.ContentRepository
 import app.noor.domain.repository.PrayerRepository
+import app.noor.ui.theme.QuoteFontPrefs
 import app.noor.ui.util.TimeFmt
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -26,12 +40,17 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 @EntryPoint
@@ -42,44 +61,63 @@ interface WidgetEntryPoint {
     fun prayers(): PrayerRepository
     fun coordinator(): RotationCoordinator
     fun wallpapers(): WallpaperRepositoryImpl
+    fun prayerLog(): PrayerLogRepository
 }
 
 fun Context.widgetDeps(): WidgetEntryPoint = EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)
 
 /** Snapshot of everything the widgets show, loaded once per widget update. */
 data class WidgetData(
+    /** Language of the widgets' labels: "en", "ar" or "ur". */
     val uiLang: String,
-    val hijri: String,
-    val gregorian: String,
+    /** Context whose resources use that language. */
+    val ctx: Context,
+    val numerals: ClockNumerals,
+    val is24: Boolean,
+    val now: ZonedDateTime,
+    /** Corner radius of the card, dp: the phone's own widget radius where it has one. */
+    val radius: Float,
+    // Reminder
     val content: ReligiousContent?,
+    val favourite: Boolean,
     val translation: ContentLanguage,
     val showArabic: Boolean,
     val reference: String?,
-    val times: List<PrayerTime>,
+    val fonts: QuoteFontPrefs,
+    // Prayer
     /** The ongoing prayer (e.g. Dhuhr between Dhuhr and Asr) with its start and end. */
-    val current: app.noor.domain.model.CurrentPrayer?,
-    /** Context whose resources use the chosen lock-screen/widget language. */
-    val ctx: Context,
-    val numerals: ClockNumerals,
-    val locationLabel: String?,
-    val is24: Boolean,
+    val current: CurrentPrayer?,
+    /** The prayer that comes after it. */
+    val after: PrayerTime?,
+    /** Today's five prayers and which are ticked; null until a location is set. */
+    val tracker: TrackerDay?,
+    // Dates
+    val hijri: String,
     val hijriDay: String,
     val hijriMonth: String,
     val hijriYear: String,
+    /** Day of the lunar month, for the moon's phase. */
+    val moonDay: Int,
     val gregorianShort: String,
+    val occasion: UpcomingOccasion?,
+    /** The Name of Allah for this hour (the same one as the lock screen's medallion). */
+    val name: AllahName,
 ) {
-    /** Time digits for the dot-matrix display (always Latin digits) and the AM/PM marker if 12-hour. */
-    fun dotTime(t: ZonedDateTime): Pair<String, String?> {
-        val digits = java.time.format.DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(t)
-        val ampm = if (is24) null else java.time.format.DateTimeFormatter.ofPattern("a", Locale(uiLang)).format(t)
-        return digits to ampm
+    val rtl: Boolean get() = uiLang == "ar" || uiLang == "ur"
+
+    fun digits(text: String): String = Numerals.apply(text, numerals, uiLang)
+
+    /** "5:21 AM", or "05:21" in 24-hour time. */
+    fun time(t: ZonedDateTime): String {
+        val digits = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(t)
+        val text = digits(if (is24) digits else digits + " " + DateTimeFormatter.ofPattern("a", Locale(uiLang)).format(t))
+        // Urdu writes AM and PM in Latin letters. Inside right-to-left text that would come out as
+        // "AM 4:18", so the time is kept together as one left-to-right piece (a Unicode isolate).
+        return if (rtl && text.any { it in 'A'..'Z' || it in 'a'..'z' }) "\u2066" + text + "\u2069" else text
     }
 
-    fun time(t: ZonedDateTime): String {
-        val digits = java.time.format.DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(t)
-        val text = if (is24) digits else digits + " " + java.time.format.DateTimeFormatter.ofPattern("a", Locale(uiLang)).format(t)
-        return app.noor.domain.model.Numerals.apply(text, numerals, uiLang)
-    }
+    /** "5:21": the time without AM/PM, for narrow columns. */
+    fun clock(t: ZonedDateTime): String = digits(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(t))
 
     fun isCurrent(p: PrayerTime): Boolean = current?.let { it.name == p.name && it.start.toInstant() == p.time.toInstant() } == true
 
@@ -91,59 +129,86 @@ data class WidgetData(
             val d = context.widgetDeps()
             runCatching { d.content().ensureSeeded() }
             val s = d.settings().current()
-            val uiLang = s.lockTextLanguage.code ?: context.resources.configuration.locales[0].language
+            val uiLang = (s.lockTextLanguage.code ?: context.resources.configuration.locales[0].language).let { if (it == "ar" || it == "ur") it else "en" }
             val ctx = context.createConfigurationContext(
                 android.content.res.Configuration(context.resources.configuration).apply { setLocale(Locale(uiLang)) },
             )
             val locale = Locale(uiLang)
             val now = ZonedDateTime.now()
-            val hd = app.noor.data.hijri.HijriDates.resolve(now.toLocalDate(), s.clock.hijriCalendar, s.clock.hijriOffsetDays)
-            val active = runCatching { d.content().observeActiveContent().first()?.content }.getOrNull()
-            val today = runCatching { d.prayers().schedule(LocalDate.now()) }.getOrNull()
-            val tomorrow = runCatching { d.prayers().schedule(LocalDate.now().plusDays(1)) }.getOrNull()
-            val yesterday = runCatching { d.prayers().schedule(LocalDate.now().minusDays(1)) }.getOrNull()
+            val date = now.toLocalDate()
+            val hd = HijriDates.resolve(date, s.clock.hijriCalendar, s.clock.hijriOffsetDays)
+            val active = runCatching { d.content().observeActiveContent().first() }.getOrNull()
+            val today = runCatching { d.prayers().schedule(date) }.getOrNull()
+            val tomorrow = runCatching { d.prayers().schedule(date.plusDays(1)) }.getOrNull()
+            val yesterday = runCatching { d.prayers().schedule(date.minusDays(1)) }.getOrNull()
             val current = today?.let { PrayerTimeCalculator.currentPrayer(it, tomorrow, Instant.now(), yesterday) }
+            val coming = (today?.times.orEmpty() + tomorrow?.times.orEmpty()).filter { it.name.isPrayer }
+            val after = current?.let { c ->
+                val from = coming.filter { !it.time.isBefore(c.end) }
+                // Before Dhuhr's time the card already names Dhuhr as what is next; "then" is the one after.
+                if (c.forenoon == Forenoon.ZAWAL) from.getOrNull(1) else from.firstOrNull()
+            }
+            val log = runCatching { d.prayerLog().current() }.getOrDefault(emptyMap())
+            fun digits(x: String) = Numerals.apply(x, s.clock.numerals, uiLang)
             return WidgetData(
                 uiLang = uiLang,
-                hijri = TimeFmt.hijri(now.toLocalDate(), s.clock.numerals, uiLang, locale, s.clock.hijriOffsetDays, s.clock.hijriCalendar),
-                gregorian = TimeFmt.date(now, true, ClockNumerals.LOCALE, uiLang, locale),
-                content = active,
-                translation = s.content.translationLanguage,
-                showArabic = s.content.showArabic,
-                reference = active?.let { WallpaperRepositoryImpl.referenceLabel(it, s.content.translationLanguage) },
-                times = today?.times.orEmpty(),
-                current = current,
                 ctx = ctx,
                 numerals = s.clock.numerals,
-                locationLabel = s.location?.label,
                 is24 = s.clock.use24Hour ?: DateFormat.is24HourFormat(context),
-                hijriDay = hd.day.toString(),
-                hijriMonth = app.noor.data.hijri.HijriDates.monthName(hd.month, uiLang),
-                hijriYear = app.noor.domain.model.Numerals.apply(hd.year.toString(), s.clock.numerals, uiLang) + app.noor.data.hijri.HijriDates.yearSuffix(uiLang),
-                gregorianShort = app.noor.domain.model.Numerals.apply(
-                    java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", locale).withDecimalStyle(java.time.format.DecimalStyle.STANDARD).format(now),
-                    s.clock.numerals, uiLang,
-                ),
+                now = now,
+                radius = cardRadius(context),
+                content = active?.content,
+                favourite = active?.isFavourite == true,
+                translation = s.content.translationLanguage,
+                showArabic = s.content.showArabic,
+                reference = active?.content?.let { WallpaperRepositoryImpl.referenceLabel(it, s.content.translationLanguage) },
+                fonts = s.quoteFonts,
+                current = current,
+                after = after,
+                tracker = today?.let { PrayerStreak.day(now, it, yesterday, log) },
+                hijri = TimeFmt.hijri(date, s.clock.numerals, uiLang, locale, s.clock.hijriOffsetDays, s.clock.hijriCalendar),
+                hijriDay = digits(hd.day.toString()),
+                hijriMonth = HijriDates.monthName(hd.month, uiLang),
+                hijriYear = digits(hd.year.toString()) + HijriDates.yearSuffix(uiLang),
+                moonDay = hd.day,
+                gregorianShort = digits(DateTimeFormatter.ofPattern("EEE, d MMM", locale).withDecimalStyle(DecimalStyle.STANDARD).format(now)),
+                occasion = runCatching { Occasions.next(date, s.clock.hijriCalendar, s.clock.hijriOffsetDays) }.getOrNull(),
+                name = AsmaUlHusna.forEpochMinute((now.toEpochSecond() + now.offset.totalSeconds) / 60),
             )
+        }
+
+        /** Android 12+ gives every widget the same rounded corners; older phones get NOOR's own. */
+        private fun cardRadius(context: Context): Float {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return 24f
+            val r = context.resources
+            return runCatching { r.getDimension(android.R.dimen.system_app_widget_background_radius) / r.displayMetrics.density }
+                .getOrDefault(24f).coerceIn(16f, 28f)
         }
     }
 }
 
-/** Refreshes every NOOR widget and arms an inexact alarm for the next prayer boundary. */
+/**
+ * Bumped whenever something the widgets show has changed. A widget that is already on screen keeps
+ * its Glance session (and the data it loaded) alive for a while, so each one watches this number and
+ * loads again when it moves.
+ */
+internal object WidgetRefresh {
+    val version = MutableStateFlow(0)
+    fun bump() = version.update { it + 1 }
+}
+
+/** Refreshes every NOOR widget and arms the alarms that keep them current. */
 object NoorWidgets {
+    private fun all(): List<GlanceAppWidget> = listOf(
+        VerseWidget(), TransparentVerseWidget(), NextPrayerWidget(), PrayerTimesWidget(),
+        HijriDateWidget(), DashboardWidget(), NameWidget(), TasbihWidget(),
+    )
+
     suspend fun updateAll(context: Context) {
-        // Generic (Material You)
-        runCatching { VerseWidget().updateAll(context) }
-        runCatching { NextPrayerWidget().updateAll(context) }
-        runCatching { PrayerTimesWidget().updateAll(context) }
-        runCatching { HijriDateWidget().updateAll(context) }
-        runCatching { DashboardWidget().updateAll(context) }
-        // Special styles
-        runCatching { TransparentVerseWidget().updateAll(context) }
-        runCatching { DotNextPrayerWidget().updateAll(context) }
-        runCatching { DotHijriWidget().updateAll(context) }
-        runCatching { DotDashboardWidget().updateAll(context) }
+        WidgetRefresh.bump()
+        all().forEach { w -> runCatching { w.updateAll(context) } }
         runCatching { scheduleNextBoundary(context) }
+        runCatching { scheduleNextHour(context) }
     }
 
     fun updateAllAsync(context: Context) {
@@ -170,20 +235,40 @@ object NoorWidgets {
         // Inexact window (no exact-alarm permission): at most ~1 minute late.
         alarm.setWindow(AlarmManager.RTC, next.toEpochMilli() + 15_000, 60_000, pi)
     }
+
+    /** The Name of Allah widget shows a new Name each hour: wake at the next one, only while it is placed. */
+    private suspend fun scheduleNextHour(context: Context) {
+        val alarm = context.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(
+            context, 7102, Intent(context, WidgetTickReceiver::class.java).setAction(WidgetTickReceiver.ACTION_HOUR),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (GlanceAppWidgetManager(context).getGlanceIds(NameWidget::class.java).isEmpty()) {
+            alarm.cancel(pi)
+            return
+        }
+        val next = ZonedDateTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1)
+        alarm.setWindow(AlarmManager.RTC, next.toInstant().toEpochMilli() + 5_000, 60_000, pi)
+    }
 }
 
 class WidgetTickReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
+        val hourOnly = intent.action == ACTION_HOUR
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
                 withTimeoutOrNull(8_000) {
-                    runCatching { context.widgetDeps().wallpapers().refreshLockReminder() }
+                    if (!hourOnly) runCatching { context.widgetDeps().wallpapers().refreshLockReminder() }
                     NoorWidgets.updateAll(context.applicationContext)
                 }
             } finally {
                 pending.finish()
             }
         }
+    }
+
+    companion object {
+        const val ACTION_HOUR = "app.noor.widget.HOUR"
     }
 }

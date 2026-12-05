@@ -105,6 +105,7 @@ object SettingsIndex {
 
         // Other places
         SettingEntry(R.string.mosques_title, R.string.mosques_title, Routes.MOSQUES, "mosque masjid dargah nearby map directions"),
+        SettingEntry(R.string.widgets_title, R.string.widgets_title, Routes.WIDGETS, "widget home screen tasbih counter dhikr tracker streak prayer hijri name", R.string.widgets_summary),
         SettingEntry(R.string.names_title, R.string.names_title, Routes.NAMES, "99 names allah asma"),
     )
 

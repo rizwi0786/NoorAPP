@@ -37,6 +37,9 @@ data class PrayerUiState(
     val today: PrayerDaySchedule? = null,
     val tomorrow: PrayerDaySchedule? = null,
     val sun: app.noor.domain.prayer.PrayerTimeCalculator.SunTimes? = null,
+    val yesterday: PrayerDaySchedule? = null,
+    /** Prayers ticked as prayed, by day (the tracker card and the home-screen widget). */
+    val log: Map<java.time.LocalDate, Set<PrayerName>> = emptyMap(),
     val adjustments: Map<PrayerName, Int> = emptyMap(),
     val locating: Boolean = false,
     val error: NoorError? = null,
@@ -65,16 +68,27 @@ class PrayerViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val location: LocationDataSource,
     private val reminders: PrayerReminderScheduler,
+    private val prayerLog: app.noor.data.prayer.PrayerLogRepository,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
     private val transient = MutableStateFlow(PrayerUiState())
 
     private val today = repo.observeToday()
-    private val tomorrow = today.flatMapLatest { t -> flow { emit(t?.let { repo.schedule(it.date.plusDays(1)) to repo.sunTimes(it.date) }) } }
+    private val around = today.flatMapLatest { t ->
+        flow { emit(t?.let { Triple(repo.schedule(it.date.plusDays(1)), repo.sunTimes(it.date), repo.schedule(it.date.minusDays(1))) }) }
+    }
+    private val marks = combine(repo.observeAdjustments(), prayerLog.log) { adjustments, log -> adjustments to log }
 
-    val state: StateFlow<PrayerUiState> = combine(settings.settings, today, tomorrow, repo.observeAdjustments(), transient) { s, t, tm, adj, tr ->
-        tr.copy(loading = false, settings = s, today = t, tomorrow = tm?.first, sun = tm?.second, adjustments = adj)
+    val state: StateFlow<PrayerUiState> = combine(settings.settings, today, around, marks, transient) { s, t, days, (adj, log), tr ->
+        tr.copy(loading = false, settings = s, today = t, tomorrow = days?.first, sun = days?.second, yesterday = days?.third, adjustments = adj, log = log)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrayerUiState())
+
+    /** Ticks or unticks a prayer on the tracker's day; the home-screen widgets follow. */
+    fun togglePrayed(date: java.time.LocalDate, p: PrayerName) = viewModelScope.launch {
+        prayerLog.toggle(date, p)
+        app.noor.widget.NoorWidgets.updateAllAsync(context)
+    }
 
     fun hasLocationPermission() = location.hasForegroundPermission()
 

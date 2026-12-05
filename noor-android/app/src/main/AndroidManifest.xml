@@ -90,18 +90,26 @@
             android:theme="@style/Theme.Noor.Ambient"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
 
-        <!-- Home-screen widgets (Jetpack Glance): 5 generic Material You + 4 special styles. -->
+        <!-- Home-screen widgets (Jetpack Glance). The first six keep their class names so widgets already placed stay. -->
         <receiver android:name=".widget.VerseWidgetReceiver" android:exported="false" android:label="@string/widget_verse_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_verse_info" />
+        </receiver>
+        <receiver android:name=".widget.PrayerTimesWidgetReceiver" android:exported="false" android:label="@string/widget_prayer_times_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_times_info" />
         </receiver>
         <receiver android:name=".widget.NextPrayerWidgetReceiver" android:exported="false" android:label="@string/widget_next_prayer_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_prayer_info" />
         </receiver>
-        <receiver android:name=".widget.PrayerTimesWidgetReceiver" android:exported="false" android:label="@string/widget_prayer_times_name">
+        <receiver android:name=".widget.TasbihWidgetReceiver" android:exported="false" android:label="@string/widget_tasbih_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_times_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
+        </receiver>
+        <receiver android:name=".widget.NameWidgetReceiver" android:exported="false" android:label="@string/widget_name_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_name_info" />
         </receiver>
         <receiver android:name=".widget.HijriDateWidgetReceiver" android:exported="false" android:label="@string/widget_hijri_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
@@ -114,18 +122,6 @@
         <receiver android:name=".widget.TransparentVerseWidgetReceiver" android:exported="false" android:label="@string/widget_transparent_verse_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_transparent_verse_info" />
-        </receiver>
-        <receiver android:name=".widget.DotNextPrayerWidgetReceiver" android:exported="false" android:label="@string/widget_dot_next_name">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dot_next_info" />
-        </receiver>
-        <receiver android:name=".widget.DotHijriWidgetReceiver" android:exported="false" android:label="@string/widget_dot_hijri_name">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dot_hijri_info" />
-        </receiver>
-        <receiver android:name=".widget.DotDashboardWidgetReceiver" android:exported="false" android:label="@string/widget_dot_dashboard_name">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dot_dashboard_info" />
         </receiver>
         <receiver android:name=".widget.WidgetTickReceiver" android:exported="false" />
 

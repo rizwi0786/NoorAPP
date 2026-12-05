@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@android:color/transparent" android:padding="12dp" >
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_preview_transparent" android:textSize="16sp" android:textColor="#FFF5F5F5" android:shadowColor="#B3000000" android:shadowDy="2" android:shadowRadius="8"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="[Qur’an · Ad-Duha 93:7]" android:textSize="13sp" android:textColor="#D9F5F5F5" android:layout_marginTop="8dp" android:shadowColor="#B3000000" android:shadowDy="2" android:shadowRadius="8"/>
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-</LinearLayout>

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -224,6 +225,7 @@ fun SettingsScreen(
                 SettingNavRow(stringResource(R.string.qa_preview), subtitle = stringResource(R.string.preview_summary), icon = Icons.Rounded.PhoneAndroid, onClick = onOpenPreview)
                 SettingNavRow(stringResource(R.string.qa_clock), subtitle = stringResource(R.string.clock_summary), icon = Icons.Rounded.Schedule, onClick = onOpenClock)
                 SettingNavRow(stringResource(R.string.qa_aod), subtitle = stringResource(R.string.aod_summary), icon = Icons.Rounded.DarkMode, onClick = onOpenAod)
+                SettingNavRow(stringResource(R.string.widgets_title), subtitle = stringResource(R.string.widgets_summary), icon = Icons.Rounded.Widgets, onClick = { onOpenRoute(app.noor.ui.navigation.Routes.WIDGETS) })
             }
             }
         }

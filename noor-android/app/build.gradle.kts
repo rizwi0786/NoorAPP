@@ -124,7 +124,6 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.glance.appwidget)
     implementation(libs.androidx.exifinterface)
-    implementation(libs.glance.material3)
 
     testImplementation(libs.junit)
     testImplementation(libs.truth)
