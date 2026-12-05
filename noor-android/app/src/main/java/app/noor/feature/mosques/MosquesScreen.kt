@@ -211,15 +211,23 @@ fun MosquesScreen(onBack: () -> Unit, vm: MosquesViewModel = hiltViewModel()) {
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.mosques_add_missing)) }
                         }
-                        item {
-                            val osm = r.provider == "osm"
+                        if (r.usesGoogle) item {
                             Text(
-                                if (osm) stringResource(R.string.mosques_attribution) else "Google Maps",
+                                "Google Maps",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                            )
+                        }
+                        if (r.usesOsm) item {
+                            Text(
+                                stringResource(R.string.mosques_attribution),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                                    .clickable(enabled = osm) { openUrl(context, "https://www.openstreetmap.org/copyright") }.padding(8.dp),
+                                    .clickable { openUrl(context, "https://www.openstreetmap.org/copyright") }.padding(8.dp),
                             )
                         }
                     }

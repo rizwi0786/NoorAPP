@@ -1,6 +1,7 @@
 package app.noor.domain.places
 
 import com.google.common.truth.Truth.assertThat
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NearbyPlacesTest {
@@ -27,6 +28,18 @@ class NearbyPlacesTest {
         val r = NearbyRanking.rank(near, listOf(famousClose, jama, dargah, plain, tooFar), here.first, here.second, "x")
         assertThat(r.notable.map { it.place.id }).containsExactly("osm:node/50", "osm:node/51").inOrder()
         assertThat(r.nearest.none { it.place.kind == PlaceKind.SHRINE }).isTrue()
+    }
+
+    @Test fun credits_followTheDataShown() {
+        val g = mosque(1, 0.001).copy(id = "google:ChIJa")
+        val o = mosque(2, 0.002, fame = 2)
+        val googleOnly = NearbyRanking.rank(listOf(g), emptyList(), here.first, here.second, "")
+        assertTrue(googleOnly.usesGoogle && !googleOnly.usesOsm)
+        // Google answered the nearest list, but the famous list fell back to OpenStreetMap.
+        val mixed = NearbyRanking.rank(listOf(g), listOf(o), here.first, here.second, "")
+        assertTrue(mixed.usesGoogle && mixed.usesOsm)
+        val osmOnly = NearbyRanking.rank(listOf(o), emptyList(), here.first, here.second, "")
+        assertTrue(!osmOnly.usesGoogle && osmOnly.usesOsm)
     }
 
     @Test fun osmTags_classifyDargahsAndFame() {

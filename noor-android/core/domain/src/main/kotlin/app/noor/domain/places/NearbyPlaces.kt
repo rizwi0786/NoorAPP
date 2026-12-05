@@ -60,7 +60,11 @@ data class NearbyResult(
     val attribution: String,
 ) {
     /** Which provider the shown data came from: "google" or "osm" (drives the credit line). */
-    val provider: String get() = if ((nearest + notable).any { it.place.id.startsWith("google:") }) "google" else "osm"
+    val provider: String get() = if (usesGoogle) "google" else "osm"
+
+    /** Whose data is on screen; both credits are shown when the lists mix providers (e.g. a Google failure fell back to OpenStreetMap). */
+    val usesGoogle: Boolean get() = (nearest + notable).any { it.place.id.startsWith("google:") }
+    val usesOsm: Boolean get() = (nearest + notable).any { !it.place.id.startsWith("google:") }
 }
 
 /** A provider of places around a point. Throws on network / provider errors. */
