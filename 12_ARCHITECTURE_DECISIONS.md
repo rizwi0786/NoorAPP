@@ -29,8 +29,10 @@ The provider id `noor-local-astronomical-v1` is stored with every cached schedul
 
 ## ADR-003 Content bundled as a pre-validated asset; no backend in v1
 **Decision.** `tools/content-import/` builds `assets/content/noor_content.json`:
-- **Quran:** the 750 candidate references joined verbatim to the provided Tanzil Uthmani text (`quran-uthmani`) plus Kanzul Iman Urdu (`ur.kanzuliman`) and English (`en.ahmedraza`).
-- **Hadith:** 250 records imported verbatim from the HadeethEnc API, with Arabic, English and Urdu joined on the HadeethEnc ID.
+- **Quran:** the curated references in `tools/content-import/quran_curated.mjs` (single ayahs that can be understood alone, grouped in 13 topics, no verses of prostration; the file holds references only) joined verbatim to the provided Tanzil Uthmani text (`quran-uthmani`) plus Kanzul Iman Urdu (`ur.kanzuliman`) and English (`en.ahmedraza`).
+- **Hadith:** the HadeethEnc records named in `tools/content-import/hadith_curated.json` (ids and a topic only), imported verbatim from the HadeethEnc API with Arabic, English and Urdu joined on the HadeethEnc ID; only records HadeethEnc grades authentic or good are imported.
+
+The exact counts per topic are in `tools/content-import/out/BUILD_REPORT.md`. A record that was in the first list keeps its id (`legacy_ids.json`), so favourites and review decisions stay attached.
 
 Every record carries a SHA-256 of its text. The app re-verifies the hash on import, and a mismatch is never displayed.
 

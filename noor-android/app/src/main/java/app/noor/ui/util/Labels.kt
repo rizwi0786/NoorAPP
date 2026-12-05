@@ -117,18 +117,21 @@ val CurrentPrayer.shownTime: java.time.ZonedDateTime get() = if (upcoming) end e
     ReviewStatus.REJECTED, ReviewStatus.WITHDRAWN -> R.string.review_withdrawn
 }
 
-/** Localized names for NOOR editorial category ids (from the content asset). */
+/** Localized names for NOOR topic ids (from the content asset; order: [ContentCategory.ORDER]). */
 @StringRes fun contentCategoryLabel(id: String): Int? = when (id) {
-    "humanity_dignity_and_compassion" -> R.string.cat_humanity
-    "justice_equality_and_rights" -> R.string.cat_justice
-    "good_deeds_charity_and_service" -> R.string.cat_good_deeds
-    "good_character_and_humanity" -> R.string.cat_character
-    "kindness_mercy_and_compassion" -> R.string.cat_kindness
-    "faith_worship_and_remembrance" -> R.string.cat_faith
-    "charity_and_helping_others" -> R.string.cat_charity
-    "peace_forgiveness_and_patience" -> R.string.cat_patience
-    "knowledge_wisdom_and_personal_growth" -> R.string.cat_knowledge
-    "family_and_social_relationships" -> R.string.cat_family
+    "trust_in_allah" -> R.string.cat_trust
+    "patience_and_gratitude" -> R.string.cat_patience
+    "mercy_forgiveness_and_repentance" -> R.string.cat_mercy
+    "faith_and_knowing_allah" -> R.string.cat_faith
+    "prayer_remembrance_and_dua" -> R.string.cat_prayer
+    "discipline_and_self_improvement" -> R.string.cat_discipline
+    "charity_and_generosity" -> R.string.cat_charity
+    "good_character_and_kindness" -> R.string.cat_character
+    "justice_and_honesty" -> R.string.cat_justice
+    "family_and_relationships" -> R.string.cat_family
+    "the_prophet_muhammad" -> R.string.cat_prophet
+    "knowledge_and_reflection" -> R.string.cat_knowledge
+    "the_hereafter_and_purpose_of_life" -> R.string.cat_hereafter
     else -> null
 }
 

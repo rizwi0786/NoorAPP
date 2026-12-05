@@ -3,6 +3,8 @@ package app.noor.data
 import app.noor.data.repository.ContentRepositoryImpl
 import app.noor.data.seed.AssetContentFile
 import app.noor.data.seed.ContentSeeder
+import app.noor.domain.model.ContentCategory
+import app.noor.ui.util.contentCategoryLabel
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.json.Json
 import org.junit.BeforeClass
@@ -28,9 +30,32 @@ class ContentAssetIntegrityTest {
         }
     }
 
+    /** The list is curated by hand, so its size is a floor, not a fixed number: a sudden drop means a broken build. */
     @Test fun hasExpectedVolume() {
-        assertThat(asset.items.count { it.type == "QURAN" }).isEqualTo(750)
-        assertThat(asset.items.count { it.type == "HADITH" }).isEqualTo(250)
+        assertThat(asset.items.count { it.type == "QURAN" }).isAtLeast(800)
+        assertThat(asset.items.count { it.type == "HADITH" }).isAtLeast(250)
+    }
+
+    @Test fun everyRecordHasAKnownTopic_andEveryTopicHasATranslatedName() {
+        assertThat(asset.categories.map { it.id }).containsExactlyElementsIn(ContentCategory.ORDER).inOrder()
+        asset.items.forEach { assertThat(it.category).isIn(ContentCategory.ORDER) }
+        ContentCategory.ORDER.forEach { id ->
+            assertThat(contentCategoryLabel(id)).isNotNull()
+            assertThat(asset.items.count { it.category == id && it.type == "QURAN" }).isAtLeast(10)
+            assertThat(asset.items.count { it.category == id && it.type == "HADITH" }).isAtLeast(5)
+        }
+    }
+
+    /**
+     * Reading a verse of prostration obliges the reader to prostrate, so none may reach a lock screen by
+     * surprise. Where the schools place the prostration on different verses, both are kept out.
+     */
+    @Test fun noVerseOfProstrationIsListed() {
+        val sajdah = setOf(
+            "7:206", "13:15", "16:50", "17:109", "19:58", "22:18", "22:77", "25:60", "27:25", "27:26", "32:15",
+            "38:24", "41:37", "41:38", "53:62", "84:21", "96:19",
+        )
+        assertThat(asset.items.filter { it.type == "QURAN" }.map { it.ref }.filter { it in sajdah }).isEmpty()
     }
 
     @Test fun idsAreUnique() {

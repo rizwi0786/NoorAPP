@@ -1,5 +1,7 @@
 # NOOR — Content Verification Report
 
+> **Superseded.** This is the report of the first draft (27 Nov 2026), before any text was imported. The list has since been re-curated and imported verbatim; the current counts and checks are in `tools/content-import/out/BUILD_REPORT.md`, and the selection rules are at the top of `tools/content-import/quran_curated.mjs`.
+
 **Prepared:** 2026-11-27  
 **Dataset version:** 0.1-draft  
 **Publication status:** NOT READY FOR RELEASE

@@ -62,6 +62,10 @@ interface ContentDao {
     @Query("UPDATE religious_content SET review_status = 'WITHDRAWN', is_active = 0 WHERE id IN (:ids)")
     suspend fun withdraw(ids: List<String>)
 
+    /** Topics that are no longer in the content (a re-listing replaced them) must not stay as empty filters. */
+    @Query("DELETE FROM content_category WHERE id NOT IN (:keep)")
+    suspend fun deleteCategoriesExcept(keep: List<String>)
+
     @Query("SELECT * FROM content_category ORDER BY name")
     fun observeCategories(): Flow<List<ContentCategoryEntity>>
 

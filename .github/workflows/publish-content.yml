@@ -9,7 +9,6 @@ on:
       - "reviews/**"
       - "review-portal/**"
       - "tools/content-import/**"
-      - "NOOR_QURAN_750.json"
       - ".github/workflows/publish-content.yml"
   workflow_dispatch:
 

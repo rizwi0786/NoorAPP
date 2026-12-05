@@ -23,7 +23,29 @@ enum class ContentFilter { COMBINED, QURAN_ONLY, HADITH_ONLY;
 
 enum class ContentLanguage(val code: String) { ARABIC("ar"), ENGLISH("en"), URDU("ur") }
 
-data class ContentCategory(val id: String, val name: String)
+data class ContentCategory(val id: String, val name: String) {
+    companion object {
+        /** The topics in editorial order (as in the content asset). Ids not listed here sort last, by name. */
+        val ORDER: List<String> = listOf(
+            "trust_in_allah",
+            "patience_and_gratitude",
+            "mercy_forgiveness_and_repentance",
+            "faith_and_knowing_allah",
+            "prayer_remembrance_and_dua",
+            "discipline_and_self_improvement",
+            "charity_and_generosity",
+            "good_character_and_kindness",
+            "justice_and_honesty",
+            "family_and_relationships",
+            "the_prophet_muhammad",
+            "knowledge_and_reflection",
+            "the_hereafter_and_purpose_of_life",
+        )
+
+        val editorialOrder: Comparator<ContentCategory> =
+            compareBy<ContentCategory> { c -> ORDER.indexOf(c.id).let { if (it < 0) Int.MAX_VALUE else it } }.thenBy { it.name }
+    }
+}
 
 data class Translation(
     val language: ContentLanguage,

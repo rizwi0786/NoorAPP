@@ -86,7 +86,8 @@ data class AssetItem(
  * Imports the bundled, pre-validated content asset into Room.
  *  - Idempotent and versioned: runs only when the asset's contentVersion is newer.
  *  - Validates each record's content hash; mismatches are imported as NEEDS_METADATA (never displayed).
- *  - Records removed from the asset are WITHDRAWN (kept for audit, removed from rotation).
+ *  - Records removed from the asset are WITHDRAWN (kept for audit, removed from rotation); topics
+ *    removed from the asset are deleted, so a re-listing leaves no empty filters behind.
  */
 @Singleton
 class ContentSeeder @Inject constructor(
@@ -142,6 +143,7 @@ class ContentSeeder @Inject constructor(
         db.withTransaction {
             dao.upsertSources(file.sources.map { ContentSourceEntity(it.id, it.name, it.language, it.licenseName, it.licenseUrl, it.url, it.notice, it.edition) })
             dao.upsertCategories(file.categories.map { ContentCategoryEntity(it.id, it.name) })
+            dao.deleteCategoriesExcept(file.categories.map { it.id })
             dao.upsertContent(content)
             dao.upsertTranslations(translations)
             val incoming = file.items.mapTo(HashSet()) { it.id }

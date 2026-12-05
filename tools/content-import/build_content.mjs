@@ -1,11 +1,14 @@
 // NOOR — build the bundled, normalized content asset for the Android app.
 //
-// Quran: joins the 750 reference candidates (NOOR_QURAN_750.json) to the source texts on
-//        (surah, ayah). Text is copied VERBATIM:
+// Quran: joins the curated reference list (quran_curated.mjs: surah:ayah references grouped by
+//        topic, no text) to the source texts on (surah, ayah). Text is copied VERBATIM:
 //          * Arabic  — quran_arabic.json   (edition "quran-uthmani", Tanzil Uthmani text)
 //          * Urdu    — urdu_quran.json     (edition "ur.kanzuliman", Kanzul Iman)
 //          * English — english_quran.json  (edition "en.ahmedraza", Ahmed Raza Khan)
-// Hadith: merges tools/content-import/out/hadith_imported.json (HadeethEnc, verbatim).
+// Hadith: merges tools/content-import/out/hadith_imported.json (HadeethEnc, verbatim; the list of
+//        HadeethEnc ids is hadith_curated.json, fetched by import_hadith.mjs).
+// Ids:   a record that was in the first NOOR list keeps its id (legacy_ids.json), so favourites,
+//        history and review decisions stay attached; new ayahs are QUR-SSS-AAA, new hadith HAD-X<id>.
 //
 // Review: every record is PENDING_REVIEW unless approved — either in review_approvals.json (legacy,
 //         hand-maintained) or by a decision file from the Review Portal in WP_app/reviews/
@@ -23,12 +26,15 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { loadReviews, loadReviewers, quranAdditionId, hadithAdditionId } from "./reviews_lib.mjs";
+import { curatedRefs, TOPICS } from "./quran_curated.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
 
-const candidates = read("NOOR_QURAN_750.json");
+const legacyIds = JSON.parse(fs.readFileSync(path.join(here, "legacy_ids.json"), "utf8"));
+const TOPIC_NAMES = Object.keys(TOPICS);
+const DEFAULT_TOPIC = "Faith and knowing Allah";
 const ar = read("quran_arabic.json").data;
 const en = read("english_quran.json").data;
 const ur = read("urdu_quran.json").data;
@@ -78,15 +84,18 @@ const reviewFields = (id, hash) => {
   return a ? { status: "VERIFIED", reviewedBy: a.reviewed_by, reviewedAt: a.reviewed_at } : pending;
 };
 
-const categories = new Map();
-const addCategory = (name) => {
-  const id = slug(name);
-  if (!categories.has(id)) categories.set(id, { id, name });
-  return id;
-};
-
 const items = [];
 const problems = [];
+
+// The topics, in the order the app and the portal show them. A record naming any other topic
+// (an older portal proposal, a typing mistake) is filed under DEFAULT_TOPIC and reported.
+const categories = new Map(TOPIC_NAMES.map((name) => [slug(name), { id: slug(name), name }]));
+const addCategory = (name, what) => {
+  const id = slug(name || "");
+  if (categories.has(id)) return id;
+  problems.push(`${what}: unknown topic "${name}" — filed under "${DEFAULT_TOPIC}"`);
+  return slug(DEFAULT_TOPIC);
+};
 
 // AlQuran.Cloud prepends the Basmala to ayah 1 of surahs other than 1 and 9. We keep the text
 // verbatim and record the prefix length so the app can present the Basmala as a separate header.
@@ -110,7 +119,7 @@ const addQuran = (r) => {
   items.push({
     id: r.id,
     type: "QURAN",
-    category: addCategory(r.category_candidate),
+    category: addCategory(r.category_candidate, r.id),
     ref: key,
     surah: r.surah_number,
     ayah: r.ayah_number,
@@ -129,13 +138,15 @@ const addQuran = (r) => {
     ...reviewFields(r.id, hash),
   });
 };
-for (const r of candidates.records) addQuran(r);
+for (const c of curatedRefs()) {
+  addQuran({ id: legacyIds.quran[c.ref] || quranAdditionId(c.surah, c.ayah), surah_number: c.surah, ayah_number: c.ayah, category_candidate: c.topic });
+}
 
 // Ayahs proposed in the Review Portal (verbatim from the same local editions).
 for (const p of reviews.proposals.filter((p) => p.kind === "quran")) {
   const key = `${p.surah}:${p.ayah}`;
   if (quranKeys.has(key)) continue; // already in the set
-  addQuran({ id: quranAdditionId(p.surah, p.ayah), surah_number: p.surah, ayah_number: p.ayah, category_candidate: p.category || "Faith, Worship and Remembrance", proposed_by: p.reviewer });
+  addQuran({ id: legacyIds.quran[key] || quranAdditionId(p.surah, p.ayah), surah_number: p.surah, ayah_number: p.ayah, category_candidate: p.category || DEFAULT_TOPIC, proposed_by: p.reviewer });
 }
 
 const hadithPath = path.join(here, "out", "hadith_imported.json");
@@ -150,7 +161,7 @@ const addHadith = (r) => {
     items.push({
       id: r.id,
       type: "HADITH",
-      category: addCategory(r.category_candidate),
+      category: addCategory(r.category_candidate, r.id),
       ref: `HadeethEnc #${r.hadeethenc_id}`,
       externalId: r.hadeethenc_id,
       titleEn: r.title_en,
@@ -188,7 +199,7 @@ if (fs.existsSync(hadithPath)) {
     known.add(p.hadeethenc_id);
     const r = byHid.get(p.hadeethenc_id);
     if (!r) { problems.push(`Proposed hadith #${p.hadeethenc_id}: not fetched yet — run import_additions.mjs`); continue; }
-    addHadith({ ...r, id: hadithAdditionId(p.hadeethenc_id), category_candidate: p.category || r.category_candidate, proposed_by: p.reviewer });
+    addHadith({ ...r, id: legacyIds.hadith[p.hadeethenc_id] || hadithAdditionId(p.hadeethenc_id), category_candidate: p.category || r.category_candidate || DEFAULT_TOPIC, proposed_by: p.reviewer });
   }
 } else {
   console.warn("No hadith import found — run import_hadith.mjs first. Building Quran-only asset.");
@@ -316,6 +327,12 @@ const report = [
   `| Hadith | ${hadithCount} | ${items.filter((i) => i.type === "HADITH" && i.status === "VERIFIED").length} |`,
   ``,
   `Total verified: ${verified}. Rejected: ${items.filter((i) => i.status === "REJECTED").length}. Content version: ${contentVersion}. Release builds only display VERIFIED records.`,
+  ``,
+  `## Topics`,
+  ``,
+  `| Topic | Quran | Hadith |`,
+  `|---|---:|---:|`,
+  ...[...categories.values()].map((c) => `| ${c.name} | ${items.filter((i) => i.type === "QURAN" && i.category === c.id).length} | ${items.filter((i) => i.type === "HADITH" && i.category === c.id).length} |`),
   ``,
   `## Problems`,
   problems.length ? problems.map((p) => `- ${p}`).join("\n") : "None",

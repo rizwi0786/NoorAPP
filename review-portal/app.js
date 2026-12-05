@@ -179,7 +179,7 @@
       $("list").append(h("div", { class: "empty" }, "Could not load content/noor_content.json. Run tools/content-import/build_content.mjs, then serve this folder (GitHub Pages or a local web server)."));
       return;
     }
-    const cats = [...content.categories].sort((a, b) => a.name.localeCompare(b.name));
+    const cats = content.categories; // already in editorial order
     for (const sel of [$("fCat"), $("pCatQ"), $("pCatH")]) {
       for (const c of cats) sel.append(h("option", { value: sel.id === "fCat" ? c.id : c.name }, c.name));
     }

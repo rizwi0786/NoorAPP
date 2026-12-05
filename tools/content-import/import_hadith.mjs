@@ -1,20 +1,25 @@
 // NOOR — HadeethEnc import pipeline.
 //
-// Imports Hadith records VERBATIM from the HadeethEnc public API (https://hadeethenc.com).
-// Nothing here generates, paraphrases or alters religious text. Arabic, English and Urdu
-// are joined on the stable HadeethEnc record ID (never on row order).
+// Imports the hadith named in hadith_curated.json VERBATIM from the HadeethEnc public API
+// (https://hadeethenc.com). Nothing here generates, paraphrases or alters religious text.
 //
-// Selection is editorial: for each NOOR topic slot we walk the mapped HadeethEnc
-// categories, keep records that have an explicit grade, prefer shorter narrations
-// (suited to short reminders) and de-duplicate by ID. Every imported record is marked
-// PENDING_REVIEW — a qualified reviewer must approve it before release builds show it.
+//   * hadith_curated.json is the editorial selection: HadeethEnc record ids, each with a NOOR
+//     topic. The title kept beside an id is only a label for the human editor; the app never
+//     shows it — title, text, attribution and grade all come from the API at import time.
+//   * Arabic, English and Urdu are joined on the stable HadeethEnc record id (never on row order).
+//   * The grade and the attribution are copied exactly as HadeethEnc publishes them. A record is
+//     skipped, and reported, if it is not published in Arabic + English + Urdu, has no grade or
+//     attribution, or its grade is not an authentic (sahih) or good (hasan) one.
+//   * Every imported record is PENDING_REVIEW: a qualified reviewer must approve it in the
+//     Review Portal before a release build shows it.
 //
-// Usage:  node tools/content-import/import_hadith.mjs
+// Usage:  node tools/content-import/import_hadith.mjs      (then build_content.mjs)
 // Output: tools/content-import/out/hadith_imported.json
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TOPICS } from "./quran_curated.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(here, "out");
@@ -24,18 +29,7 @@ fs.mkdirSync(CACHE_DIR, { recursive: true });
 
 const API = "https://hadeethenc.com/api/v1";
 const DELAY_MS = 350;
-
-// NOOR topic slot -> [target count, HadeethEnc category ids (in priority order)]
-const SLOTS = [
-  ["Good character and humanity", 40, [282, 287, 636, 340]],
-  ["Kindness, mercy and compassion", 35, [654, 341, 297, 280, 282]],
-  ["Faith, worship and remembrance", 35, [278, 300, 302, 301, 299, 271, 314]],
-  ["Justice, equality and rights", 30, [661, 340, 283, 318, 150]],
-  ["Charity and helping others", 30, [511, 277, 281, 509]],
-  ["Peace, forgiveness and patience", 30, [321, 653, 314, 316, 322, 307]],
-  ["Knowledge, wisdom and personal growth", 25, [270, 629, 284, 322, 317]],
-  ["Family and social relationships", 25, [273, 274, 611, 678, 571, 286, 295]],
-];
+const TOPIC_NAMES = new Set(Object.keys(TOPICS));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -47,9 +41,9 @@ async function getJson(url) {
     await sleep(DELAY_MS * (attempt + 1));
     try {
       const res = await fetch(url, { headers: { "User-Agent": "NOOR-content-import/0.1" } });
+      if (res.status === 404) return null;
       if (res.status === 429) {
-        const wait = Number(res.headers.get("retry-after") || 10) * 1000;
-        await sleep(wait);
+        await sleep(Number(res.headers.get("retry-after") || 10) * 1000);
         continue;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -60,79 +54,60 @@ async function getJson(url) {
       if (attempt === 4) throw new Error(`${url}: ${e.message}`);
     }
   }
-}
-
-async function listCategory(catId) {
-  const ids = [];
-  let page = 1;
-  for (;;) {
-    const body = await getJson(`${API}/hadeeths/list/?language=en&category_id=${catId}&page=${page}&per_page=100`);
-    for (const d of body.data || []) {
-      if (d.translations?.includes("ur") && d.translations?.includes("en")) ids.push(d.id);
-    }
-    if (page >= Number(body.meta?.last_page || 1)) break;
-    page++;
-  }
-  return ids;
+  return null;
 }
 
 const strip = (s) => (typeof s === "string" ? s.replace(/\r/g, "").trim() : s);
 
+// The grade is never interpreted beyond this gate: it only decides whether a record may be listed.
+const ACCEPTED = /authentic|sah[iī]h|hasan|good|sound/i;
+const REFUSED = /weak|da[‘'’`]?[iī]f|fabricat|mawd|munkar|no basis|not authentic|unauthentic|inauthentic/i;
+const gradeAccepted = (g) => typeof g === "string" && ACCEPTED.test(g) && !REFUSED.test(g);
+
 async function main() {
-  const used = new Set();
+  const curated = JSON.parse(fs.readFileSync(path.join(here, "hadith_curated.json"), "utf8"));
+  const legacy = JSON.parse(fs.readFileSync(path.join(here, "legacy_ids.json"), "utf8")).hadith;
+  const today = new Date().toISOString().slice(0, 10);
+  const seen = new Set();
   const records = [];
-  let seq = 0;
-  for (const [slotName, target, cats] of SLOTS) {
-    const candidates = [];
-    for (const c of cats) {
-      for (const id of await listCategory(c)) {
-        if (!used.has(id) && !candidates.includes(id)) candidates.push(id);
-      }
-    }
-    // Fetch English detail for candidates, then rank by length (short reminders first).
-    const details = [];
-    for (const id of candidates) {
-      if (details.length >= target * 3) break;
-      const en = await getJson(`${API}/hadeeths/one/?language=en&id=${id}`);
-      if (!en?.hadeeth || !en?.hadeeth_ar || !en?.grade || !en?.attribution) continue;
-      details.push(en);
-    }
-    details.sort((a, b) => a.hadeeth.length - b.hadeeth.length);
-    let taken = 0;
-    for (const en of details) {
-      if (taken >= target) break;
-      if (en.hadeeth.length > 700) continue; // too long for a glanceable reminder
-      const ur = await getJson(`${API}/hadeeths/one/?language=ur&id=${en.id}`);
-      if (!ur?.hadeeth || String(ur.id) !== String(en.id)) continue;
-      used.add(en.id);
-      taken++;
-      seq++;
-      records.push({
-        id: `HAD-${String(seq).padStart(4, "0")}`,
-        hadeethenc_id: String(en.id),
-        category_candidate: slotName,
-        title_en: strip(en.title),
-        title_ur: strip(ur.title),
-        arabic_text: strip(en.hadeeth_ar),
-        english_translation: strip(en.hadeeth),
-        urdu_translation: strip(ur.hadeeth),
-        attribution_en: strip(en.attribution),
-        attribution_ur: strip(ur.attribution),
-        authenticity_grade: strip(en.grade),
-        authenticity_grade_ur: strip(ur.grade),
-        explanation_en: strip(en.explanation),
-        explanation_ur: strip(ur.explanation),
-        grading_authority: "As published by HadeethEnc.com (grade string preserved verbatim)",
-        source_url: `https://hadeethenc.com/en/browse/hadith/${en.id}`,
-        source_version: `HadeethEnc API v1, retrieved ${new Date().toISOString().slice(0, 10)}`,
-        verification_status: "PENDING_REVIEW",
-      });
-    }
-    console.log(`${slotName}: ${taken}/${target} (pool ${candidates.length})`);
+  const skipped = [];
+
+  for (const c of curated.records) {
+    const hid = String(c.hadeethenc_id);
+    if (seen.has(hid)) { skipped.push(`#${hid}: listed twice`); continue; }
+    seen.add(hid);
+    if (!TOPIC_NAMES.has(c.category)) { skipped.push(`#${hid}: unknown topic "${c.category}"`); continue; }
+    const en = await getJson(`${API}/hadeeths/one/?language=en&id=${hid}`);
+    if (!en?.hadeeth || !en?.hadeeth_ar || String(en.id) !== hid) { skipped.push(`#${hid}: not published in Arabic + English`); continue; }
+    if (!en.attribution) { skipped.push(`#${hid}: no attribution published`); continue; }
+    if (!gradeAccepted(en.grade)) { skipped.push(`#${hid}: grade "${en.grade ?? ""}" is not an accepted one`); continue; }
+    const ur = await getJson(`${API}/hadeeths/one/?language=ur&id=${hid}`);
+    if (!ur?.hadeeth || String(ur.id) !== hid) { skipped.push(`#${hid}: not published in Urdu`); continue; }
+    records.push({
+      id: legacy[hid] || `HAD-X${hid}`,
+      hadeethenc_id: hid,
+      category_candidate: c.category,
+      title_en: strip(en.title),
+      title_ur: strip(ur.title),
+      arabic_text: strip(en.hadeeth_ar),
+      english_translation: strip(en.hadeeth),
+      urdu_translation: strip(ur.hadeeth),
+      attribution_en: strip(en.attribution),
+      attribution_ur: strip(ur.attribution),
+      authenticity_grade: strip(en.grade),
+      authenticity_grade_ur: strip(ur.grade),
+      explanation_en: strip(en.explanation),
+      explanation_ur: strip(ur.explanation),
+      grading_authority: "As published by HadeethEnc.com (grade string preserved verbatim)",
+      source_url: `https://hadeethenc.com/en/browse/hadith/${hid}`,
+      source_version: `HadeethEnc API v1, retrieved ${today}`,
+      verification_status: "PENDING_REVIEW",
+    });
   }
+
   const out = {
     dataset: "NOOR Hadith import from HadeethEnc",
-    version: "0.2-imported",
+    version: "0.3-curated",
     created: new Date().toISOString(),
     source: "HadeethEnc.com — Encyclopedia of Translated Prophetic Hadiths",
     terms:
@@ -142,7 +117,11 @@ async function main() {
     records,
   };
   fs.writeFileSync(path.join(OUT_DIR, "hadith_imported.json"), JSON.stringify(out, null, 2));
-  console.log(`Wrote ${records.length} records`);
+  const perTopic = {};
+  for (const r of records) perTopic[r.category_candidate] = (perTopic[r.category_candidate] || 0) + 1;
+  for (const t of TOPIC_NAMES) console.log(`${String(perTopic[t] || 0).padStart(4)}  ${t}`);
+  console.log(`Wrote ${records.length} records; kept ${records.filter((r) => !r.id.startsWith("HAD-X")).length} earlier ids`);
+  if (skipped.length) console.log(`Skipped ${skipped.length}:\n  ${skipped.join("\n  ")}`);
 }
 
 main().catch((e) => {

@@ -25,7 +25,7 @@ cd noor-android && ./gradlew :core:domain:test :app:testDebugUnitTest :app:assem
 
 If a build fails with "Could not move temporary workspace", re-run it. That error is Windows antivirus locking freshly downloaded files. Adding `D:\noorapp\.toolchain` to the Defender exclusions prevents it.
 
-Also verified: the prayer calculator matches the published Umm al-Qura timetable for Makkah (21 June 2024) to the minute, and all 1000 content hashes match their text.
+Also verified: the prayer calculator matches the published Umm al-Qura timetable for Makkah (21 June 2024) to the minute, and every content hash matches its text.
 
 ## Implemented (by roadmap phase)
 | Phase | Status |
@@ -41,11 +41,11 @@ Also verified: the prayer calculator matches the published Umm al-Qura timetable
 
 ## Tests
 - `core/domain`: `PrayerTimeCalculatorTest` (8), `ContentRotationPolicyTest` (10), `RotationReconcilerTest` (7), `NumeralsTest` (6).
-- `app` unit: `ContentAssetIntegrityTest` (9).
+- `app` unit: `ContentAssetIntegrityTest` (11).
 - `app` instrumented: `ContentDaoTest` (4, in-memory Room).
 
 ## Release blockers
-1. **Scholarly review.** All 1000 records are `PENDING_REVIEW`, so **a release build currently shows no reminders.** A qualified reviewer must add approvals to `tools/content-import/review_approvals.json` (07 §4) and re-run `build_content.mjs`.
+1. **Scholarly review.** Every record is `PENDING_REVIEW` (counts: `tools/content-import/out/BUILD_REPORT.md`), so **a release build currently shows no reminders.** A qualified reviewer must add approvals to `tools/content-import/review_approvals.json` (07 §4) and re-run `build_content.mjs`.
 2. **Licensing.** Confirm redistribution terms for `ur.kanzuliman` and `en.ahmedraza`, and confirm that `en.ahmedraza` is the intended "Treasure of Faith" edition. Record the HadeethEnc translation version numbers. Get legal review (07 §6).
 3. **UI copy review.** Native speakers need to review the Arabic and Urdu interface text, which was AI-drafted.
 4. **Device matrix (08 §8).** Test lock/home/both behaviour, unlock delivery, notifications and battery on Pixel, Samsung, OnePlus, Xiaomi and Motorola, with a secure lock enabled.

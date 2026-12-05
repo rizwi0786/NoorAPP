@@ -1,0 +1,1587 @@
+{
+ "dataset": "NOOR curated hadith list (references only)",
+ "note": "Editorial selection: HadeethEnc record ids, each filed under one NOOR topic (the topics are those of quran_curated.mjs). This file holds no hadith text. title_en is only a label copied from HadeethEnc so that a person can read the list; the app never uses it. import_hadith.mjs fetches the Arabic, English and Urdu text, the attribution and the grade verbatim from HadeethEnc by id, and imports a record only if HadeethEnc grades it authentic (sahih) or good (hasan). To add or remove a hadith, edit the records (or propose it in the Review Portal), then run import_hadith.mjs and build_content.mjs.",
+ "status": "Every imported record is PENDING_REVIEW until a qualified reviewer approves it.",
+ "records": [
+  {
+   "hadeethenc_id": "66538",
+   "category": "Trust in Allah",
+   "title_en": "If only you relied on Allah the way you should, He would provide for you as He provides for birds; they set out hungry in the morning and return satiated in the evening"
+  },
+  {
+   "hadeethenc_id": "3779",
+   "category": "Trust in Allah",
+   "title_en": "Let none of you die except while having good expectations of Allah"
+  },
+  {
+   "hadeethenc_id": "4183",
+   "category": "Trust in Allah",
+   "title_en": "He who is inflicted with poverty and seeks relief from people, he will not be relieved; whereas he who seeks relief from Allah, he will be given sustenance from Allah sooner or later"
+  },
+  {
+   "hadeethenc_id": "3447",
+   "category": "Trust in Allah",
+   "title_en": "O Abu Bakr, what do you think of two persons, the third of whom is Allah?"
+  },
+  {
+   "hadeethenc_id": "3636",
+   "category": "Trust in Allah",
+   "title_en": "I am as My slave thinks of Me and I am with him when he remembers Me"
+  },
+  {
+   "hadeethenc_id": "5100",
+   "category": "Trust in Allah",
+   "title_en": "No Muslim invokes Allah with a supplication that does not involve sin or severing ties of kinship, except that Allah will grant him one of three: either His supplication will be answered soon, or He will save it for him in the Hereafter, or He will avert from him an equivalent amount of evil.\" They said: Then we should do more. He said: \"Allah is even more"
+  },
+  {
+   "hadeethenc_id": "4949",
+   "category": "Trust in Allah",
+   "title_en": "How can I be at ease when the one with the trumpet has put his lips to the trumpet waiting to hear the order to blow it?"
+  },
+  {
+   "hadeethenc_id": "3504",
+   "category": "Trust in Allah",
+   "title_en": "Whoever says (upon leaving his house) \"In the name of Allah; I rely on Allah; there is no might and no power save in Allah\", it will be said to him: \"You are guided, sufficed, and protected\", and the devil will go far away from him"
+  },
+  {
+   "hadeethenc_id": "5493",
+   "category": "Trust in Allah",
+   "title_en": "The strong believer is better and dearer to Allah than the weak believer, and there is good in both"
+  },
+  {
+   "hadeethenc_id": "3598",
+   "category": "Trust in Allah",
+   "title_en": "O Allah, to You I have submitted, and in You I have believed, in You I have put my trust, to You I have turned in repentance, and for You I have argued. O Allah, I seek refuge with Your power, there is no god but You, that You lead me astray. You are the Ever Living, the One who never dies, whereas the human beings and jinn will all die"
+  },
+  {
+   "hadeethenc_id": "3339",
+   "category": "Trust in Allah",
+   "title_en": "The greater the tribulation, the greater the reward. When Allah loves people, He tests them. So whoever who is content, for him is content; and whoever is discontent, for him is discontent"
+  },
+  {
+   "hadeethenc_id": "65038",
+   "category": "Trust in Allah",
+   "title_en": "Allah decreed the destinies of the creatures fifty thousand years before He created the heavens and the earth"
+  },
+  {
+   "hadeethenc_id": "5814",
+   "category": "Trust in Allah",
+   "title_en": "Successful is the one who embraces Islam, is provided with mere subsistence, and Allah makes him content with what He has given him"
+  },
+  {
+   "hadeethenc_id": "5499",
+   "category": "Trust in Allah",
+   "title_en": "Verily, your Lord is Bashful and Munificent. He is too Bashful of His slave to let him go empty-handed when raising his hands to Him"
+  },
+  {
+   "hadeethenc_id": "6269",
+   "category": "Trust in Allah",
+   "title_en": "Whoever performs the Fajr prayer will be under the protection of Allah"
+  },
+  {
+   "hadeethenc_id": "5932",
+   "category": "Trust in Allah",
+   "title_en": "Whoever alights somewhere and then says: '‘A‘ūdhu bi kalimātillāh at-tāmmāti min sharri ma khalaq (I seek refuge in the perfect words of Allah from the evil of what He has created)', nothing will harm him until he leaves that place"
+  },
+  {
+   "hadeethenc_id": "3142",
+   "category": "Trust in Allah",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) would often say: \"O Turner of the hearts, make my heart firm upon Your religion"
+  },
+  {
+   "hadeethenc_id": "5141",
+   "category": "Trust in Allah",
+   "title_en": "The Prophet of Allah (may Allah's peace and blessings be upon him) used to say during times of distress: \"There is no god but Allah, the Most Great, the Forbearing. There is no god but Allah, the Lord of the Mighty Throne. There is no god but Allah, the Lord of the heavens, the Lord of the earth, and the Lord of the Noble Throne"
+  },
+  {
+   "hadeethenc_id": "3469",
+   "category": "Trust in Allah",
+   "title_en": "Pursue the right course and be as close to it as possible, and keep in mind that none of you will be saved by his deeds.\" They said: O Messenger of Allah, not even you? He said: \"Not even me unless Allah encompasses me with mercy and favor from Him"
+  },
+  {
+   "hadeethenc_id": "3852",
+   "category": "Trust in Allah",
+   "title_en": "Richness is not the abundance of wealth. Rather, true richness is self-sufficiency"
+  },
+  {
+   "hadeethenc_id": "4811",
+   "category": "Trust in Allah",
+   "title_en": "O boy, I shall teach you some words: Be mindful of Allah, and Allah will protect you. Be mindful of Allah, and you will find Him before you. If you ask, ask Allah; if you seek help, seek help from Allah"
+  },
+  {
+   "hadeethenc_id": "66255",
+   "category": "Patience and gratitude",
+   "title_en": "He who does not thank people in fact does not thank Allah"
+  },
+  {
+   "hadeethenc_id": "3701",
+   "category": "Patience and gratitude",
+   "title_en": "No fatigue, disease, sorrow, sadness, harm, or distress befalls a Muslim, even if it were a prick of a thorn, but Allah will expiate some of his sins thereby"
+  },
+  {
+   "hadeethenc_id": "3162",
+   "category": "Patience and gratitude",
+   "title_en": "Allah, the Exalted, says: \"My reward shall be nothing less than Paradise for My faithful servant who, if I take the life of his beloved one from the inhabitants of the world, he bears it patiently in expectation of My reward.\""
+  },
+  {
+   "hadeethenc_id": "3159",
+   "category": "Patience and gratitude",
+   "title_en": "The believer, man or woman, will continue to be tested concerning his or her self, children, and property until they meet Allah without any sins in their record"
+  },
+  {
+   "hadeethenc_id": "5341",
+   "category": "Patience and gratitude",
+   "title_en": "Look at those who are below you, and do not look at those who are above you, for that is more likely to hold you back from belittling the blessing of Allah upon you"
+  },
+  {
+   "hadeethenc_id": "5840",
+   "category": "Patience and gratitude",
+   "title_en": "Whoever among you wakes up in the morning healthy in his body, secure in his dwelling, and has his food for the day, it is as if the whole world has been given to him"
+  },
+  {
+   "hadeethenc_id": "3298",
+   "category": "Patience and gratitude",
+   "title_en": "How astonishing the believer's affair is! Indeed, all of his affairs are good, and this is for none but the believer"
+  },
+  {
+   "hadeethenc_id": "4204",
+   "category": "Patience and gratitude",
+   "title_en": "If Allah wills good for someone, He makes him suffer from afflictions"
+  },
+  {
+   "hadeethenc_id": "8961",
+   "category": "Patience and gratitude",
+   "title_en": "Do not curse the fever, for it removes the sins of the children of Adam the same way the bellows remove the impurities of iron"
+  },
+  {
+   "hadeethenc_id": "3553",
+   "category": "Patience and gratitude",
+   "title_en": "If a person falls ill or travels, he shall be credited with whatever good deeds he used to perform while being at home and in good health"
+  },
+  {
+   "hadeethenc_id": "5798",
+   "category": "Patience and gratitude",
+   "title_en": "Allah is pleased with one who eats some food and praises Him for it, or drinks some drink and praises Him for it"
+  },
+  {
+   "hadeethenc_id": "5882",
+   "category": "Patience and gratitude",
+   "title_en": "Praise be to Allah Who gave us food and drink, provided for us sufficiently, and gave us shelter, for how many there are who have no one to provide for them or to give them shelter"
+  },
+  {
+   "hadeethenc_id": "5492",
+   "category": "Patience and gratitude",
+   "title_en": "The believer who mixes with people and patiently bears their annoyance is better than the believer who does not mix with people or patiently bear their annoyance"
+  },
+  {
+   "hadeethenc_id": "8289",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Those who are merciful are shown mercy by the Most Merciful. Be merciful to the inhabitants of earth and the One in the heaven will be merciful to you"
+  },
+  {
+   "hadeethenc_id": "4809",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "O people, repent to Allah, for I repent to Him one hundred times a day"
+  },
+  {
+   "hadeethenc_id": "4318",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Verily, Allah Almighty extends His Hand during the night so the sinner of the day may repent, and He extends His Hand during the day so the sinner of the night may repent until the sun rises from its west"
+  },
+  {
+   "hadeethenc_id": "4315",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Allah, Blessed and Exalted, accepts the slave's repentance as long as the death rattle has not yet reached his throat"
+  },
+  {
+   "hadeethenc_id": "5344",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "All human beings are sinners, and the best of the sinners are the frequent repenters"
+  },
+  {
+   "hadeethenc_id": "4961",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "When Allah created the creation, He wrote in a book, which is with Him over the Throne: Verily, My mercy predominates over My anger"
+  },
+  {
+   "hadeethenc_id": "8305",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "The devil said: By Your Might O Lord, I will continue to misguide Your slaves as long as their souls remain in their bodies. The Lord said: By My Might and My Majesty, I will continue to forgive them as long as they seek forgiveness from Me"
+  },
+  {
+   "hadeethenc_id": "58144",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Allah has forgiven my Ummah for the thoughts that come to their minds, unless they act upon them or utter them"
+  },
+  {
+   "hadeethenc_id": "4216",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Allah has pardoned for me the mistakes and forgetfulness of my Ummah, and what they were coerced into doing"
+  },
+  {
+   "hadeethenc_id": "66533",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Allah has written the good deeds and bad deeds, then clarified that"
+  },
+  {
+   "hadeethenc_id": "3594",
+   "category": "Mercy, forgiveness and repentance",
+   "title_en": "Allah, forgive my people for they do not know"
+  },
+  {
+   "hadeethenc_id": "4555",
+   "category": "Faith and knowing Allah",
+   "title_en": "Indeed, Allah does not look at your appearance and wealth, but He looks at your hearts and deeds.”"
+  },
+  {
+   "hadeethenc_id": "64673",
+   "category": "Faith and knowing Allah",
+   "title_en": "Verily, Allah has ninety-nine names, one-hundred minus one. Whoever memorizes them all will enter Paradise"
+  },
+  {
+   "hadeethenc_id": "65020",
+   "category": "Faith and knowing Allah",
+   "title_en": "Verily, faith wears out within one of you as a shirt becomes worn out; so, ask Allah to renew faith in your hearts"
+  },
+  {
+   "hadeethenc_id": "65116",
+   "category": "Faith and knowing Allah",
+   "title_en": "He finds the taste of Imān who is pleased with Allah as Lord, with Islam as religion, and with Muhammad as Messenger"
+  },
+  {
+   "hadeethenc_id": "3276",
+   "category": "Faith and knowing Allah",
+   "title_en": "Faith has over seventy branches or over sixty branches, the most excellent of which is the declaration that there is no god but Allah, and the lowest of which is the removal of what is harmful from the path; and modesty is a branch of faith"
+  },
+  {
+   "hadeethenc_id": "66512",
+   "category": "Faith and knowing Allah",
+   "title_en": "Islam is built on five"
+  },
+  {
+   "hadeethenc_id": "6207",
+   "category": "Faith and knowing Allah",
+   "title_en": "O people, do not trouble yourselves too much. He Whom you are calling is not deaf or absent. Verily, He is with you, He is All-Hearing and Ever Near"
+  },
+  {
+   "hadeethenc_id": "65013",
+   "category": "Faith and knowing Allah",
+   "title_en": "Satan comes to one of you and says, 'Who created such and such, and who created such and such', until he says: 'Who created your Lord?' If a person experiences this, he should seek refuge with Allah and desist from that"
+  },
+  {
+   "hadeethenc_id": "65303",
+   "category": "Faith and knowing Allah",
+   "title_en": "The keys of the unseen are five"
+  },
+  {
+   "hadeethenc_id": "6274",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever recites the last two verses of Sūrat al-Baqarah at a night, they will suffice him"
+  },
+  {
+   "hadeethenc_id": "3167",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Recite frequently: Yādha al-jalāl wa al-ikrām (O Possessor of Majesty and Bounty)"
+  },
+  {
+   "hadeethenc_id": "5522",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Allah, the Almighty, says: I am with My slave as long as he remembers Me and his lips move saying My Name"
+  },
+  {
+   "hadeethenc_id": "4716",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Keep your tongue moist with the remembrance of Allah"
+  },
+  {
+   "hadeethenc_id": "3567",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The best dhikr is lā ilāha illa Allah (there is no god but Allah), and the best supplication is Alhamdulillah (praise be to Allah)"
+  },
+  {
+   "hadeethenc_id": "4201",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever says: Subhānallāh al-‘azhīm wa bihamdih (Glory be to Allah the Most Great and praise is due to Him), a date palm will be planted for him in Paradise"
+  },
+  {
+   "hadeethenc_id": "5402",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Shall I inform you about the most beloved words by Allah? They are: Glory belongs to Allah and praise is due to Him"
+  },
+  {
+   "hadeethenc_id": "5516",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever says ‘subhān Allah wa bihamdih (glory be to Allah, and praise be to Him)’ one hundred times a day, his sins will be erased, even if they were as much as the foam of the sea"
+  },
+  {
+   "hadeethenc_id": "5507",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "There are two words that are light on the tongue, heavy on the scale, and dear to the Most Merciful"
+  },
+  {
+   "hadeethenc_id": "6211",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "To say 'subhān Allah wa al-hamdulillāh wa lā ilāha illa Allah wa Allāhu akbar (Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Most Great)' is more beloved to me than everything upon which the sun rises"
+  },
+  {
+   "hadeethenc_id": "5470",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) used to say in his prostration: \"Allāhumma ighfir li dhambi kullahu, diqqahu wa jillahu, wa awwalahu wa ākhirahu, wa ‘alāniyatahu wa sirrahu (O Allah, forgive me all my sins, the small and the great, the first and the last, the public and the private)"
+  },
+  {
+   "hadeethenc_id": "3591",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The five (daily) prayers, Friday prayer to the next Friday prayer, and Ramadan to the next Ramadan are expiation of the sins committed between them, so long as major sins are avoided"
+  },
+  {
+   "hadeethenc_id": "5509",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Nothing is more honorable in the sight of Allah Almighty than supplication"
+  },
+  {
+   "hadeethenc_id": "3219",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The supplication of a Muslim for a fellow Muslim in his absence is answered"
+  },
+  {
+   "hadeethenc_id": "6259",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "There are certain things, the sayer of which – or the performer of which – after every prescribed prayer will never be disappointed: Tasbīh (saying 'Subhānallāh') thirty-three times, Tahmīd (saying 'Al-hamdulillāh') thirty-three times, and Takbīr (saying 'Allāhu Akbar') thirty-four times"
+  },
+  {
+   "hadeethenc_id": "4177",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The example of the one who remembers his Lord and the one who does not remember His Lord is like the example of the living and the dead person"
+  },
+  {
+   "hadeethenc_id": "5382",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The nearest a slave to his Lord is while he is prostrating, so increase supplication"
+  },
+  {
+   "hadeethenc_id": "5479",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Supplication between the Adhān (call to prayer) and the Iqāmah (second call to prayer) is not rejected"
+  },
+  {
+   "hadeethenc_id": "3625",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "There is an hour at night that no Muslim happens to be asking Allah, the Almighty, any good of this world or the Hereafter except that He will give it to him, and this occurs every night"
+  },
+  {
+   "hadeethenc_id": "3236",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The nearest the Lord to a servant is in the course of the last part of the night"
+  },
+  {
+   "hadeethenc_id": "5491",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "O Allah, just as You made my external form beautiful, make my character beautiful as well"
+  },
+  {
+   "hadeethenc_id": "5329",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Allāhumma inni a‘ūdhu bika min munkarāti al-akhlāqi wal-a‘māli wal-ahwā’ (O Allah, I seek refuge with You from evil morals, deeds, and desires)"
+  },
+  {
+   "hadeethenc_id": "3596",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Allāhumma inni as’aluka al-huda wa at-tuqa wa al-‘afāf wa al-ghina (O Allah, I ask You for guidance, piety, chastity, and self-sufficiency)"
+  },
+  {
+   "hadeethenc_id": "5488",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "O Allah, I seek refuge with You from the removal of Your favor, the change of Your well-being, the suddenness of Your calamity, and all of Your wrath"
+  },
+  {
+   "hadeethenc_id": "5502",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The supplication that the Prophet (may Allah's peace and blessings be upon him) recited most was: \"Allāhumma rabbana ātina fi ad-dunya hasanah wa fi al-ākhirati hasanah wa qina ‘adhāb an-nār (O Allah our Lord, give us in this world that which is good and in the Hereafter that which is good and protect us from the torment of the Fire)"
+  },
+  {
+   "hadeethenc_id": "2932",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "O ‘Abbās, O uncle of the Messenger of Allah, ask Allah for safety in this life and the Hereafter"
+  },
+  {
+   "hadeethenc_id": "5482",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "O Allah, set right for me my religion that is the safeguard of my affairs"
+  },
+  {
+   "hadeethenc_id": "5914",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "O Allah, I seek refuge with You from incapacity, laziness, cowardice, senility, and miserliness. And I seek refuge with You from the torment of the grave. And I seek refuge with You from the trials of life and death"
+  },
+  {
+   "hadeethenc_id": "4968",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "What if there was a river at the door of any of you wherein he takes a bath five times a day? Would there remain any of his filth?"
+  },
+  {
+   "hadeethenc_id": "4198",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever prays the Bardayn (Fajr and ‘Asr prayers) will enter Paradise"
+  },
+  {
+   "hadeethenc_id": "3441",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Praying in congregation is twenty-seven degrees better than praying alone"
+  },
+  {
+   "hadeethenc_id": "5436",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever goes to the mosque in the morning or the evening, Allah has prepared an abode for him in Paradise every time he goes in the morning or the evening"
+  },
+  {
+   "hadeethenc_id": "65095",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "'O Bilāl, call the Iqāmah for the prayer; give us comfort by it.'"
+  },
+  {
+   "hadeethenc_id": "11261",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "The most excellent fast after Ramadan is Allah's month, Muharram, and the most excellent prayer after what is prescribed is prayer during the night"
+  },
+  {
+   "hadeethenc_id": "4196",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever fasts Ramadan, out of faith and in pursuit of reward, his past sins will be forgiven"
+  },
+  {
+   "hadeethenc_id": "5383",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Read the Qur’an, as it will come as an intercessor for its companions on the Day of Resurrection"
+  },
+  {
+   "hadeethenc_id": "65054",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "It will be said to the one devoted to the Qur’an: Read, ascend, and recite with deliberation as you used to recite in the world. Your rank will be at the last verse you recite"
+  },
+  {
+   "hadeethenc_id": "6275",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever recites a letter from the Book of Allah will be credited with a good deed for it, and a good deed is multiplied tenfold"
+  },
+  {
+   "hadeethenc_id": "5542",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Adh-hib al-ba’sa rabb an-nās washfi anta ash-shāfi la shifā’ illa shifā’uk shifā’an la yughādiru saqama (Remove the harm, Lord of the people, and heal, for You are the Healer. There is no healing except Your healing, a healing that leaves behind no illness)"
+  },
+  {
+   "hadeethenc_id": "3518",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "never fail to say after each prayer: Allāhumma a‘inni ‘ala dhikrika wa shukrika wa husni ‘ibādatik (O Allah, help me remember You, thank You, and excellently worship You)"
+  },
+  {
+   "hadeethenc_id": "10950",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever recites the Verse of the Kursi right after each obligatory prayer will have nothing preventing him from entering Paradise except that he dies"
+  },
+  {
+   "hadeethenc_id": "10635",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever says upon hearing the call: O Allah, Lord of this perfect call and the prayer that is to be established, grant Muhammad Al-Wasīlah and Al-Fadīlah and resurrect him to the Praiseworthy Station that You have promised him, he will be granted my intercession on the Day of Judgment"
+  },
+  {
+   "hadeethenc_id": "6263",
+   "category": "Prayer, remembrance and dua",
+   "title_en": "Whoever performs ablution perfectly, his sins will come out from his body, to the extent that it will come out from under his nails"
+  },
+  {
+   "hadeethenc_id": "3602",
+   "category": "Discipline and self-improvement",
+   "title_en": "I said: O Messenger of Allah, what is salvation? He said: \"Control your tongue, abide in your house, and weep over your sin"
+  },
+  {
+   "hadeethenc_id": "6984",
+   "category": "Discipline and self-improvement",
+   "title_en": "It does not befit the truthful one to frequently curse others"
+  },
+  {
+   "hadeethenc_id": "5545",
+   "category": "Discipline and self-improvement",
+   "title_en": "Verily, Allah loves the servant who is pious, free of wants, and inconspicuous"
+  },
+  {
+   "hadeethenc_id": "65869",
+   "category": "Discipline and self-improvement",
+   "title_en": "A believer is not a slanderer, nor a curser, nor a person who speaks obscenely, nor a person who uses foul language"
+  },
+  {
+   "hadeethenc_id": "4709",
+   "category": "Discipline and self-improvement",
+   "title_en": "Do not get angry"
+  },
+  {
+   "hadeethenc_id": "5351",
+   "category": "Discipline and self-improvement",
+   "title_en": "The strong man is not the one who can overpower others; rather, the strong man is the one who controls himself when he is angry"
+  },
+  {
+   "hadeethenc_id": "5800",
+   "category": "Discipline and self-improvement",
+   "title_en": "Indeed you possess two traits that Allah loves: prudence and deliberation"
+  },
+  {
+   "hadeethenc_id": "4302",
+   "category": "Discipline and self-improvement",
+   "title_en": "Fear Allah wherever you are; follow a bad deed with a good deed and it will erase it; and treat people with good morals"
+  },
+  {
+   "hadeethenc_id": "4308",
+   "category": "Discipline and self-improvement",
+   "title_en": "Righteousness is good morals, and sinfulness is what your heart is not at ease with, and you hate that people know about it"
+  },
+  {
+   "hadeethenc_id": "65255",
+   "category": "Discipline and self-improvement",
+   "title_en": "Part of a person's excellence in Islam is his leaving what does not concern him"
+  },
+  {
+   "hadeethenc_id": "5449",
+   "category": "Discipline and self-improvement",
+   "title_en": "There are two blessings in which many people incur loss: health and free time"
+  },
+  {
+   "hadeethenc_id": "65018",
+   "category": "Discipline and self-improvement",
+   "title_en": "tell me something about Islam regarding which I can ask none but you. He (may Allah's peace and blessings be upon him) said: \"Say: I believe in Allah, then remain steadfast"
+  },
+  {
+   "hadeethenc_id": "8902",
+   "category": "Discipline and self-improvement",
+   "title_en": "I asked the Messenger of Allah (may Allah's peace and blessings be upon him) about the sudden glance, and he commanded me to avert my gaze"
+  },
+  {
+   "hadeethenc_id": "5363",
+   "category": "Discipline and self-improvement",
+   "title_en": "Eat, drink, wear clothes, and give charity without extravagance or pride"
+  },
+  {
+   "hadeethenc_id": "4189",
+   "category": "Discipline and self-improvement",
+   "title_en": "Who can guarantee for me that he will never ask people for something, and I will guarantee for him Paradise"
+  },
+  {
+   "hadeethenc_id": "5804",
+   "category": "Discipline and self-improvement",
+   "title_en": "I guarantee a house on the outskirts of Paradise for the one who refrains from arguing even if he is right"
+  },
+  {
+   "hadeethenc_id": "5793",
+   "category": "Discipline and self-improvement",
+   "title_en": "Will you not listen? Will you not listen? Simplicity is part of faith, simplicity is part of faith"
+  },
+  {
+   "hadeethenc_id": "6209",
+   "category": "Discipline and self-improvement",
+   "title_en": "Anyone has an atom's weight of arrogance in his heart will not enter Paradise"
+  },
+  {
+   "hadeethenc_id": "3579",
+   "category": "Discipline and self-improvement",
+   "title_en": "When the son of Adam gets up in the morning, all of his body organs humble themselves before the tongue, and say: Fear Allah concerning us! For indeed, we are only as you are (our condition depends upon yours); if you are upright, we shall be upright, and if you are crooked, we shall be crooked"
+  },
+  {
+   "hadeethenc_id": "5326",
+   "category": "Discipline and self-improvement",
+   "title_en": "Do you know what backbiting is?\" They said: \"Allah and His Messenger know best.\" He said: \"It is to say of your brother what he dislikes"
+  },
+  {
+   "hadeethenc_id": "4723",
+   "category": "Discipline and self-improvement",
+   "title_en": "The son of Adam does not fill any vessel worse than his stomach. It is enough for the son of Adam to eat a few mouthfuls to straighten his back, but if he must (fill his stomach), then one-third for his food, one-third for his drink, and one-third for his breath"
+  },
+  {
+   "hadeethenc_id": "11270",
+   "category": "Discipline and self-improvement",
+   "title_en": "O ‘Abdullāh, do not be like so-and-so. He used to offer Qiyām al-Layl and then abandoned it"
+  },
+  {
+   "hadeethenc_id": "5845",
+   "category": "Discipline and self-improvement",
+   "title_en": "Do (good) deeds according to your capacity, for by Allah, Allah never grows weary (of giving rewards) unless you grow weary (of doing good deeds), and the best deed in His sight is that which is done regularly"
+  },
+  {
+   "hadeethenc_id": "66517",
+   "category": "Discipline and self-improvement",
+   "title_en": "Avoid what I have forbidden you from, and do as much as you can of what I have ordered you"
+  },
+  {
+   "hadeethenc_id": "66519",
+   "category": "Discipline and self-improvement",
+   "title_en": "Leave what you doubt for what you do not doubt"
+  },
+  {
+   "hadeethenc_id": "66511",
+   "category": "Discipline and self-improvement",
+   "title_en": "Verily, the reward of deeds depends on intentions, and each person will be rewarded according to what he intended"
+  },
+  {
+   "hadeethenc_id": "3752",
+   "category": "Discipline and self-improvement",
+   "title_en": "No one has ever eaten food better than that which his hands have earned. Indeed, Prophet Dawūd (peace be upon him) used to eat from the earnings of his own hands"
+  },
+  {
+   "hadeethenc_id": "5795",
+   "category": "Discipline and self-improvement",
+   "title_en": "Indeed, the religion is easy. No one overburdens himself in the religion except that he will be overwhelmed by it. So, seek uprightness (be moderate) and try to be close to it"
+  },
+  {
+   "hadeethenc_id": "3702",
+   "category": "Discipline and self-improvement",
+   "title_en": "Hellfire is surrounded by lusts, and Paradise is surrounded by adversities"
+  },
+  {
+   "hadeethenc_id": "3475",
+   "category": "Discipline and self-improvement",
+   "title_en": "Whoever gives me a guarantee to safeguard what is between his jaws and what is between his legs, I will guarantee him Paradise"
+  },
+  {
+   "hadeethenc_id": "5364",
+   "category": "Discipline and self-improvement",
+   "title_en": "Do not curse the dead, for they have reached the result of what they have done"
+  },
+  {
+   "hadeethenc_id": "5474",
+   "category": "Discipline and self-improvement",
+   "title_en": "The most hated person in the sight of Allah is the most quarrelsome person"
+  },
+  {
+   "hadeethenc_id": "8877",
+   "category": "Discipline and self-improvement",
+   "title_en": "If a man says: People are ruined, he himself will be the most ruined among them all"
+  },
+  {
+   "hadeethenc_id": "4928",
+   "category": "Discipline and self-improvement",
+   "title_en": "The believer should not be stung twice from the same hole"
+  },
+  {
+   "hadeethenc_id": "5941",
+   "category": "Discipline and self-improvement",
+   "title_en": "O Allah, bless the early morning hours for my Ummah"
+  },
+  {
+   "hadeethenc_id": "6078",
+   "category": "Discipline and self-improvement",
+   "title_en": "What is the matter with those people who said such-and-such? But indeed, I pray and sleep, I fast and break the fast, and I marry women. Whoever turns away from my Sunnah does not belong to me"
+  },
+  {
+   "hadeethenc_id": "4223",
+   "category": "Discipline and self-improvement",
+   "title_en": "What an excellent man ‘Abdullāh is if only he observes the night prayer"
+  },
+  {
+   "hadeethenc_id": "6103",
+   "category": "Charity and generosity",
+   "title_en": "Feed the hungry, visit the sick, and arrange for the release of captives"
+  },
+  {
+   "hadeethenc_id": "5346",
+   "category": "Charity and generosity",
+   "title_en": "Every act of goodness is charity"
+  },
+  {
+   "hadeethenc_id": "5805",
+   "category": "Charity and generosity",
+   "title_en": "Allah said: 'O son of Adam, spend, and I will spend on you.'"
+  },
+  {
+   "hadeethenc_id": "65613",
+   "category": "Charity and generosity",
+   "title_en": "O Messenger of Allah, ’Umm Sa‘d died. Which charity is the best?\" He said: 'Water.' He said: So, he dug a well and said: \"This is for ’Umm Sa‘d"
+  },
+  {
+   "hadeethenc_id": "4188",
+   "category": "Charity and generosity",
+   "title_en": "Whoever spends something in the cause of Allah, it will be recorded for him as much as seven hundred times"
+  },
+  {
+   "hadeethenc_id": "3135",
+   "category": "Charity and generosity",
+   "title_en": "The one who looks after a widow or a needy person is like one who performs Jihad in the cause of Allah, or one who regularly observes voluntary prayer at night and fasting during the day"
+  },
+  {
+   "hadeethenc_id": "3379",
+   "category": "Charity and generosity",
+   "title_en": "There is no day wherein the slaves reach the morning except that two angels descend. One of them says: O Allah, give the spender compensation; whereas the other one says: O Allah, give the withholder damage"
+  },
+  {
+   "hadeethenc_id": "5512",
+   "category": "Charity and generosity",
+   "title_en": "Charity does not diminish wealth, and Allah does not increase a servant, on account of his forgiveness, except in honor, and no one humbles himself seeking the pleasure of Allah except that Allah will elevate him"
+  },
+  {
+   "hadeethenc_id": "5823",
+   "category": "Charity and generosity",
+   "title_en": "Spend (in charity), and do not keep account, lest Allah keep account of you, and do not hoard, lest Allah hoard from you"
+  },
+  {
+   "hadeethenc_id": "3599",
+   "category": "Charity and generosity",
+   "title_en": "The upper hand is better than the lower hand"
+  },
+  {
+   "hadeethenc_id": "5808",
+   "category": "Charity and generosity",
+   "title_en": "A man asked the Prophet (may Allah's peace and blessings be upon him): Which deed in Islam is the best? He said: \"Feeding people and extending the greeting of peace to those you know and those you do not know"
+  },
+  {
+   "hadeethenc_id": "5336",
+   "category": "Charity and generosity",
+   "title_en": "O Abu Dharr, if you cook broth, increase its water and take care of your neighbors"
+  },
+  {
+   "hadeethenc_id": "3141",
+   "category": "Charity and generosity",
+   "title_en": "The needy is not the one who can be turned away with a date-fruit or two, or a morsel or two. But, the needy is the one who abstains from begging"
+  },
+  {
+   "hadeethenc_id": "3367",
+   "category": "Charity and generosity",
+   "title_en": "Are you granted victory and provided with sustenance except through your weak ones?"
+  },
+  {
+   "hadeethenc_id": "3753",
+   "category": "Charity and generosity",
+   "title_en": "There was a man who used to give loans to people. He would say to his servant: ‘When you come to an insolvent person, overlook his debt; perhaps Allah would overlook our sins.’"
+  },
+  {
+   "hadeethenc_id": "4186",
+   "category": "Charity and generosity",
+   "title_en": "Whoever gives respite to an insolvent person or remits part of his debt, Allah will shade him on the Day of Judgment in the shade of His Throne, on a day when there will be no shade but His shade"
+  },
+  {
+   "hadeethenc_id": "5354",
+   "category": "Charity and generosity",
+   "title_en": "Whoever guides to a good deed will get the same reward as the doer of that deed"
+  },
+  {
+   "hadeethenc_id": "5862",
+   "category": "Charity and generosity",
+   "title_en": "He who gives in charity the value of a date which was lawfully earned, and Allah only accepts that which has been lawfully earned, then Allah will accept it with His right hand and nurture it for him, just as one of you nurtures his foal, until it becomes like a mountain"
+  },
+  {
+   "hadeethenc_id": "3653",
+   "category": "Charity and generosity",
+   "title_en": "His wealth is whatever he spends during his life, while the wealth of his heir is whatever he leaves after his death"
+  },
+  {
+   "hadeethenc_id": "6271",
+   "category": "Charity and generosity",
+   "title_en": "He who feeds a fasting person will earn the same reward as him"
+  },
+  {
+   "hadeethenc_id": "4568",
+   "category": "Charity and generosity",
+   "title_en": "There is a charity to be given for each joint of the human body"
+  },
+  {
+   "hadeethenc_id": "6057",
+   "category": "Charity and generosity",
+   "title_en": "Food for two persons suffices for three, and food for three persons suffices for four"
+  },
+  {
+   "hadeethenc_id": "4252",
+   "category": "Charity and generosity",
+   "title_en": "Which charity earns the greatest reward? He said: That you give charity when you are healthy and miserly, fearing poverty and hoping to become rich. Do not delay charity until your soul reaches up to the throat, and then you say: This is for so-and-so and this is for so-and-so. Lo, it has already come into the possession of so-and-so"
+  },
+  {
+   "hadeethenc_id": "65566",
+   "category": "Charity and generosity",
+   "title_en": "When a person dies, his deeds come to an end except for three things: ongoing charity, beneficial knowledge, or a pious child who supplicates for him"
+  },
+  {
+   "hadeethenc_id": "58192",
+   "category": "Charity and generosity",
+   "title_en": "When your servant brings you your food, if you do not ask him to join you, then (at least) give him a bite or two, or a mouthful or two, for he was in charge of preparing it"
+  },
+  {
+   "hadeethenc_id": "6469",
+   "category": "Charity and generosity",
+   "title_en": "While a man was walking on a path, he found a thorn branch on the road, so he put it aside. Allah, thus, thanked him and forgave him"
+  },
+  {
+   "hadeethenc_id": "4250",
+   "category": "Charity and generosity",
+   "title_en": "O Messenger of Allah, I have two neighbors, so which one of them should I give a gift to? He said: The one whose door is the nearest to you"
+  },
+  {
+   "hadeethenc_id": "3563",
+   "category": "Charity and generosity",
+   "title_en": "Intercede and you will be rewarded, and Allah will decide what He loves on the tongue of His Prophet"
+  },
+  {
+   "hadeethenc_id": "66179",
+   "category": "Charity and generosity",
+   "title_en": "Give gifts to one another; you will love one another"
+  },
+  {
+   "hadeethenc_id": "6460",
+   "category": "Charity and generosity",
+   "title_en": "If a man spends something on his family, seeking reward from Allah for it, it will be recorded for him as charity"
+  },
+  {
+   "hadeethenc_id": "3850",
+   "category": "Charity and generosity",
+   "title_en": "If I had gold equal to the mountain of Uhud, it would please me that I should have nothing left of it with me after the passage of three nights, except what I might retain to repay a debt"
+  },
+  {
+   "hadeethenc_id": "3716",
+   "category": "Charity and generosity",
+   "title_en": "May Allah have mercy on a man who is lenient when he sells, when he buys, and when he asks for repayment of the debt"
+  },
+  {
+   "hadeethenc_id": "4967",
+   "category": "Charity and generosity",
+   "title_en": "Whatever good I have, I will not withhold from you. Whoever tries to be chaste, Allah will make him chaste; whoever tries to be self-sufficient, Allah will make him self-sufficient; whoever tries to be patient, Allah will make him patient. No one is granted a gift better and ampler than patience"
+  },
+  {
+   "hadeethenc_id": "5813",
+   "category": "Charity and generosity",
+   "title_en": "A dinar you spent in the cause of Allah, a dinar you spent on a slave, a dinar you gave in charity to a needy person, and a dinar you spent on your family; the greatest in reward is the one you spent on your family"
+  },
+  {
+   "hadeethenc_id": "5543",
+   "category": "Charity and generosity",
+   "title_en": "The Ash‘aris, if they ran short of provisions while on a military expedition, or if their children did not have enough food in Madīnah"
+  },
+  {
+   "hadeethenc_id": "65089",
+   "category": "Charity and generosity",
+   "title_en": "He who builds a mosque for Allah, Allah will build for him the like of it in Paradise.'"
+  },
+  {
+   "hadeethenc_id": "4801",
+   "category": "Charity and generosity",
+   "title_en": "Whoever relieves a believer from one of the hardships of this world, Allah will relieve him from one of the hardships of the Day of Judgment"
+  },
+  {
+   "hadeethenc_id": "4939",
+   "category": "Good character and kindness",
+   "title_en": "He who is deprived of gentleness is deprived of goodness"
+  },
+  {
+   "hadeethenc_id": "4717",
+   "category": "Good character and kindness",
+   "title_en": "None of you believes until he loves for his brother what he loves for himself"
+  },
+  {
+   "hadeethenc_id": "3017",
+   "category": "Good character and kindness",
+   "title_en": "When a man loves his brother, he should tell him that he loves him"
+  },
+  {
+   "hadeethenc_id": "5478",
+   "category": "Good character and kindness",
+   "title_en": "Modesty is part of faith"
+  },
+  {
+   "hadeethenc_id": "5348",
+   "category": "Good character and kindness",
+   "title_en": "Do not belittle any good deed, even if it be meeting your brother with a cheerful face"
+  },
+  {
+   "hadeethenc_id": "5799",
+   "category": "Good character and kindness",
+   "title_en": "Verily, a believer can attain, by his good manners, the rank of one who fasts and prays often"
+  },
+  {
+   "hadeethenc_id": "5866",
+   "category": "Good character and kindness",
+   "title_en": "Make matters easy and do not make them difficult, and give people glad tidings and do not drive them away"
+  },
+  {
+   "hadeethenc_id": "5514",
+   "category": "Good character and kindness",
+   "title_en": "Whoever protects the honor of his brother in his absence, Allah will protect his face from the Fire on the Day of Judgment"
+  },
+  {
+   "hadeethenc_id": "5796",
+   "category": "Good character and kindness",
+   "title_en": "Verily, lenience is not found in anything but it adorns it, and it is not removed from anything but it makes it defective"
+  },
+  {
+   "hadeethenc_id": "3055",
+   "category": "Good character and kindness",
+   "title_en": "Modesty brings nothing but good"
+  },
+  {
+   "hadeethenc_id": "5500",
+   "category": "Good character and kindness",
+   "title_en": "Verily you cannot embrace and suffice all people with your money, but you can embrace and suffice them all with a cheerful face and good manners"
+  },
+  {
+   "hadeethenc_id": "5371",
+   "category": "Good character and kindness",
+   "title_en": "There is nothing heavier on the believer's scale on the Day of Judgment than good morals. Indeed, Allah detests the one who is indecent and foulmouthed"
+  },
+  {
+   "hadeethenc_id": "10101",
+   "category": "Good character and kindness",
+   "title_en": "A Muslim is the one from whose tongue and hand Muslims are safe, and a Muhājir (emigrant) is the one who abandons what Allah has forbidden"
+  },
+  {
+   "hadeethenc_id": "3442",
+   "category": "Good character and kindness",
+   "title_en": "Whoever visits a sick person or a brother of his for Allah's sake, a caller calls out: May you be glad, may your footsteps be blessed, and may you dwell a home in Paradise"
+  },
+  {
+   "hadeethenc_id": "5935",
+   "category": "Good character and kindness",
+   "title_en": "Fear Allah regarding these dumb animals. Ride them when they are fit, and eat them when they are fit"
+  },
+  {
+   "hadeethenc_id": "5437",
+   "category": "Good character and kindness",
+   "title_en": "Whoever believes in Allah and the Last Day should say what is good or keep silent"
+  },
+  {
+   "hadeethenc_id": "5476",
+   "category": "Good character and kindness",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) was asked about the foremost deed that leads people to Paradise, and he replied: \"Fear of Allah and good character"
+  },
+  {
+   "hadeethenc_id": "6257",
+   "category": "Good character and kindness",
+   "title_en": "No two Muslims meet and shake hands except that their sins are forgiven before they part"
+  },
+  {
+   "hadeethenc_id": "3361",
+   "category": "Good character and kindness",
+   "title_en": "You will not enter Paradise until you believe and you will not believe until you love one another. Shall I guide you to something which, if you do, you will love one another? Spread the greeting of peace among yourselves"
+  },
+  {
+   "hadeethenc_id": "5338",
+   "category": "Good character and kindness",
+   "title_en": "If you are three, then two should not converse privately with the exclusion of the third, until more people join you, because that would grieve him"
+  },
+  {
+   "hadeethenc_id": "3173",
+   "category": "Good character and kindness",
+   "title_en": "When one of you arrives at a gathering, let him greet with peace. When he wants to leave, let him greet with peace, for the first is not more deserving than the last"
+  },
+  {
+   "hadeethenc_id": "5350",
+   "category": "Good character and kindness",
+   "title_en": "No man should move another from the place he is sitting then sit in it. Instead, make room and spread out"
+  },
+  {
+   "hadeethenc_id": "5497",
+   "category": "Good character and kindness",
+   "title_en": "And verily, Allah revealed to me that you must be humble, so that no one boasts of oneself before another or oppresses another"
+  },
+  {
+   "hadeethenc_id": "5797",
+   "category": "Good character and kindness",
+   "title_en": "O ‘Ā’ishah, indeed, Allah is gentle and He loves gentleness, and He gives for gentleness what He does not give for violence and what He does not give for anything else"
+  },
+  {
+   "hadeethenc_id": "5332",
+   "category": "Good character and kindness",
+   "title_en": "Beware of false thought, for false thought is the most untruth speech"
+  },
+  {
+   "hadeethenc_id": "3706",
+   "category": "Good character and kindness",
+   "title_en": "A Muslim owes another Muslim five rights: returning the greeting of peace, visiting the sick, following the funeral processions, accepting invitations, and saying tashmīt (yarhamuk Allah) (may Allah show mercy to you) to the person who sneezes"
+  },
+  {
+   "hadeethenc_id": "4969",
+   "category": "Good character and kindness",
+   "title_en": "The believers, in their mutual love, compassion, and sympathy, are like a single body; if one of its organs suffers, the whole body will respond with sleeplessness and fever"
+  },
+  {
+   "hadeethenc_id": "4943",
+   "category": "Good character and kindness",
+   "title_en": "Shall I not inform of whom Hellfire is forbidden for? Or he is forbidden for Hellfire? It is forbidden for someone who is accessible, lenient, tender, and easy to get along with"
+  },
+  {
+   "hadeethenc_id": "4299",
+   "category": "Good character and kindness",
+   "title_en": "One who serves people to drink should be the last to drink"
+  },
+  {
+   "hadeethenc_id": "8896",
+   "category": "Good character and kindness",
+   "title_en": "Why do you sit in pathways? Avoid sitting in pathways"
+  },
+  {
+   "hadeethenc_id": "66254",
+   "category": "Good character and kindness",
+   "title_en": "Shall I not tell you who among you are the best and who are the worst?"
+  },
+  {
+   "hadeethenc_id": "5519",
+   "category": "Justice and honesty",
+   "title_en": "Woe to him who speaks and tells lies so as to make people laugh thereby. Woe to him! Woe to him!"
+  },
+  {
+   "hadeethenc_id": "5787",
+   "category": "Justice and honesty",
+   "title_en": "Beware of oppression, for oppression will be layers of darkness on the Day of Judgment; beware of stinginess, as stinginess ruined those before you"
+  },
+  {
+   "hadeethenc_id": "66537",
+   "category": "Justice and honesty",
+   "title_en": "“There are four (traits); whoever has them is a sheer hypocrite, and whoever has one trait of them has one of the traits of hypocrisy until he gives it up: whenever he speaks, he tells a lie; whenever he makes a covenant, he proves treacherous; whenever he makes a promise, he breaks it; and whenever he is in a dispute, he behaves in a shameless immoral manner"
+  },
+  {
+   "hadeethenc_id": "8309",
+   "category": "Justice and honesty",
+   "title_en": "Beware of the invocations of the oppressed person, for, indeed, they rise to heaven as if they were sparks of fire"
+  },
+  {
+   "hadeethenc_id": "4236",
+   "category": "Justice and honesty",
+   "title_en": "Support your brother whether he is an oppressor or oppressed"
+  },
+  {
+   "hadeethenc_id": "5824",
+   "category": "Justice and honesty",
+   "title_en": "All rights will be restored on the Day of Judgment, until even the hornless sheep will settle its score with the horned one"
+  },
+  {
+   "hadeethenc_id": "5438",
+   "category": "Justice and honesty",
+   "title_en": "He who has wronged his brother, concerning his honor or anything else, let him ask for his pardon today before there comes a time when there will be neither a dinar nor a dirham"
+  },
+  {
+   "hadeethenc_id": "5504",
+   "category": "Justice and honesty",
+   "title_en": "Adhere to truthfulness, for truthfulness leads to righteousness, and righteousness leads to Paradise"
+  },
+  {
+   "hadeethenc_id": "4935",
+   "category": "Justice and honesty",
+   "title_en": "Those who act justly will be with Allah on pulpits of light at the right Hand of the Most Compassionate, Exalted be He, and both His Hands are right"
+  },
+  {
+   "hadeethenc_id": "3468",
+   "category": "Justice and honesty",
+   "title_en": "O Allah, I declare strictly inviolable the rights of the two weak ones: the orphan and the woman"
+  },
+  {
+   "hadeethenc_id": "66531",
+   "category": "Justice and honesty",
+   "title_en": "There should be no harm or reciprocal harm"
+  },
+  {
+   "hadeethenc_id": "66163",
+   "category": "Justice and honesty",
+   "title_en": "Allah Almighty said: There are three I will be hostile to them on the Day of Judgment"
+  },
+  {
+   "hadeethenc_id": "64689",
+   "category": "Justice and honesty",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) cursed the one who gives a bribe and the one who receives a bribe to influence a judgment"
+  },
+  {
+   "hadeethenc_id": "5819",
+   "category": "Justice and honesty",
+   "title_en": "Every one of you is a guardian and responsible for his subjects"
+  },
+  {
+   "hadeethenc_id": "5361",
+   "category": "Family and relationships",
+   "title_en": "The pleasure of Allah is in the pleasure of the parents, and the displeasure of Allah is in the displeasure of the parents"
+  },
+  {
+   "hadeethenc_id": "5792",
+   "category": "Family and relationships",
+   "title_en": "The most perfect believer in terms of his faith is the one who has the most excellent manners, and the best of you are those who are best to their womenfolk"
+  },
+  {
+   "hadeethenc_id": "3369",
+   "category": "Family and relationships",
+   "title_en": "Allah, the Almighty, will say on the Day of Judgment: Where are those who loved each other for My glory? Today, I will shelter them under My shade the day when there is no shade but My shade"
+  },
+  {
+   "hadeethenc_id": "3709",
+   "category": "Family and relationships",
+   "title_en": "The best of companions in the sight of Allah, the Almighty, is the best of them to his companion, and the best of neighbors in the sight of Allah, the Almighty, is the best of them to his neighbor"
+  },
+  {
+   "hadeethenc_id": "66252",
+   "category": "Family and relationships",
+   "title_en": "Shall I not tell you of something better in degree than fasting, prayer, and charity?"
+  },
+  {
+   "hadeethenc_id": "4965",
+   "category": "Family and relationships",
+   "title_en": "Jibrīl kept enjoining me regarding the good treatment of the neighbor to the extent that I thought he would inherit him"
+  },
+  {
+   "hadeethenc_id": "5372",
+   "category": "Family and relationships",
+   "title_en": "Whoever loves to have his sustenance expanded and his term of life prolonged should maintain his kinship ties"
+  },
+  {
+   "hadeethenc_id": "3360",
+   "category": "Family and relationships",
+   "title_en": "Whoever provides for two girls until they reach puberty, he will come on the Day of Judgment, me and him,\" and he joined his fingers"
+  },
+  {
+   "hadeethenc_id": "58188",
+   "category": "Family and relationships",
+   "title_en": "I said: O Messenger of Allah, to whom should I be dutiful? he said: \"Your mother, then your mother, then your mother, then your father, then the next in nearness and so on"
+  },
+  {
+   "hadeethenc_id": "3127",
+   "category": "Family and relationships",
+   "title_en": "Verily, the example of the righteous companion and the evil companion is like that of the carrier of the musk and the blower of the bellows"
+  },
+  {
+   "hadeethenc_id": "5365",
+   "category": "Family and relationships",
+   "title_en": "It is unlawful for a Muslim to desert his fellow Muslim for more than three nights. As they meet, both of them turn their backs on each other. But the best of them is the one who starts by greeting the other"
+  },
+  {
+   "hadeethenc_id": "3854",
+   "category": "Family and relationships",
+   "title_en": "The one who maintains ties of kinship is not the one who recompenses the good done to him by his relatives; rather, he is the one who keeps good relations with those relatives who severs the bond of kinship with him"
+  },
+  {
+   "hadeethenc_id": "3718",
+   "category": "Family and relationships",
+   "title_en": "May his nose be rubbed in dust, then may his nose be rubbed in dust, and may his nose be rubbed in dust.\" It was said: \"O Messenger of Allah, who? He said: \"The one whose parents, one of them or both, reach old age in his life yet he does not enter Paradise"
+  },
+  {
+   "hadeethenc_id": "5373",
+   "category": "Family and relationships",
+   "title_en": "It is one of the major sins when a man abuses his parents. It was asked: Would a man ever abuse his parents? He replied: Yes. He abuses the father of another man, who in return abuses his father, and he abuses his mother, and so the latter abuses the former’s mother"
+  },
+  {
+   "hadeethenc_id": "3231",
+   "category": "Family and relationships",
+   "title_en": "Do not supplicate against yourselves, do not supplicate against your children, and do not supplicate against your property, lest you do it at a time in which Allah answers all supplications so you will be granted what you asked for"
+  },
+  {
+   "hadeethenc_id": "3083",
+   "category": "Family and relationships",
+   "title_en": "He does not belong to us who does not show mercy to our young and honor our old"
+  },
+  {
+   "hadeethenc_id": "4212",
+   "category": "Family and relationships",
+   "title_en": "Get together over your food and mention the name of Allah, so that it will be blessed for you"
+  },
+  {
+   "hadeethenc_id": "58120",
+   "category": "Family and relationships",
+   "title_en": "O boy, mention Allah's name, eat with your right hand, and eat from what is nearer to you"
+  },
+  {
+   "hadeethenc_id": "3071",
+   "category": "Family and relationships",
+   "title_en": "Let not a believing man hate a believing woman. If he dislikes one of her characteristics, he will be pleased with another"
+  },
+  {
+   "hadeethenc_id": "3122",
+   "category": "Family and relationships",
+   "title_en": "A man follows the religion (i.e. ways and manners) of his close friend. So, each of you should carefully consider whom he takes as his intimate friend"
+  },
+  {
+   "hadeethenc_id": "3358",
+   "category": "Family and relationships",
+   "title_en": "Whoever takes care of daughters and treats them kindly, they will be a screen for him from Hellfire"
+  },
+  {
+   "hadeethenc_id": "5803",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Verily, the best of you are those who have the best manners"
+  },
+  {
+   "hadeethenc_id": "10974",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "He was neither obscene nor indecent, nor was he loud-voiced in the markets. He did not repay evil with evil; rather, he would pardon and forgive"
+  },
+  {
+   "hadeethenc_id": "6009",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Whenever the Prophet (may Allah's peace and blessings be upon him) visited a sick person, he would say: No harm, (it will be) purification (from sins) if Allah wills"
+  },
+  {
+   "hadeethenc_id": "4249",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Verily, I would stand up for prayer intending to prolong it, but I hear the crying of an infant, so I shorten my prayer lest I make it burdensome for his mother"
+  },
+  {
+   "hadeethenc_id": "5953",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "None of you truly believes until I become dearer to him than his father, his children, and all people"
+  },
+  {
+   "hadeethenc_id": "65820",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The bedding of the Messenger of Allah (ﷺ) was made of leather stuffed with palm fiber"
+  },
+  {
+   "hadeethenc_id": "5659",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "That he passed by some boys, so he greeted them with Salām and said that the Prophet (may Allah's peace and blessings be upon him) used to do so"
+  },
+  {
+   "hadeethenc_id": "3463",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Whenever the Prophet (may Allah's peace and blessings be upon him) spoke a word, he would repeat it thrice until it is understood from him. Whenever he greeted a group of people, he would greet them thrice"
+  },
+  {
+   "hadeethenc_id": "66233",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I was only sent to perfect noble morals"
+  },
+  {
+   "hadeethenc_id": "4228",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) would give up a deed, even though he liked to perform it, for fear that people would follow him and perform it, and it would thus become obligatory for them"
+  },
+  {
+   "hadeethenc_id": "10987",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah’s peace and blessings be upon him) left no dinar, dirham, sheep, or camels, and he did not bequeath anything"
+  },
+  {
+   "hadeethenc_id": "5656",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I came to the Messenger of Allah (may Allah's peace and blessings be upon him) while he was giving a sermon"
+  },
+  {
+   "hadeethenc_id": "6179",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) was the most generous of people, and he used to be more generous than ever in Ramadan when Gabriel (Jibrīl) would meet him"
+  },
+  {
+   "hadeethenc_id": "3153",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (may Allah's peace and blessings be upon him) was more bashful than a virgin in her boudoir. Whenever he saw something he disliked, we could perceive that on his face"
+  },
+  {
+   "hadeethenc_id": "5655",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "A slave girl of Madīnah would take hold of the hand of the Prophet (may Allah's peace and blessings be upon him) and would take him wherever she wished"
+  },
+  {
+   "hadeethenc_id": "6216",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "If I am invited to a meal of a sheep's trotter or arm, I would accept the invitation"
+  },
+  {
+   "hadeethenc_id": "10969",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (may Allah's peace and blessings be upon him) performed Hajj on an old saddle, covered by a sheet worth four dirhams or less. Then he said: O Allah, grant me a Hajj in which no showing off is intended nor reputation sought"
+  },
+  {
+   "hadeethenc_id": "6389",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) was never given a choice between two things except that he would choose the easier of the two unless it were a sin. If it were a sin, he would be the farthest of people from it"
+  },
+  {
+   "hadeethenc_id": "6391",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah’s peace and blessings be upon him) never struck anything with his hand, neither a woman nor a servant, except when he was fighting in the cause of Allah"
+  },
+  {
+   "hadeethenc_id": "10968",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "A woman with some sort of mental disorder said: O Messenger of Allah, I need your help in a certain matter. He said: O Mother of so-and-so, choose which road you would like (to meet me on) so that I may give you the help you need"
+  },
+  {
+   "hadeethenc_id": "6221",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I have never touched plain or woven silk softer than the palm of the Messenger of Allah (may Allah's peace and blessings be upon him)"
+  },
+  {
+   "hadeethenc_id": "4940",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I was walking with the Messenger of Allah (may Allah's peace and blessings be upon him) and he was wearing a Najrāni cloak with a thick hem. A Bedouin approached him and pulled him violently by his cloak"
+  },
+  {
+   "hadeethenc_id": "3628",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Give it to him, for the best among you are those who settle their debts in the best manner"
+  },
+  {
+   "hadeethenc_id": "4970",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "My example and your example is that of a person who lit a fire, and grasshoppers and moths began to fall in it, while he is attempting to push them away. I am holding you back from the fire, but you are slipping from my hand"
+  },
+  {
+   "hadeethenc_id": "5440",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Whoever does not show mercy will not be shown mercy"
+  },
+  {
+   "hadeethenc_id": "3321",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The speech of the Messenger of Allah (may Allah's peace and blessings be upon him) was clearly articulated that anyone who listened to him could understand it"
+  },
+  {
+   "hadeethenc_id": "3060",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I have never seen the Prophet (may Allah's peace and blessings be upon him) laughing so heartily to the extent of seeing his uvulae; rather, he would only smile"
+  },
+  {
+   "hadeethenc_id": "10653",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I saw the Messenger of Allah (may Allah's peace and blessings be upon him) praying and making a sound like the rumbling of a mill because of weeping"
+  },
+  {
+   "hadeethenc_id": "6180",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) was the best of people in terms of morals"
+  },
+  {
+   "hadeethenc_id": "8265",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Indeed, the Prophet's character was the Qur’an"
+  },
+  {
+   "hadeethenc_id": "4947",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Everyone of my Ummah will enter Paradise except those who refuse"
+  },
+  {
+   "hadeethenc_id": "66272",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I have not been sent as an invoker of curses; rather, I have been sent as a mercy"
+  },
+  {
+   "hadeethenc_id": "4231",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (may Allah's peace and blessings be upon him) bought a camel from him, and he weighed out (the price) and paid him more than his due"
+  },
+  {
+   "hadeethenc_id": "4247",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (may Allah's peace and blessings be upon him) used to sleep at the beginning of the night and rise at its end to pray"
+  },
+  {
+   "hadeethenc_id": "5817",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "I used to pray with the Prophet (may Allah's peace and blessings be upon him) and his prayer was moderate in length and his sermon was moderate in length"
+  },
+  {
+   "hadeethenc_id": "5860",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) used to spend consecutive nights with an empty stomach, and his household would find no supper, and their bread was mostly made of barley"
+  },
+  {
+   "hadeethenc_id": "65411",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (ﷺ), when he performed the Fajr prayer, would remain seated in his prayer place until the sun rose brightly"
+  },
+  {
+   "hadeethenc_id": "4830",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (may Allah's peace and blessings be upon him) used to stand in prayer at night until the skin of his feet would crack"
+  },
+  {
+   "hadeethenc_id": "5403",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The miser is the one in whose presence I am mentioned, but he does not invoke Allah's blessings upon me"
+  },
+  {
+   "hadeethenc_id": "5971",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) used to stick to the rear while traveling, urging the weak to walk quickly, letting some ride behind him, and making supplication for them"
+  },
+  {
+   "hadeethenc_id": "4966",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) never found fault with any food. If he liked it, he would eat; and if he disliked it, he would leave it"
+  },
+  {
+   "hadeethenc_id": "6219",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Allah did not send a prophet except that he tended sheep"
+  },
+  {
+   "hadeethenc_id": "6220",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "He used to serve his family. But when the time for prayer came, he would go out to the prayer"
+  },
+  {
+   "hadeethenc_id": "8402",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Prophet (may Allah's peace and blessings be upon him) used to remember Allah at all times"
+  },
+  {
+   "hadeethenc_id": "10983",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "On the day the Messenger of Allah (may Allah's peace and blessings be upon him) entered Madīnah, everything therein became illuminated. Then on the day he passed away, everything therein became dark"
+  },
+  {
+   "hadeethenc_id": "5802",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Indeed, among the most beloved to me and the closest of you to me in position on the Day of Judgment are those of you who have the best morals"
+  },
+  {
+   "hadeethenc_id": "5026",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "Indeed, the eyes shed tears and the heart is grieved, and we do not say except what pleases our Lord. And indeed, over your departure, O Ibrahīm, we are grieved"
+  },
+  {
+   "hadeethenc_id": "6183",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) used to strive to fast on Mondays and Thursdays"
+  },
+  {
+   "hadeethenc_id": "3885",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "The Messenger of Allah (may Allah's peace and blessings be upon him) was never asked anything and said 'no'"
+  },
+  {
+   "hadeethenc_id": "65087",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "When you hear the Muezzin, say what he says and then invoke Allah's blessings upon me"
+  },
+  {
+   "hadeethenc_id": "6222",
+   "category": "The Prophet Muhammad ﷺ",
+   "title_en": "No one greets me except that Allah restores my soul to me so that I return his greeting"
+  },
+  {
+   "hadeethenc_id": "4191",
+   "category": "Knowledge and reflection",
+   "title_en": "Whoever goes out to seek knowledge is in the cause of Allah until he returns"
+  },
+  {
+   "hadeethenc_id": "6820",
+   "category": "Knowledge and reflection",
+   "title_en": "May Allah brighten the person who hears something from us and conveys it as he heard it, for perhaps the one to whom it is conveyed is more mindful than the hearer"
+  },
+  {
+   "hadeethenc_id": "65058",
+   "category": "Knowledge and reflection",
+   "title_en": "they would listen to ten verses from the Prophet (may Allah’s peace and blessings be upon him) and not move to the next ten verses until they learned the knowledge and application contained therein"
+  },
+  {
+   "hadeethenc_id": "5518",
+   "category": "Knowledge and reflection",
+   "title_en": "When Allah intends good for someone, He grants him the understanding of the religion"
+  },
+  {
+   "hadeethenc_id": "5913",
+   "category": "Knowledge and reflection",
+   "title_en": "The best of you are those who learn the Qur’an and teach it"
+  },
+  {
+   "hadeethenc_id": "10119",
+   "category": "Knowledge and reflection",
+   "title_en": "Indeed, Allah elevates some people with this Book and degrades others"
+  },
+  {
+   "hadeethenc_id": "10113",
+   "category": "Knowledge and reflection",
+   "title_en": "The proficient reciter of the Qur’an will be with the noble and obedient angel-scribes, and the one who recites the Qur’an stutteringly and finds it difficult will have two rewards"
+  },
+  {
+   "hadeethenc_id": "5907",
+   "category": "Knowledge and reflection",
+   "title_en": "Keep on reciting this Qur'an, for by the One in Whose Hand my soul is, the Qur'an slips away from memory faster than camels escaping their tying ropes"
+  },
+  {
+   "hadeethenc_id": "65218",
+   "category": "Knowledge and reflection",
+   "title_en": "We were with the Prophet (ﷺ) while we were young men close to maturity. We learned Imān (faith) before we learned the Qur’an; then we learned the Qur’an, and it increased us in faith"
+  },
+  {
+   "hadeethenc_id": "3373",
+   "category": "Knowledge and reflection",
+   "title_en": "Whoever calls to guidance shall receive a reward similar to the rewards obtained by those who followed him without diminishing anything from their rewards"
+  },
+  {
+   "hadeethenc_id": "6267",
+   "category": "Knowledge and reflection",
+   "title_en": "Whoever follows a path in pursuit of knowledge, Allah will facilitate for him a path to Paradise"
+  },
+  {
+   "hadeethenc_id": "4963",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "If the son of Adam were to possess two valleys full of wealth, he would seek the third"
+  },
+  {
+   "hadeethenc_id": "3710",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "The best of people is the one whose life is long and his deeds are good"
+  },
+  {
+   "hadeethenc_id": "4307",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Be indifferent to worldly life; Allah will love you, and be indifferent to what people have; people will love you"
+  },
+  {
+   "hadeethenc_id": "4704",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Be in this world as if you are a stranger or a wayfarer"
+  },
+  {
+   "hadeethenc_id": "3736",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Every Ummah has a trial, and the trial of my Ummah is wealth"
+  },
+  {
+   "hadeethenc_id": "4240",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "The dead person is followed by three: His family, his wealth and his deeds. Then two of them come back: His family and his wealth, and there remain only his deeds"
+  },
+  {
+   "hadeethenc_id": "3876",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "This world in comparison with the Hereafter is like the amount of water one of you gets when he dips his finger in the sea. Let him see what his finger returns with"
+  },
+  {
+   "hadeethenc_id": "6204",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Al-‘Adbā', the Prophet's she-camel, was never outrun"
+  },
+  {
+   "hadeethenc_id": "11203",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "When Allah wills good for a slave, He uses him before he dies"
+  },
+  {
+   "hadeethenc_id": "3581",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Paradise is nearer to one of you than his shoelaces, and so is Hellfire"
+  },
+  {
+   "hadeethenc_id": "8342",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "For you is what you wished, and the like of it along with it"
+  },
+  {
+   "hadeethenc_id": "10404",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Allah, the Blessed and Exalted, said: I have prepared for My righteous slaves what no eye has ever seen, no ear has ever heard, and no human heart has ever imagined,"
+  },
+  {
+   "hadeethenc_id": "8341",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "A caller will call out: You will be healthy and never fall ill; you will live and never die; you will be young and never grow old; you will live in comfort and never suffer"
+  },
+  {
+   "hadeethenc_id": "8352",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "A place in Paradise as small as a bow is better than all that upon which the sun rises and sets"
+  },
+  {
+   "hadeethenc_id": "4950",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Man's feet will not move from their place on the Day of Judgment until he is asked about his life, in what he let it perish; about his knowledge, what he did with it; about his money, from where he earned it and on what he spent it on; and about his body, and how he wore it out"
+  },
+  {
+   "hadeethenc_id": "5459",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "Every person will be resurrected in the same state he died in"
+  },
+  {
+   "hadeethenc_id": "65030",
+   "category": "The Hereafter and purpose of life",
+   "title_en": "My Cistern takes a month's journey to cross it. Its water is whiter than milk, its smell is nicer than musk,"
+  }
+ ]
+}

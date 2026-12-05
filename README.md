@@ -7,10 +7,13 @@ A native Android app (Kotlin, Jetpack Compose, Material 3) built from the specif
 ```
 WP_app/
 ├─ 01…12 *.md                     Product, design and policy documents
-├─ NOOR_QURAN_750.json, quran_arabic.json, urdu_quran.json, english_quran.json
-├─ NOOR_HADITH_250.json           Source inputs for the content pipeline
+├─ quran_arabic.json, urdu_quran.json, english_quran.json
+│                                 Full Quran editions the content pipeline copies text from
+├─ NOOR_QURAN_750.json, NOOR_HADITH_250.json
+│                                 The first reference lists (superseded; their ids live on in legacy_ids.json)
 ├─ tools/
-│  ├─ content-import/             Verbatim import → bundled content asset (+ review approvals)
+│  ├─ content-import/             Curated lists (quran_curated.mjs, hadith_curated.json) → verbatim
+│  │                              import → bundled content asset (+ review approvals)
 │  └─ i18n/                       Single-source EN/AR/UR UI strings → res/values*/strings.xml
 ├─ noor-android/                  Gradle project
 │  ├─ core/domain/                Pure Kotlin: models, prayer calculator, rotation policy (+ tests)

@@ -85,7 +85,7 @@ class ContentRepositoryImpl @Inject constructor(
         }.flowOn(Dispatchers.Default)
 
     override fun observeCategories(): Flow<List<ContentCategory>> =
-        dao.observeCategories().map { list -> list.map { ContentCategory(it.id, it.name) } }
+        dao.observeCategories().map { list -> list.map { ContentCategory(it.id, it.name) }.sortedWith(ContentCategory.editorialOrder) }
 
     override suspend fun sources(): List<ContentSource> = dao.sources().map {
         ContentSource(it.id, it.name, it.language, it.licenseName, it.licenseUrl, it.url, it.notice, it.edition)
@@ -101,7 +101,12 @@ class ContentRepositoryImpl @Inject constructor(
             val prefs = settings.current().content
             if (source == RotationEventSource.UNLOCK) dao.markPendingUnlock(now)
             val stateRow = dao.rotationState()
-            val state = ContentRotationState(stateRow?.activeContentId, stateRow?.lastRotatedAt, stateRow?.pendingUnlockAt)
+            // A reminder that a content update withdrew is no reminder at all: choose a new one now
+            // instead of leaving the screen empty until the next unlock or interval.
+            val activeId = stateRow?.activeContentId?.takeIf { id ->
+                dao.getById(id)?.content?.let { it.isActive && displayable(ReviewStatus.valueOf(it.reviewStatus)) } == true
+            }
+            val state = ContentRotationState(activeId, stateRow?.lastRotatedAt, stateRow?.pendingUnlockAt)
             val decision = RotationReconciler.decide(source, now, state, prefs.trigger, prefs.fallbackInterval)
             if (decision is RotationReconciler.Decision.Skip) {
                 // The unlock was received and handled (debounced or not applicable) — nothing to replay later.
