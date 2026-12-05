@@ -201,7 +201,7 @@ class NoorLiveWallpaperService : WallpaperService() {
             val canvas: Canvas = (runCatching { holder.lockHardwareCanvas() }.getOrNull() ?: holder.lockCanvas()) ?: return
             try {
                 canvas.drawBitmap(baseBitmap, 0f, 0f, null)
-                overlay?.let { overlayRenderer.draw(canvas, width.toFloat(), height.toFloat(), it, baseBitmap) }
+                overlay?.let { overlayRenderer.draw(canvas, width.toFloat(), height.toFloat(), it, baseBitmap, wallpaper) }
             } finally {
                 runCatching { holder.unlockCanvasAndPost(canvas) }
             }

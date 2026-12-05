@@ -448,6 +448,8 @@
     <string name="rotation_length_note">Short keeps the lock screen clean. Longer verses and Hadith are never cut — they are simply not chosen, and remain in the Reminders library.</string>
     <string name="preview_phone_clock">Your phone’s own clock</string>
     <string name="lock_glass">Glass cards</string>
+    <string name="lock_name_crown">Name of Allah above the reminder</string>
+    <string name="lock_name_crown_desc">Fills the open space under the clock; changes every hour. Not shown on arch and photo wallpapers.</string>
     <string name="lock_glass_desc">Frosted-glass effect that blurs the wallpaper behind the reminder</string>
     <string name="wp_cat_photos">Your photos</string>
     <string name="pat_cairo_star">Cairo Star</string>

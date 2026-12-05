@@ -33,6 +33,8 @@ export default {
   rotation_length_note: ["Short keeps the lock screen clean. Longer verses and Hadith are never cut — they are simply not chosen, and remain in the Reminders library.", "الخيار القصير يُبقي شاشة القفل مرتبة. لا تُقتطع الآيات والأحاديث الطويلة أبدًا، بل لا تُختار فحسب، وتبقى في مكتبة التذكيرات.", "مختصر انتخاب لاک اسکرین کو صاف رکھتا ہے۔ لمبی آیات اور احادیث کبھی کاٹی نہیں جاتیں، بس منتخب نہیں ہوتیں اور یاد دہانیوں کی لائبریری میں موجود رہتی ہیں۔"],
   preview_phone_clock: ["Your phone’s own clock", "ساعة هاتفك", "آپ کے فون کی اپنی گھڑی"],
   lock_glass: ["Glass cards", "بطاقات زجاجية", "شیشے جیسے کارڈ"],
+  lock_name_crown: ["Name of Allah above the reminder","اسم من أسماء الله فوق التذكير","یاددہانی کے اوپر اللہ کا ایک نام"],
+  lock_name_crown_desc: ["Fills the open space under the clock; changes every hour. Not shown on arch and photo wallpapers.","يملأ المساحة تحت الساعة ويتغيّر كل ساعة. لا يظهر مع خلفيات الأقواس والصور.","گھڑی کے نیچے خالی جگہ بھرتا ہے؛ ہر گھنٹے بدلتا ہے۔ محراب اور تصویر والے وال پیپر پر نہیں دکھتا۔"],
   lock_glass_desc: ["Frosted-glass effect that blurs the wallpaper behind the reminder", "تأثير زجاج مُصنفر يُموّه الخلفية خلف التذكير", "دھندلے شیشے کا اثر جو یاد دہانی کے پیچھے وال پیپر کو دھندلا کرتا ہے"],
   wp_cat_photos: ["Your photos", "صورك", "آپ کی تصاویر"],
   pat_cairo_star: ["Cairo Star","نجمة القاهرة","قاہرہ ستارہ"],

@@ -62,7 +62,7 @@ class LockPreviewRenderer @Inject constructor(
             val bmp = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
             PatternRenderer.draw(c, width.toFloat(), height.toFloat(), wallpaper)
-            overlay?.let { overlayRenderer.draw(c, width.toFloat(), height.toFloat(), it, bmp.copy(bmp.config ?: Bitmap.Config.ARGB_8888, false)) }
+            overlay?.let { overlayRenderer.draw(c, width.toFloat(), height.toFloat(), it, bmp.copy(bmp.config ?: Bitmap.Config.ARGB_8888, false), wallpaper) }
             bmp
         }
     }

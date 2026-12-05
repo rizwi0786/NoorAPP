@@ -76,6 +76,8 @@ data class AppSettings(
     val lockReminderOverlay: Boolean = true,
     /** Frosted-glass cards on the lock screen. */
     val lockGlass: Boolean = true,
+    /** A Name of Allah in a medallion above the lock-screen reminder (on designs without their own arch). */
+    val lockNameCrown: Boolean = true,
     /** Language of the lock-screen / widget prayer + Hijri text (AUTO = follow the translation language). */
     val lockTextLanguage: LockTextLanguage = LockTextLanguage.AUTO,
     /** Fonts + size for reminder text (lock screen, previews, in-app cards). */
@@ -175,6 +177,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val lockOverlay = booleanPreferencesKey("lock_reminder_overlay")
         val lockOverlayDate = stringPreferencesKey("lock_overlay_rendered_date")
         val lockGlass = booleanPreferencesKey("lock_glass")
+        val lockNameCrown = booleanPreferencesKey("lock_name_crown")
         val lockTextLang = stringPreferencesKey("lock_text_language")
         val fontArabic = stringPreferencesKey("quote_font_arabic")
         val fontUrdu = stringPreferencesKey("quote_font_urdu")
@@ -273,6 +276,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             previewWallpaperId = this[K.pvWallpaper],
             lockReminderOverlay = this[K.lockOverlay] ?: true,
             lockGlass = this[K.lockGlass] ?: true,
+            lockNameCrown = this[K.lockNameCrown] ?: true,
             lockTextLanguage = enum(K.lockTextLang, LockTextLanguage.AUTO),
             unlocksPerChange = (this[K.unlocksPerChange] ?: DEFAULT_UNLOCKS_PER_CHANGE).coerceIn(1, 100),
             quoteFonts = app.noor.ui.theme.QuoteFontPrefs().let { d ->
@@ -367,6 +371,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     suspend fun setLockOverlayRenderedDate(d: String) = store.edit { it[K.lockOverlayDate] = d }
 
     suspend fun setLockGlass(v: Boolean) = store.edit { it[K.lockGlass] = v }
+    suspend fun setLockNameCrown(v: Boolean) = store.edit { it[K.lockNameCrown] = v }
     suspend fun setLockTextLanguage(v: LockTextLanguage) = store.edit { it[K.lockTextLang] = v.name }
 
     suspend fun setUnlocksPerChange(n: Int) = store.edit { it[K.unlocksPerChange] = n.coerceIn(1, 100); it[K.unlockCount] = 0 }

@@ -448,6 +448,8 @@
     <string name="rotation_length_note">مختصر انتخاب لاک اسکرین کو صاف رکھتا ہے۔ لمبی آیات اور احادیث کبھی کاٹی نہیں جاتیں، بس منتخب نہیں ہوتیں اور یاد دہانیوں کی لائبریری میں موجود رہتی ہیں۔</string>
     <string name="preview_phone_clock">آپ کے فون کی اپنی گھڑی</string>
     <string name="lock_glass">شیشے جیسے کارڈ</string>
+    <string name="lock_name_crown">یاددہانی کے اوپر اللہ کا ایک نام</string>
+    <string name="lock_name_crown_desc">گھڑی کے نیچے خالی جگہ بھرتا ہے؛ ہر گھنٹے بدلتا ہے۔ محراب اور تصویر والے وال پیپر پر نہیں دکھتا۔</string>
     <string name="lock_glass_desc">دھندلے شیشے کا اثر جو یاد دہانی کے پیچھے وال پیپر کو دھندلا کرتا ہے</string>
     <string name="wp_cat_photos">آپ کی تصاویر</string>
     <string name="pat_cairo_star">قاہرہ ستارہ</string>

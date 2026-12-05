@@ -37,7 +37,7 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
     private val urduFace: Typeface? by lazy { runCatching { ResourcesCompat.getFont(context, R.font.noto_nastaliq_urdu) }.getOrNull() }
     private val latinFace: Typeface? by lazy { runCatching { ResourcesCompat.getFont(context, R.font.manrope) }.getOrNull() }
 
-/** Hijri date shown as the card header: big gold day, month name, year. */
+    /** Hijri date shown as the card header: big gold day, month name, year. */
     data class HijriHeader(val day: String, val month: String, val year: String, val rtl: Boolean)
 
     data class Overlay(
@@ -53,10 +53,18 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         val glass: Boolean = true,
         /** User-chosen reminder fonts and text size. */
         val fonts: app.noor.ui.theme.QuoteFontPrefs = app.noor.ui.theme.QuoteFontPrefs(),
+        /** A Name of Allah in a medallion above the card, filling the open space under the clock. */
+        val crown: Crown? = null,
     )
 
-    /** @param background the wallpaper exactly as drawn under the overlay (used for the glass blur). */
-    fun draw(canvas: Canvas, width: Float, height: Float, overlay: Overlay, background: android.graphics.Bitmap? = null) {
+    /** [meaning] is null in Arabic (the Name itself is the meaning). */
+    data class Crown(val arabic: String, val transliteration: String, val meaning: String?, val rtl: Boolean)
+
+    /**
+     * @param background the wallpaper exactly as drawn under the overlay (used for the glass blur).
+     * @param wallpaper the design underneath; ones that frame the space themselves get no medallion.
+     */
+    fun draw(canvas: Canvas, width: Float, height: Float, overlay: Overlay, background: android.graphics.Bitmap? = null, wallpaper: app.noor.domain.model.Wallpaper? = null) {
         val u = min(width, height) / 1080f
         val boxWidth = (width * 0.84f).toInt()
         val prayerHeight = overlay.prayer?.let { PrayerPanelRenderer.height(it, u) } ?: 0f
@@ -89,6 +97,9 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         val left = (width - boxWidth) / 2f
         val rect = RectF(left, top, left + boxWidth, top + contentHeight + pad * 2)
         Glass.card(canvas, background, rect, 40 * u, u, overlay.glass)
+        if (overlay.crown != null && (wallpaper == null || !hasOwnFrame(wallpaper))) {
+            drawCrown(canvas, width, height * 0.15f, top - 26 * u, u, overlay.crown, background, overlay.glass)
+        }
 
         var y = top + pad
         overlay.hijri?.let { h ->
@@ -158,8 +169,73 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         c.drawPath(star, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE3C27A.toInt() })
     }
 
-    private companion object {
-        const val HIJRI_HEADER = 96f
+    /**
+     * The Name medallion, centred in the space between the system clock ([from]) and the card ([to]):
+     * a soft shade that calms the pattern, an eight-point star whose points frame a glass disc, the
+     * Name in Arabic with its transliteration inside, and its meaning underneath.
+     */
+    private fun drawCrown(c: Canvas, width: Float, from: Float, to: Float, u: Float, crown: Crown, background: android.graphics.Bitmap?, glass: Boolean) {
+        val meaningH = if (crown.meaning != null) 52f * u else 0f
+        val room = to - from
+        val r = minOf(165f * u, (room - meaningH - 24f * u) / 2f / 1.16f)
+        if (r < 70f * u) return // not enough space on this screen: leave it open
+        val cx = width / 2
+        val cy = from + (room - meaningH) / 2f
+        val gold = 0xFFE3C27A.toInt()
+
+        // Shade: the busy pattern recedes around the medallion.
+        c.drawCircle(cx, cy, r * 2.3f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = android.graphics.RadialGradient(cx, cy, r * 2.3f, intArrayOf(0xB3000000.toInt(), 0x73000000, 0x00000000), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        })
+        // Eight-point star (two crossed squares); the disc covers its middle so only the points show.
+        val star = android.graphics.Path()
+        for (k in 0 until 16) {
+            val rr = if (k % 2 == 0) r * 1.16f else r * 1.16f * 0.765f
+            val a = -Math.PI / 2 + k * Math.PI / 8
+            val px = cx + (rr * Math.cos(a)).toFloat(); val py = cy + (rr * Math.sin(a)).toFloat()
+            if (k == 0) star.moveTo(px, py) else star.lineTo(px, py)
+        }
+        star.close()
+        c.drawPath(star, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x73000000 })
+        c.drawPath(star, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f * u; color = 0xCCE3C27A.toInt(); strokeJoin = Paint.Join.ROUND })
+        Glass.card(c, background, RectF(cx - r, cy - r, cx + r, cy + r), r, u, glass)
+        c.drawCircle(cx, cy, r - 9f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.2f * u; color = 0x66E3C27A })
+
+        // The Name, fitted to the disc.
+        val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = gold; typeface = quranFace; textSize = r * 0.56f
+            setShadowLayer(8f * u, 0f, 2f * u, 0xB3000000.toInt())
+        }
+        val maxW = r * 1.45f
+        if (namePaint.measureText(crown.arabic) > maxW) namePaint.textSize *= maxW / namePaint.measureText(crown.arabic)
+        val fm = namePaint.fontMetrics
+        val nameBase = cy - (fm.ascent + fm.descent) / 2f - r * 0.06f
+        c.drawText(crown.arabic, cx - namePaint.measureText(crown.arabic) / 2f, nameBase, namePaint)
+        val tPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xD9FFFFFF.toInt(); typeface = latinFace?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }; textSize = r * 0.12f; letterSpacing = 0.18f
+            setShadowLayer(6f * u, 0f, 1.5f * u, 0xB3000000.toInt())
+        }
+        val tr = crown.transliteration.uppercase()
+        c.drawText(tr, cx - tPaint.measureText(tr) / 2f + tPaint.letterSpacing * tPaint.textSize / 2, cy + r * 0.62f, tPaint)
+
+        crown.meaning?.let { m ->
+            val mp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xF2FFFFFF.toInt(); typeface = if (crown.rtl) urduFace else latinFace; textSize = (if (crown.rtl) 30f else 28f) * u
+                setShadowLayer(10f * u, 0f, 2f * u, 0xE6000000.toInt())
+            }
+            val mw = width * 0.8f
+            if (mp.measureText(m) > mw) mp.textSize *= mw / mp.measureText(m)
+            c.drawText(m, cx - mp.measureText(m) / 2f, cy + r * 1.16f + 40f * u, mp)
+        }
+    }
+
+    companion object {
+        private const val HIJRI_HEADER = 96f
+
+        /** Designs that already frame the space above the card (arches, mihrab) or are photos. */
+        fun hasOwnFrame(w: app.noor.domain.model.Wallpaper): Boolean = w.pattern in setOf(
+            app.noor.domain.model.PatternKind.ARCH_COLONNADE, app.noor.domain.model.PatternKind.MIHRAB, app.noor.domain.model.PatternKind.PHOTO,
+        )
     }
 
     private fun buildLayouts(

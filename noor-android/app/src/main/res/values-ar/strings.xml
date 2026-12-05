@@ -448,6 +448,8 @@
     <string name="rotation_length_note">الخيار القصير يُبقي شاشة القفل مرتبة. لا تُقتطع الآيات والأحاديث الطويلة أبدًا، بل لا تُختار فحسب، وتبقى في مكتبة التذكيرات.</string>
     <string name="preview_phone_clock">ساعة هاتفك</string>
     <string name="lock_glass">بطاقات زجاجية</string>
+    <string name="lock_name_crown">اسم من أسماء الله فوق التذكير</string>
+    <string name="lock_name_crown_desc">يملأ المساحة تحت الساعة ويتغيّر كل ساعة. لا يظهر مع خلفيات الأقواس والصور.</string>
     <string name="lock_glass_desc">تأثير زجاج مُصنفر يُموّه الخلفية خلف التذكير</string>
     <string name="wp_cat_photos">صورك</string>
     <string name="pat_cairo_star">نجمة القاهرة</string>

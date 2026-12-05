@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Mosque
@@ -101,6 +102,7 @@ class PreviewViewModel @Inject constructor(
     fun setTranslation(l: ContentLanguage) = viewModelScope.launch { settings.updateContent { it.copy(translationLanguage = l) }; refreshLock() }
     fun setLockOverlay(v: Boolean) = viewModelScope.launch { settings.setLockReminderOverlay(v); refreshLock() }
     fun setGlass(v: Boolean) = viewModelScope.launch { settings.setLockGlass(v); refreshLock() }
+    fun setNameCrown(v: Boolean) = viewModelScope.launch { settings.setLockNameCrown(v); refreshLock() }
     fun setQuoteFonts(v: app.noor.ui.theme.QuoteFontPrefs) = viewModelScope.launch { settings.setQuoteFonts(v); refreshLock() }
     fun setLockTextLanguage(v: app.noor.data.prefs.LockTextLanguage) = viewModelScope.launch { settings.setLockTextLanguage(v); refreshLock() }
     fun setNumerals(v: app.noor.domain.model.ClockNumerals) = viewModelScope.launch { settings.updateClock { it.copy(numerals = v) }; refreshLock() }
@@ -181,6 +183,7 @@ fun LockPreviewScreen(onBack: () -> Unit, onOpenClock: () -> Unit, vm: PreviewVi
                     SettingSwitchRow(stringResource(R.string.preview_el_reminder), state.settings.lockReminderOverlay, { vm.setLockOverlay(it) }, icon = Icons.Rounded.AutoStories)
                     SettingSwitchRow(stringResource(R.string.clock_show_hijri), state.settings.clock.showHijriDate, { vm.setHijri(it) }, icon = Icons.Rounded.Schedule)
                     SettingSwitchRow(stringResource(R.string.lock_glass), state.settings.lockGlass, { vm.setGlass(it) }, icon = Icons.Rounded.Contrast, subtitle = stringResource(R.string.lock_glass_desc))
+                    SettingSwitchRow(stringResource(R.string.lock_name_crown), state.settings.lockNameCrown, { vm.setNameCrown(it) }, icon = Icons.Rounded.AutoAwesome, subtitle = stringResource(R.string.lock_name_crown_desc))
                     SettingSwitchRow(stringResource(R.string.preview_el_prayer), state.settings.preview.showPrayer, { vm.togglePrayer() }, icon = Icons.Rounded.Mosque)
                     SettingNavRow(stringResource(R.string.qa_clock), icon = Icons.Rounded.Schedule, onClick = onOpenClock)
                 }

@@ -74,6 +74,7 @@ object SettingsIndex {
         SettingEntry(R.string.lock_text_language, R.string.qa_preview, Routes.PREVIEW, "lock screen language translation"),
         SettingEntry(R.string.preview_el_reminder, R.string.qa_preview, Routes.PREVIEW, "reminder lock screen show"),
         SettingEntry(R.string.lock_glass, R.string.qa_preview, Routes.PREVIEW, "glass frosted card blur background readable text", R.string.lock_glass_desc),
+        SettingEntry(R.string.lock_name_crown, R.string.qa_preview, Routes.PREVIEW, "name of allah asma husna medallion top space lock screen", R.string.lock_name_crown_desc),
         SettingEntry(R.string.preview_el_prayer, R.string.qa_preview, Routes.PREVIEW, "prayer times lock screen"),
         SettingEntry(R.string.preview_wallpaper, R.string.qa_preview, Routes.PREVIEW, "preview wallpaper"),
 

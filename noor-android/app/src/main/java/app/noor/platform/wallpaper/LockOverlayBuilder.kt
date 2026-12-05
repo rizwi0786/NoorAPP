@@ -68,6 +68,11 @@ class LockOverlayBuilder @Inject constructor(
             glass = s.lockGlass,
             fonts = s.quoteFonts,
             prayer = if (s.preview.showPrayer) prayerPanel(now, lang, s.clock.numerals, s.clock.use24Hour, live) else null,
+            crown = if (s.lockNameCrown) {
+                // Same Name as the Night Clock: changes on the hour (the live wallpaper redraws each minute).
+                val n = app.noor.domain.names.AsmaUlHusna.forEpochMinute((now.toEpochSecond() + now.offset.totalSeconds) / 60)
+                ReminderOverlayRenderer.Crown(n.arabic, n.transliteration, n.meaning(lang), rtl = lang != "en")
+            } else null,
         )
     }
 

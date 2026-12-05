@@ -67,7 +67,7 @@ class AndroidWallpaperPlatform @Inject constructor(
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         PatternRenderer.draw(canvas, width.toFloat(), height.toFloat(), wallpaper)
-        overlay?.let { overlayRenderer.draw(canvas, width.toFloat(), height.toFloat(), it, bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false)) }
+        overlay?.let { overlayRenderer.draw(canvas, width.toFloat(), height.toFloat(), it, bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false), wallpaper) }
         bitmap
     }
 
