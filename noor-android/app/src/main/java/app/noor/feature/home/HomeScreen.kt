@@ -30,7 +30,10 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
@@ -48,6 +51,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,6 +67,8 @@ import app.noor.domain.model.ClockNumerals
 import app.noor.domain.model.ContentWithUserState
 import app.noor.domain.model.DestinationPreference
 import app.noor.domain.model.PrayerDaySchedule
+import app.noor.domain.model.RotationInterval
+import app.noor.domain.model.RotationTrigger
 import app.noor.domain.model.Wallpaper
 import app.noor.domain.model.WallpaperDestination
 import app.noor.domain.prayer.PrayerTimeCalculator
@@ -105,6 +112,9 @@ data class HomeUiState(
     val tomorrow: PrayerDaySchedule? = null,
     val destinations: Map<WallpaperDestination, DestinationPreference> = emptyMap(),
     val previewWallpaper: Wallpaper? = null,
+    /** The wallpapers NOOR set on each screen (null: not set by NOOR). */
+    val lockWallpaper: Wallpaper? = null,
+    val homeWallpaper: Wallpaper? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -143,6 +153,8 @@ class HomeViewModel @Inject constructor(
         HomeUiState(
             loading = false, settings = s, active = active, today = t, tomorrow = tm, destinations = dest,
             previewWallpaper = (lockId?.let { wallpapers.byId(it) }) ?: wallpapers.catalog().first(),
+            lockWallpaper = dest[WallpaperDestination.LOCK]?.selectedWallpaperId?.let { wallpapers.byId(it) },
+            homeWallpaper = dest[WallpaperDestination.HOME]?.selectedWallpaperId?.let { wallpapers.byId(it) },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -203,24 +215,14 @@ fun HomeScreen(
             return@LazyColumn
         }
 
-        // Hero: preview + current prayer
+        // Hero: the lock screen as it is now, with everything that changes it right beside it.
         item {
-            GlassCard(Modifier.fillMaxWidth(), onClick = onOpenPreview, contentPadding = PaddingValues(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    state.previewWallpaper?.let { pw ->
-                        app.noor.ui.components.RealLockScreen(
-                            pw, Modifier.width(132.dp),
-                            refreshKey = listOf(state.settings, state.active?.content?.id),
-                        )
-                    }
-                    Spacer(Modifier.width(18.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.home_preview_title), style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(R.string.home_preview_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        DestinationLine(stringResource(R.string.dest_lock), state.destinations[WallpaperDestination.LOCK]?.selectedWallpaperId)
-                        DestinationLine(stringResource(R.string.dest_home), state.destinations[WallpaperDestination.HOME]?.selectedWallpaperId)
-                        Text(stringResource(R.string.preview_label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            LockScreenCard(state.lockWallpaper, state.homeWallpaper, onOpenPreview, onOpenClock, onOpenWallpapers, onOpenAod) {
+                state.previewWallpaper?.let { pw ->
+                    app.noor.ui.components.RealLockScreen(
+                        pw, Modifier.width(132.dp),
+                        refreshKey = listOf(state.settings, state.active?.content?.id),
+                    )
                 }
             }
         }
@@ -267,12 +269,22 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Says when the reminder really changes, following the user's own setting.
+                        val prefs = state.settings.content
+                        val everyN = state.settings.unlocksPerChange
                         Text(
-                            stringResource(R.string.home_rotation_hint),
+                            when {
+                                prefs.trigger == RotationTrigger.INTERVAL && prefs.fallbackInterval != RotationInterval.OFF ->
+                                    stringResource(R.string.home_rotation_interval, stringResource(prefs.fallbackInterval.label()))
+                                prefs.trigger != RotationTrigger.EVERY_UNLOCK -> stringResource(R.string.home_rotation_manual)
+                                everyN > 1 -> stringResource(R.string.home_rotation_unlock_n, everyN)
+                                else -> stringResource(R.string.home_rotation_hint)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
+                        IconButton(onClick = onOpenContentSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.rotation_title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                         IconButton(onClick = { vm.toggleFavourite() }) {
                             Icon(
                                 if (active.isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -323,46 +335,66 @@ fun HomeScreen(
         item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
         item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
 
-        // Quick actions (S04)
-        item {
-            SectionHeader(stringResource(R.string.home_quick_actions))
-            val actions = listOf(
-                QuickAction(Icons.Rounded.Schedule, R.string.qa_clock, onOpenClock),
-                QuickAction(Icons.Rounded.Wallpaper, R.string.qa_wallpaper, onOpenWallpapers),
-                QuickAction(Icons.Rounded.AutoStories, R.string.qa_content, onOpenContentSettings),
-                QuickAction(Icons.Rounded.PhoneAndroid, R.string.qa_preview, onOpenPreview),
-                QuickAction(Icons.Rounded.DarkMode, R.string.qa_aod, onOpenAod),
-                QuickAction(Icons.Rounded.AutoAwesome, R.string.qa_next, { vm.next() }),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                actions.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { a -> QuickActionTile(a, Modifier.weight(1f)) }
-                    }
-                }
-            }
-        }
         item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
-private data class QuickAction(val icon: ImageVector, val label: Int, val onClick: () -> Unit)
-
+/**
+ * "Your lock screen": the live [preview] with, beside it, the wallpapers NOOR set and a shortcut to
+ * every screen that changes what the preview shows. Tapping the card itself opens the full preview.
+ */
 @Composable
-private fun QuickActionTile(a: QuickAction, modifier: Modifier) {
-    GlassCard(modifier.heightIn(min = 96.dp), onClick = a.onClick, contentPadding = PaddingValues(14.dp)) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Noor.colors.gold.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Icon(a.icon, null, tint = Noor.colors.gold, modifier = Modifier.size(20.dp))
+internal fun LockScreenCard(
+    lockWallpaper: Wallpaper?,
+    homeWallpaper: Wallpaper?,
+    onOpenPreview: () -> Unit,
+    onOpenClock: () -> Unit,
+    onOpenWallpapers: () -> Unit,
+    onOpenAod: () -> Unit,
+    preview: @Composable () -> Unit,
+) {
+    GlassCard(Modifier.fillMaxWidth(), onClick = onOpenPreview, contentPadding = PaddingValues(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            preview()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.home_preview_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 6.dp))
+                Spacer(Modifier.height(6.dp))
+                DestinationLine(Icons.Rounded.Lock, stringResource(R.string.dest_lock), lockWallpaper)
+                DestinationLine(Icons.Rounded.Home, stringResource(R.string.dest_home), homeWallpaper)
+                Spacer(Modifier.height(6.dp))
+                HeroAction(Icons.Rounded.PhoneAndroid, R.string.qa_preview, onOpenPreview)
+                HeroAction(Icons.Rounded.Schedule, R.string.qa_clock, onOpenClock)
+                HeroAction(Icons.Rounded.Wallpaper, R.string.qa_wallpaper, onOpenWallpapers)
+                HeroAction(Icons.Rounded.DarkMode, R.string.qa_aod, onOpenAod)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.preview_label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp))
+            }
         }
-        Spacer(Modifier.height(10.dp))
-        Text(stringResource(a.label), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/** One shortcut in the lock-screen card: where to change that part of the lock screen. */
 @Composable
-private fun DestinationLine(label: String, wallpaperId: String?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("$label: ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(wallpaperId ?: stringResource(R.string.dest_not_set), style = MaterialTheme.typography.labelMedium, color = if (wallpaperId != null) Noor.colors.gold else MaterialTheme.colorScheme.onSurfaceVariant)
+private fun HeroAction(icon: ImageVector, label: Int, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Noor.colors.gold, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Which wallpaper NOOR set on a screen, by its name (never the internal id). */
+@Composable
+private fun DestinationLine(icon: ImageVector, screen: String, wallpaper: Wallpaper?) {
+    val name = wallpaper?.let { app.noor.feature.wallpapers.wallpaperName(it) } ?: stringResource(R.string.dest_not_set)
+    Row(Modifier.padding(start = 6.dp, top = 2.dp, bottom = 2.dp).semantics(mergeDescendants = true) { contentDescription = "$screen: $name" }, verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = if (wallpaper != null) Noor.colors.gold else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(name, style = MaterialTheme.typography.labelMedium, color = if (wallpaper != null) Noor.colors.gold else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

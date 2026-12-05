@@ -1,7 +1,7 @@
 package app.noor.platform.nightclock
 
-import android.graphics.Paint
-import android.graphics.Typeface
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -27,30 +27,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -64,8 +60,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.res.ResourcesCompat
 import app.noor.R
+import app.noor.domain.model.NightClockMode
+import app.noor.domain.model.NightColor
+import app.noor.domain.model.NightDigitalStyle
 import app.noor.platform.wallpaper.LockOverlayBuilder
 import app.noor.platform.wallpaper.NightClock
 import app.noor.platform.wallpaper.PrayerPanelRenderer
@@ -73,21 +71,35 @@ import app.noor.ui.theme.QuoteFont
 import app.noor.ui.theme.QuoteTypefaces
 import kotlinx.coroutines.delay
 import java.time.ZonedDateTime
-import kotlin.math.cos
-import kotlin.math.sin
 
 /*
  * NOOR Night Clock: shared by the screensaver (NoorDreamService) and Ambient mode (AmbientActivity).
  *
- * Designed for OLED at night: pure black, few lit pixels, dim gold and soft white. Upright it is a
- * digital clock; lying sideways (e.g. on a charging stand) it becomes an Islamic analog dial with
- * "الله" in Ruqʿah calligraphy with the Name of Allah for the hour beneath it, eight-pointed-star hour
- * marks and the current prayer window as a gold arc. The only motion is a slow drift once a minute so no pixel stays lit in place (burn-in).
+ * Designed for OLED at night: pure black, few lit pixels, one soft colour for text and one accent.
+ * The user picks the clock (digital, analog, or digital upright and analog sideways), one of five
+ * digital faces and four dials (NightClockDials.kt), the colour and the size. The only motion is a
+ * slow drift once a minute so no pixel stays lit in place (burn-in), plus the optional seconds hand.
  */
 
-private val Gold = Color(0xFFE3C27A)
-private val Soft = Color(0xFFEDE6D6)
-private val Latin = FontFamily(Font(R.font.manrope))
+/** Colours of one Night Clock theme: [accent] for highlights, [ink] for text, [seconds] for the seconds hand. */
+@Immutable
+data class NightPalette(val accent: Color, val ink: Color, val seconds: Color)
+
+fun NightColor.palette(): NightPalette = when (this) {
+    NightColor.GOLD -> NightPalette(Color(0xFFE3C27A), Color(0xFFEDE6D6), Color(0xFFE2725B))
+    NightColor.IVORY -> NightPalette(Color(0xFFEDE6D6), Color(0xFFEDE6D6), Color(0xFFE3C27A))
+    NightColor.EMERALD -> NightPalette(Color(0xFF7FD6B0), Color(0xFFE4EEE8), Color(0xFFE3C27A))
+    NightColor.SKY -> NightPalette(Color(0xFF8DBBEE), Color(0xFFE6ECF5), Color(0xFFE3C27A))
+    NightColor.ROSE -> NightPalette(Color(0xFFEBA3AE), Color(0xFFF1E6E6), Color(0xFFE3C27A))
+    // Red only: no blue or green light at all, so eyes stay adapted to the dark.
+    NightColor.RED -> NightPalette(Color(0xFFFF4A38), Color(0xFFF06456), Color(0xFFFFA08F))
+}
+
+internal val LocalNight = staticCompositionLocalOf { NightColor.GOLD.palette() }
+
+internal val Latin = FontFamily(Font(R.font.manrope))
+private val Serif = FontFamily(Font(R.font.cormorant_garamond))
+private val Round = FontFamily(Font(R.font.poppins))
 
 /** Rebuilds the Night Clock content at every minute boundary (and whenever [key] changes). */
 @Composable
@@ -117,51 +129,63 @@ private fun rememberMinute(): Int {
 /**
  * @param drift move the content slightly every minute (off for the small in-app preview).
  * @param dim 0..1 multiplier applied to all lit pixels (Ambient mode brightness levels).
+ * @param live false for a still preview: no sweeping seconds hand.
  */
 @Composable
-fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boolean = true, dim: Float = 1f) {
+fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boolean = true, dim: Float = 1f, live: Boolean = true) {
     val bg = if (model?.amoled != false) Modifier.background(Color.Black)
     else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF0B1222), Color(0xFF03050A))))
     BoxWithConstraints(modifier.then(bg), contentAlignment = Alignment.Center) {
         if (model == null) return@BoxWithConstraints
         val landscape = maxWidth > maxHeight * 1.15f
+        val analog = when (model.mode) {
+            NightClockMode.AUTO -> landscape
+            NightClockMode.DIGITAL -> false
+            NightClockMode.ANALOG -> true
+        }
         val minute = rememberMinute()
         val a = dim.coerceIn(0.15f, 1f)
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        val scale = model.size.scale
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, LocalNight provides model.color.palette()) {
             if (landscape) {
                 val u = minOf(maxWidth * 0.5f, maxHeight * 0.8f) / 360f
                 val dx by animateDpAsState(if (drift) u * driftX(minute) * 0.6f else 0.dp, tween(2500), label = "dx")
                 val dy by animateDpAsState(if (drift) u * driftY(minute) * 0.4f else 0.dp, tween(2500), label = "dy")
-                val dial = minOf(maxHeight * 0.84f, maxWidth * 0.44f)
+                val dial = (minOf(maxHeight * 0.84f, maxWidth * 0.44f) * scale).coerceAtMost(minOf(maxHeight * 0.93f, maxWidth * 0.47f))
                 Row(
                     Modifier.fillMaxSize().offset(dx, dy).padding(horizontal = u * 20),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(u * 26, Alignment.CenterHorizontally),
                 ) {
-                    if (model.analogLandscape) {
-                        IslamicDial(model, Modifier.size(dial), a)
+                    if (analog) {
+                        NightDial(model, Modifier.size(dial), a, live = live)
                     } else {
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { NameCrown(model, u, a); DigitalClock(model, u, a, big = true) }
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (model.analogLandscape) {
-                            DigitalClock(model, u, a, big = false)
-                            Ornament(u, a)
-                        }
-                        if (model.prayer != null) { PrayerStrip(model, u, a); Ornament(u, a) }
-                        if (model.reference != null) ReminderBlock(model, u, a)
+                        // An ornament only between two blocks, never dangling after the last one.
+                        if (analog) DigitalClock(model, u, a, big = false)
+                        if (model.prayer != null) { if (analog) Ornament(u, a); PrayerStrip(model, u, a) }
+                        if (model.reference != null) { if (analog || model.prayer != null) Ornament(u, a); ReminderBlock(model, u, a) }
                     }
                 }
             } else {
                 val u = minOf(maxWidth, maxHeight * 0.5f) / 360f
                 val dx by animateDpAsState(if (drift) u * driftX(minute) else 0.dp, tween(2500), label = "dx")
                 val dy by animateDpAsState(if (drift) u * driftY(minute) else 0.dp, tween(2500), label = "dy")
+                val dial = (minOf(maxWidth * 0.76f, maxHeight * 0.4f) * scale).coerceAtMost(minOf(maxWidth * 0.88f, maxHeight * 0.46f))
                 Column(
                     Modifier.fillMaxWidth().offset(dx, dy).padding(horizontal = u * 26),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    NameCrown(model, u, a)
-                    DigitalClock(model, u, a, big = true)
+                    if (analog) {
+                        NightDial(model, Modifier.size(dial), a, live = live)
+                        Spacer(Modifier.height(u * 16))
+                        DigitalClock(model, u, a, big = false)
+                    } else {
+                        NameCrown(model, u, a)
+                        DigitalClock(model, u, a, big = true)
+                    }
                     if (model.prayer != null) { Ornament(u, a); PrayerStrip(model, u, a) }
                     if (model.reference != null) { Ornament(u, a); ReminderBlock(model, u, a) }
                 }
@@ -174,6 +198,7 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
 private fun driftX(m: Int): Float = (((m * 37) % 29) - 14).toFloat()
 private fun driftY(m: Int): Float = (((m * 53) % 45) - 22).toFloat()
 
+/** A size in the Night Clock's own unit, as text size: the clock ignores the system font scale. */
 @Composable
 private fun sp(v: Dp): TextUnit = with(LocalDensity.current) { v.toSp() }
 
@@ -183,39 +208,109 @@ private fun dirStyle(rtl: Boolean) = TextStyle(textDirection = if (rtl) TextDire
 
 @Composable
 private fun DigitalClock(m: NightClock, u: Dp, a: Float, big: Boolean) {
+    val p = LocalNight.current
     m.hijri?.let {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StarIcon(u * 7, Gold.copy(alpha = 0.7f * a))
+            StarIcon(u * 7, p.accent.copy(alpha = 0.7f * a))
             Spacer(Modifier.width(u * 7))
-            Text(it, color = Gold.copy(alpha = 0.82f * a), fontSize = sp(u * 14), fontFamily = Latin, letterSpacing = 0.6.sp, style = dirStyle(m.rtl))
+            Text(it, color = p.accent.copy(alpha = 0.82f * a), fontSize = sp(u * 14), fontFamily = Latin, letterSpacing = 0.6.sp, style = dirStyle(m.rtl))
             Spacer(Modifier.width(u * 7))
-            StarIcon(u * 7, Gold.copy(alpha = 0.7f * a))
+            StarIcon(u * 7, p.accent.copy(alpha = 0.7f * a))
         }
         Spacer(Modifier.height(u * if (big) 2 else 4))
     }
     if (big) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(m.time, color = Soft.copy(alpha = 0.94f * a), fontSize = sp(u * 92), fontFamily = Latin, fontWeight = FontWeight.ExtraLight, maxLines = 1, letterSpacing = (-1).sp)
-            m.amPm?.let { Text(it, color = Gold.copy(alpha = 0.7f * a), fontSize = sp(u * 17), fontFamily = Latin, modifier = Modifier.padding(start = u * 6, bottom = u * 20)) }
-        }
+        BigTime(m, u, a)
     } else {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(m.time, color = Soft.copy(alpha = 0.9f * a), fontSize = sp(u * 34), fontFamily = Latin, fontWeight = FontWeight.Light, maxLines = 1)
-            m.amPm?.let { Text(it, color = Gold.copy(alpha = 0.7f * a), fontSize = sp(u * 12), fontFamily = Latin, modifier = Modifier.padding(start = u * 4, bottom = u * 8)) }
+            Text(m.time, color = p.ink.copy(alpha = 0.9f * a), fontSize = sp(u * 34), fontFamily = Latin, fontWeight = FontWeight.Light, maxLines = 1)
+            m.amPm?.let { Text(it, color = p.accent.copy(alpha = 0.7f * a), fontSize = sp(u * 12), fontFamily = Latin, modifier = Modifier.padding(start = u * 4, bottom = u * 8)) }
         }
     }
-    Text(m.date, color = Soft.copy(alpha = 0.55f * a), fontSize = sp(u * 14), fontFamily = Latin, letterSpacing = 0.4.sp, textAlign = TextAlign.Center, style = dirStyle(m.rtl))
+    m.date?.let {
+        Text(it, color = p.ink.copy(alpha = 0.55f * a), fontSize = sp(u * 14), fontFamily = Latin, letterSpacing = 0.4.sp, textAlign = TextAlign.Center, style = dirStyle(m.rtl))
+    }
+}
+
+/**
+ * The large digits, in one of the five digital faces. [u] is the layout unit (1/360 of the face
+ * width upright), so the same code draws the full screen and the small tiles in the settings.
+ */
+@Composable
+internal fun BigTime(
+    m: NightClock,
+    u: Dp,
+    a: Float,
+    style: NightDigitalStyle = m.digitalStyle,
+    scale: Float = m.size.scale,
+) {
+    val p = LocalNight.current
+    val ink = p.ink.copy(alpha = 0.94f * a)
+    if (style == NightDigitalStyle.STACKED) {
+        // Hours over minutes: the largest digits of all, hour in the text colour, minutes in the accent.
+        val size = u * 112 * scale
+        val digits = TextStyle(fontSize = sp(size), fontFamily = Latin, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp)
+        val row = Modifier.lineBox(size * 0.86f)
+        val side = u * 32 * scale
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(u * 6))
+            Text(m.hourText, color = ink, style = digits, maxLines = 1, softWrap = false, modifier = row)
+            Row(verticalAlignment = Alignment.Bottom) {
+                // An empty box as wide as the AM/PM box keeps the minutes centred under the hour.
+                if (m.amPm != null) Spacer(Modifier.width(side))
+                Text(m.minuteText, color = p.accent.copy(alpha = 0.95f * a), style = digits, maxLines = 1, softWrap = false, modifier = row)
+                m.amPm?.let {
+                    Box(Modifier.width(side).padding(start = u * 6, bottom = size * 0.07f)) {
+                        Text(it, color = p.accent.copy(alpha = 0.7f * a), fontSize = sp(u * 15), fontFamily = Latin, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+            Spacer(Modifier.height(u * 6))
+        }
+        return
+    }
+    val size = u * scale * when (style) {
+        NightDigitalStyle.BOLD -> 84
+        NightDigitalStyle.ELEGANT -> 108
+        else -> 92
+    }
+    val stroke = with(LocalDensity.current) { (u * 1.5f).toPx().coerceAtLeast(1f) }
+    val look = when (style) {
+        NightDigitalStyle.BOLD -> TextStyle(fontFamily = Latin, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp)
+        // Lining, equal-width figures: old-style numerals would make the time look uneven.
+        NightDigitalStyle.ELEGANT -> TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontFeatureSettings = "lnum, tnum")
+        // A static font: the outlines of a variable font overlap inside each digit, and a stroke shows that.
+        NightDigitalStyle.OUTLINE -> TextStyle(fontFamily = Round, drawStyle = Stroke(stroke, join = StrokeJoin.Round))
+        else -> TextStyle(fontFamily = Latin, fontWeight = FontWeight.ExtraLight, letterSpacing = (-1).sp)
+    }
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(m.time, color = ink, fontSize = sp(size), maxLines = 1, softWrap = false, style = look)
+        m.amPm?.let {
+            Text(it, color = p.accent.copy(alpha = 0.7f * a), fontSize = sp(u * 17), fontFamily = Latin, modifier = Modifier.padding(start = u * 6, bottom = size * 0.217f))
+        }
+    }
+}
+
+/**
+ * Gives one line of digits exactly [height]. A font's own line box is much taller than its digits,
+ * which would push stacked rows apart; the line is centred in the new box and may overflow it.
+ */
+private fun Modifier.lineBox(height: Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val h = height.roundToPx()
+    layout(placeable.width, h) { placeable.place(0, (h - placeable.height) / 2) }
 }
 
 /** ───── ✦ ───── */
 @Composable
 private fun Ornament(u: Dp, a: Float) {
+    val accent = LocalNight.current.accent
     Row(Modifier.padding(vertical = u * 13), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(u * 54).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold.copy(alpha = 0.4f * a)))))
+        Box(Modifier.width(u * 54).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, accent.copy(alpha = 0.4f * a)))))
         Spacer(Modifier.width(u * 8))
-        StarIcon(u * 9, Gold.copy(alpha = 0.65f * a), filled = false)
+        StarIcon(u * 9, accent.copy(alpha = 0.65f * a), filled = false)
         Spacer(Modifier.width(u * 8))
-        Box(Modifier.width(u * 54).height(1.dp).background(Brush.horizontalGradient(listOf(Gold.copy(alpha = 0.4f * a), Color.Transparent))))
+        Box(Modifier.width(u * 54).height(1.dp).background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.4f * a), Color.Transparent))))
     }
 }
 
@@ -229,6 +324,7 @@ private fun StarIcon(size: Dp, color: Color, filled: Boolean = true) {
 
 @Composable
 private fun PrayerStrip(m: NightClock, u: Dp, a: Float) {
+    val night = LocalNight.current
     val rtl = m.prayer?.rtl ?: m.rtl
     CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Column(Modifier.width(u * 300), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -236,24 +332,29 @@ private fun PrayerStrip(m: NightClock, u: Dp, a: Float) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.size(u * 20)) {
                         drawIntoCanvas { c ->
-                            c.nativeCanvas.saveLayerAlpha(0f, 0f, size.width, size.height, (255 * 0.9f * a).toInt())
+                            // The icon is drawn in its own gold; the filter recolours it to the chosen accent.
+                            val layer = android.graphics.Paint().apply {
+                                alpha = (255 * 0.9f * a).toInt()
+                                colorFilter = PorterDuffColorFilter(night.accent.toArgb(), PorterDuff.Mode.SRC_IN)
+                            }
+                            c.nativeCanvas.saveLayer(0f, 0f, size.width, size.height, layer)
                             PrayerPanelRenderer.drawIcon(c.nativeCanvas, p.icon, size.width / 2, size.height / 2, size.width * 0.95f)
                             c.nativeCanvas.restore()
                         }
                     }
                     Spacer(Modifier.width(u * 8))
-                    Text(if (p.rtl) p.label else p.label.uppercase(), color = Gold.copy(alpha = 0.6f * a), fontSize = sp(u * 11), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                    Text(if (p.rtl) p.label else p.label.uppercase(), color = night.accent.copy(alpha = 0.6f * a), fontSize = sp(u * 11), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                     Spacer(Modifier.width(u * 6))
-                    Text(p.name, color = Gold.copy(alpha = 0.95f * a), fontSize = sp(u * 19), fontFamily = Latin, fontWeight = FontWeight.SemiBold)
+                    Text(p.name, color = night.accent.copy(alpha = 0.95f * a), fontSize = sp(u * 19), fontFamily = Latin, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
-                    if (p.countdown != null) Text("${p.countdown} ${p.countdownCaption.orEmpty()}", color = Soft.copy(alpha = 0.78f * a), fontSize = sp(u * 13), fontFamily = Latin, fontWeight = FontWeight.Medium)
+                    if (p.countdown != null) Text("${p.countdown} ${p.countdownCaption.orEmpty()}", color = night.ink.copy(alpha = 0.78f * a), fontSize = sp(u * 13), fontFamily = Latin, fontWeight = FontWeight.Medium)
                 }
                 p.progress?.let { pr ->
                     Spacer(Modifier.height(u * 8))
-                    Box(Modifier.fillMaxWidth().height(u * 2.5f).clip(RoundedCornerShape(50)).background(Soft.copy(alpha = 0.1f * a))) {
+                    Box(Modifier.fillMaxWidth().height(u * 2.5f).clip(RoundedCornerShape(50)).background(night.ink.copy(alpha = 0.1f * a))) {
                         Box(
                             Modifier.fillMaxWidth(pr.coerceIn(0.02f, 1f)).height(u * 2.5f).clip(RoundedCornerShape(50))
-                                .background(Brush.horizontalGradient(listOf(Gold.copy(alpha = 0.25f * a), Gold.copy(alpha = 0.85f * a)))),
+                                .background(Brush.horizontalGradient(listOf(night.accent.copy(alpha = 0.25f * a), night.accent.copy(alpha = 0.85f * a)))),
                         )
                     }
                 }
@@ -262,18 +363,19 @@ private fun PrayerStrip(m: NightClock, u: Dp, a: Float) {
     }
 }
 
-/** The Name of Allah for this hour, crowning the digital clock (the analog dial carries it inside). */
+/** The Name of Allah for this hour, crowning the digital clock (the analog dials carry it inside). */
 @Composable
 private fun NameCrown(m: NightClock, u: Dp, a: Float) {
     val name = m.name ?: return
+    val p = LocalNight.current
     AnimatedContent(name, transitionSpec = { fadeIn(tween(1800)) togetherWith fadeOut(tween(1800)) }, label = "name") { n ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                n.arabic, color = Gold.copy(alpha = 0.95f * a), fontSize = sp(u * if (n.arabic.length > 14) 24 else 32),
+                n.arabic, color = p.accent.copy(alpha = 0.95f * a), fontSize = sp(u * if (n.arabic.length > 14) 24 else 32),
                 fontFamily = QuoteTypefaces.family(QuoteFont.AMIRI_QURAN), textAlign = TextAlign.Center, maxLines = 1,
                 lineHeight = sp(u * 52), style = TextStyle(textDirection = TextDirection.Rtl),
             )
-            Text(n.transliteration.uppercase(), color = Soft.copy(alpha = 0.6f * a), fontSize = sp(u * 10.5f), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
+            Text(n.transliteration.uppercase(), color = p.ink.copy(alpha = 0.6f * a), fontSize = sp(u * 10.5f), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
             Spacer(Modifier.height(u * 14))
         }
     }
@@ -281,178 +383,19 @@ private fun NameCrown(m: NightClock, u: Dp, a: Float) {
 
 @Composable
 private fun ReminderBlock(m: NightClock, u: Dp, a: Float) {
+    val p = LocalNight.current
     fun fam(f: QuoteFont) = QuoteTypefaces.family(f)
     m.arabic?.let {
-        Text(it, color = Soft.copy(alpha = 0.82f * a), fontSize = sp(u * 19 * m.arabicFont.sizeAdj), fontFamily = fam(m.arabicFont),
+        Text(it, color = p.ink.copy(alpha = 0.82f * a), fontSize = sp(u * 19 * m.arabicFont.sizeAdj), fontFamily = fam(m.arabicFont),
             textAlign = TextAlign.Center, lineHeight = sp(u * 34 * m.arabicFont.sizeAdj), style = TextStyle(textDirection = TextDirection.Rtl))
         Spacer(Modifier.height(u * 8))
     }
     m.translation?.let {
         val nastaliq = m.translationFont == QuoteFont.NASTALIQ || m.translationFont == QuoteFont.GULZAR
-        Text(it, color = Soft.copy(alpha = 0.66f * a), fontSize = sp(u * 14 * m.translationFont.sizeAdj), fontFamily = fam(m.translationFont),
+        Text(it, color = p.ink.copy(alpha = 0.66f * a), fontSize = sp(u * 14 * m.translationFont.sizeAdj), fontFamily = fam(m.translationFont),
             textAlign = TextAlign.Center, lineHeight = sp(u * (if (nastaliq) 30 else if (m.translationRtl) 25 else 21) * m.translationFont.sizeAdj),
             style = dirStyle(m.translationRtl))
         Spacer(Modifier.height(u * 7))
     }
-    m.reference?.let { Text(it, color = Gold.copy(alpha = 0.68f * a), fontSize = sp(u * 11.5f), fontFamily = Latin, letterSpacing = 0.5.sp, textAlign = TextAlign.Center) }
-}
-
-// ───────────────────────── Islamic analog dial ─────────────────────────
-
-@Composable
-private fun IslamicDial(m: NightClock, modifier: Modifier, a: Float) {
-    val context = LocalContext.current
-    val ruqaa = remember { runCatching { ResourcesCompat.getFont(context, R.font.aref_ruqaa) }.getOrNull() }
-    val latin = remember { runCatching { ResourcesCompat.getFont(context, R.font.manrope) }.getOrNull() }
-    val amiri = remember { runCatching { ResourcesCompat.getFont(context, R.font.amiri_quran) }.getOrNull() }
-    Box(modifier) {
-    // The dial art is drawn into its own cached layer; only the hands Canvas below redraws per frame.
-    Canvas(Modifier.fillMaxSize().graphicsLayer { }) {
-        val r = size.minDimension / 2f * 0.97f
-        val c = center
-        val s = r / 160f // stroke unit
-
-        // Faint halo and the two bezel rings.
-        drawCircle(Brush.radialGradient(listOf(Gold.copy(alpha = 0.07f * a), Color.Transparent), c, r), r, c)
-        drawCircle(Gold.copy(alpha = 0.6f * a), r, c, style = Stroke(1.4f * s))
-        drawCircle(Gold.copy(alpha = 0.22f * a), r * 0.895f, c, style = Stroke(0.8f * s))
-
-        // The ongoing prayer period as a gold arc in the bezel (12-hour dial).
-        if (m.windowStartMinute != null && m.windowMinutes != null && m.windowMinutes > 0) {
-            val start = (m.windowStartMinute % 720) / 720f * 360f - 90f
-            val sweep = m.windowMinutes / 720f * 360f
-            val rr = r * 0.947f
-            drawArc(Gold.copy(alpha = 0.3f * a), start, sweep, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(r * 0.06f, cap = StrokeCap.Butt))
-        }
-
-        // Minute dots.
-        for (i in 0 until 60) if (i % 5 != 0) drawCircle(Soft.copy(alpha = 0.3f * a), 0.9f * s, polar(c, r * 0.947f, i * 6f))
-
-        // Hour marks: numerals at the quarters, eight-pointed stars between.
-        val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Gold.copy(alpha = 0.9f * a).toArgb(); textSize = r * 0.13f; textAlign = Paint.Align.CENTER; typeface = latin
-        }
-        for (h in 0 until 12) {
-            val pos = polar(c, r * 0.79f, h * 30f)
-            if (h % 3 == 0) {
-                drawIntoCanvas { it.nativeCanvas.drawText(m.dialNumerals[h / 3], pos.x, pos.y + numPaint.textSize * 0.36f, numPaint) }
-            } else {
-                drawPath(star8(pos.x, pos.y, r * 0.034f), Gold.copy(alpha = 0.7f * a), style = Stroke(1.1f * s))
-            }
-        }
-
-        // Girih-style rosette: a {12/5} star inside a circle, very faint.
-        val rr = r * 0.6f
-        drawCircle(Gold.copy(alpha = 0.09f * a), rr, c, style = Stroke(0.7f * s))
-        for (i in 0 until 12) {
-            drawLine(Gold.copy(alpha = 0.12f * a), polar(c, rr, i * 30f), polar(c, rr, (i + 5) * 30f), strokeWidth = 0.7f * s)
-        }
-
-        // الله in Ruqʿah calligraphy above the centre; the Name of Allah for this hour below it
-        // (or the current prayer when the Names are switched off).
-        drawIntoCanvas { cv ->
-            val allah = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Gold.copy(alpha = 0.92f * a).toArgb(); textSize = r * 0.27f; textAlign = Paint.Align.CENTER
-                typeface = ruqaa ?: Typeface.SERIF
-            }
-            cv.nativeCanvas.drawText("الله", c.x, c.y - r * 0.27f, allah)
-            val n = m.name
-            if (n != null) {
-                val ar = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Gold.copy(alpha = 0.95f * a).toArgb(); textSize = r * 0.17f; textAlign = Paint.Align.CENTER
-                    typeface = amiri ?: Typeface.SERIF
-                }
-                // Long names (e.g. Dhul-Jalali wal-Ikram) shrink to fit inside the rosette.
-                val w = ar.measureText(n.arabic)
-                if (w > r * 0.95f) ar.textSize *= r * 0.95f / w
-                cv.nativeCanvas.drawText(n.arabic, c.x, c.y + r * 0.4f, ar)
-                val tr = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Soft.copy(alpha = 0.62f * a).toArgb(); textSize = r * 0.056f; textAlign = Paint.Align.CENTER
-                    typeface = latin; letterSpacing = 0.14f; isFakeBoldText = true
-                }
-                val t = n.transliteration.uppercase()
-                val tw = tr.measureText(t)
-                if (tw > r * 0.9f) tr.textSize *= r * 0.9f / tw
-                cv.nativeCanvas.drawText(t, c.x, c.y + r * 0.53f, tr)
-            } else m.prayer?.let { p ->
-                val name = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Gold.copy(alpha = 0.75f * a).toArgb(); textSize = r * 0.085f; textAlign = Paint.Align.CENTER; typeface = latin; isFakeBoldText = true
-                    letterSpacing = if (p.rtl) 0f else 0.12f
-                }
-                cv.nativeCanvas.drawText(if (p.rtl) p.name else p.name.uppercase(), c.x, c.y + r * 0.33f, name)
-                p.countdown?.let { cd ->
-                    val small = Paint(name).apply { color = Soft.copy(alpha = 0.6f * a).toArgb(); textSize = r * 0.068f; isFakeBoldText = false; letterSpacing = 0f }
-                    cv.nativeCanvas.drawText("$cd ${p.countdownCaption.orEmpty()}".trim(), c.x, c.y + r * 0.45f, small)
-                }
-            }
-        }
-
-    }
-    val sweep = app.noor.ui.util.rememberSweepClock(m.secondsHand, maxFps = 30)
-    Canvas(Modifier.fillMaxSize()) {
-        val r = size.minDimension / 2f * 0.97f
-        val c = center
-        val s = r / 160f
-        // With the seconds hand, hour and minute hands also glide (time read on every frame).
-        val t = if (m.secondsHand) java.time.LocalTime.now() else null
-        val hour = t?.hour ?: m.hour
-        val minute = (t?.minute ?: m.minute) + (t?.let { (it.second + it.nano / 1e9f) / 60f } ?: 0f)
-        rotate(((hour % 12) + minute / 60f) * 30f, c) { hand(c, r, length = 0.5f, width = 0.05f, diamond = true, color = Soft.copy(alpha = 0.92f * a), s = s) }
-        rotate(minute * 6f, c) { hand(c, r, length = 0.83f, width = 0.032f, diamond = false, color = Gold.copy(alpha = 0.95f * a), s = s) }
-        if (m.secondsHand) {
-            val sec = app.noor.ui.util.secondsOfMinute(sweep.value)
-            rotate(sec * 6f, c) {
-                val red = Color(0xFFE2725B).copy(alpha = 0.9f * a)
-                drawLine(Color.Black, Offset(c.x, c.y + r * 0.2f), Offset(c.x, c.y - r * 0.88f), 4f * s, StrokeCap.Round)
-                drawLine(red, Offset(c.x, c.y + r * 0.2f), Offset(c.x, c.y - r * 0.88f), 1.6f * s, StrokeCap.Round)
-                drawCircle(red, r * 0.03f, Offset(c.x, c.y + r * 0.17f))
-            }
-        }
-        drawPath(star8(c.x, c.y, r * 0.05f), Gold.copy(alpha = a))
-        drawCircle(Color.Black, r * 0.017f, c)
-    }
-    }
-}
-
-/** A tapered hand pointing up from the centre; optional diamond (lozenge) head. */
-private fun DrawScope.hand(c: Offset, r: Float, length: Float, width: Float, diamond: Boolean, color: Color, s: Float) {
-    val w = r * width
-    val tip = c.y - r * length
-    val p = Path().apply {
-        moveTo(c.x, c.y + r * 0.1f)
-        lineTo(c.x - w * 0.55f, c.y - r * 0.04f)
-        if (diamond) {
-            lineTo(c.x - w * 0.25f, tip + r * 0.14f)
-            lineTo(c.x - w * 0.95f, tip + r * 0.075f)
-            lineTo(c.x, tip)
-            lineTo(c.x + w * 0.95f, tip + r * 0.075f)
-            lineTo(c.x + w * 0.25f, tip + r * 0.14f)
-        } else {
-            lineTo(c.x - w * 0.2f, tip + r * 0.04f)
-            lineTo(c.x, tip)
-            lineTo(c.x + w * 0.2f, tip + r * 0.04f)
-        }
-        lineTo(c.x + w * 0.55f, c.y - r * 0.04f)
-        close()
-    }
-    drawPath(p, Color.Black, style = Stroke(3f * s)) // keeps hands readable over the dial art
-    drawPath(p, color)
-}
-
-private fun polar(c: Offset, radius: Float, degreesFromTop: Float): Offset {
-    val rad = Math.toRadians((degreesFromTop - 90f).toDouble())
-    return Offset(c.x + radius * cos(rad).toFloat(), c.y + radius * sin(rad).toFloat())
-}
-
-/** Eight-pointed star (khatam): two overlapping squares, outline only. */
-private fun star8(cx: Float, cy: Float, r: Float): Path = Path().apply {
-    val inner = r * 0.7654f
-    for (i in 0 until 16) {
-        val rr = if (i % 2 == 0) r else inner
-        val ang = Math.toRadians(i * 22.5 - 90.0)
-        val x = cx + (rr * cos(ang)).toFloat()
-        val y = cy + (rr * sin(ang)).toFloat()
-        if (i == 0) moveTo(x, y) else lineTo(x, y)
-    }
-    close()
+    m.reference?.let { Text(it, color = p.accent.copy(alpha = 0.68f * a), fontSize = sp(u * 11.5f), fontFamily = Latin, letterSpacing = 0.5.sp, textAlign = TextAlign.Center) }
 }

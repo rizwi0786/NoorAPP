@@ -14,8 +14,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,20 +40,29 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import app.noor.R
+import app.noor.data.prefs.SettingsRepository
+import app.noor.domain.model.NightClockMode
+import app.noor.domain.model.NightColor
 import app.noor.platform.wallpaper.LockOverlayBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
  * Ambient mode: the Night Clock full screen while NOOR is open. Keeps the screen on only while this
  * window is visible (no wake lock), dims the display, hides the system bars, and closes itself when
- * the battery is low and the phone is not charging. Tap to show Dimmer / Brighter / Exit.
+ * the battery is low and the phone is not charging. Tap to show the controls: Dimmer, Brighter,
+ * Face (next clock face for the way the phone is held), Colour (next colour) and Exit.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @AndroidEntryPoint
 class AmbientActivity : ComponentActivity() {
 
     @Inject lateinit var builder: LockOverlayBuilder
+    @Inject lateinit var settings: SettingsRepository
 
     private val prefs by lazy { getSharedPreferences("noor_ambient", MODE_PRIVATE) }
 
@@ -69,7 +81,10 @@ class AmbientActivity : ComponentActivity() {
         applyBrightness(start)
 
         setContent {
-            val model by rememberNightClock(builder)
+            // The clock is rebuilt as soon as an option changes (here or in the app), not only each minute.
+            val aod by remember { settings.settings.map { it.aod }.distinctUntilChanged() }.collectAsState(initial = null)
+            val model by rememberNightClock(builder, key = aod)
+            val scope = rememberCoroutineScope()
             var level by remember { mutableIntStateOf(start) }
             var controls by remember { mutableStateOf(false) }
             var touch by remember { mutableIntStateOf(0) }
@@ -82,13 +97,32 @@ class AmbientActivity : ComponentActivity() {
             }
             fun set(l: Int) { level = l; applyBrightness(l); prefs.edit().putInt(KEY_LEVEL, l).apply(); touch++ }
 
-            Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { controls = !controls; touch++ }) {
+            BoxWithConstraints(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { controls = !controls; touch++ }) {
+                // Same test as the face itself, so "Face" changes the clock that is showing.
+                val sideways = maxWidth > maxHeight * 1.15f
+                fun nextFace() {
+                    touch++
+                    scope.launch {
+                        settings.updateAod { p ->
+                            val analog = when (p.mode) { NightClockMode.AUTO -> sideways; NightClockMode.DIGITAL -> false; NightClockMode.ANALOG -> true }
+                            if (analog) p.copy(dialStyle = p.dialStyle.next()) else p.copy(digitalStyle = p.digitalStyle.next())
+                        }
+                    }
+                }
+                fun nextColour() { touch++; scope.launch { settings.updateAod { it.copy(color = it.color.next()) } } }
+
                 NightClockFace(model, Modifier.fillMaxSize(), dim = LEVELS[level].text)
                 AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-                    Row(Modifier.navigationBarsPadding().padding(bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFE3C27A))
+                    FlowRow(
+                        Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    ) {
+                        val accent = (aod?.color ?: NightColor.GOLD).palette().accent
+                        val colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.Black.copy(alpha = 0.6f), contentColor = accent)
                         OutlinedButton(onClick = { set((level - 1).coerceAtLeast(0)) }, enabled = level > 0, colors = colors) { Text(stringResource(R.string.nc_dimmer)) }
                         OutlinedButton(onClick = { set((level + 1).coerceAtMost(LEVELS.lastIndex)) }, enabled = level < LEVELS.lastIndex, colors = colors) { Text(stringResource(R.string.nc_brighter)) }
+                        OutlinedButton(onClick = { nextFace() }, colors = colors) { Text(stringResource(R.string.nc_next_face)) }
+                        OutlinedButton(onClick = { nextColour() }, colors = colors) { Text(stringResource(R.string.nc_color)) }
                         OutlinedButton(onClick = { finish() }, colors = colors) { Text(stringResource(R.string.nc_exit)) }
                     }
                 }
@@ -109,6 +143,8 @@ class AmbientActivity : ComponentActivity() {
     }
 
     private data class Level(val screen: Float, val text: Float)
+
+    private inline fun <reified T : Enum<T>> T.next(): T = enumValues<T>().let { it[(ordinal + 1) % it.size] }
 
     private companion object {
         const val KEY_LEVEL = "brightness_level"

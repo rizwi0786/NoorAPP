@@ -29,6 +29,11 @@ import app.noor.domain.model.ContentSelectionPreferences
 import app.noor.domain.model.HighLatitudeRule
 import app.noor.domain.model.LocationMode
 import app.noor.domain.model.LocationSnapshot
+import app.noor.domain.model.NightClockMode
+import app.noor.domain.model.NightClockSize
+import app.noor.domain.model.NightColor
+import app.noor.domain.model.NightDialStyle
+import app.noor.domain.model.NightDigitalStyle
 import app.noor.domain.model.PrayerName
 import app.noor.domain.model.PreviewElements
 import app.noor.domain.model.RotationInterval
@@ -88,6 +93,14 @@ enum class LockTextLanguage(val code: String?) {
 
     fun resolve(translation: app.noor.domain.model.ContentLanguage): String = code ?: translation.code
 }
+
+/**
+ * The Night Clock's clock type. Before there was a choice of three, a switch ("aod_analog") turned
+ * the sideways dial on or off; a phone that has only that older switch keeps what it chose.
+ */
+internal fun nightClockMode(stored: String?, legacyAnalogSideways: Boolean?): NightClockMode =
+    NightClockMode.entries.firstOrNull { it.name == stored }
+        ?: if (legacyAnalogSideways == false) NightClockMode.DIGITAL else NightClockMode.AUTO
 
 @Singleton
 class SettingsRepository @Inject constructor(@ApplicationContext context: Context) {
@@ -153,6 +166,12 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val aodNames = booleanPreferencesKey("aod_names")
         val aodAnalog = booleanPreferencesKey("aod_analog")
         val aodSeconds = booleanPreferencesKey("aod_seconds_hand")
+        val aodDate = booleanPreferencesKey("aod_date")
+        val aodMode = stringPreferencesKey("aod_clock_mode")
+        val aodDigital = stringPreferencesKey("aod_digital_style")
+        val aodDial = stringPreferencesKey("aod_dial_style")
+        val aodColor = stringPreferencesKey("aod_color")
+        val aodSize = stringPreferencesKey("aod_size")
         val lockOverlay = booleanPreferencesKey("lock_reminder_overlay")
         val lockOverlayDate = stringPreferencesKey("lock_overlay_rendered_date")
         val lockGlass = booleanPreferencesKey("lock_glass")
@@ -238,11 +257,17 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             ),
             aod = AodPreferences(
                 amoledBlack = this[K.aodAmoled] ?: true,
-                minimalClock = this[K.aodMinimal] ?: true,
+                // "aod_minimal" (hide the Hijri date) is the older form of this switch.
+                showHijri = this[K.aodMinimal]?.not() ?: false,
+                showDate = this[K.aodDate] ?: true,
                 showReminder = this[K.aodReminder] ?: true,
                 showNextPrayer = this[K.aodPrayer] ?: true,
                 showNames = this[K.aodNames] ?: true,
-                analogLandscape = this[K.aodAnalog] ?: true,
+                mode = nightClockMode(this[K.aodMode], this[K.aodAnalog]),
+                digitalStyle = enum(K.aodDigital, NightDigitalStyle.THIN),
+                dialStyle = enum(K.aodDial, NightDialStyle.ISLAMIC),
+                color = enum(K.aodColor, NightColor.GOLD),
+                size = enum(K.aodSize, NightClockSize.MEDIUM),
                 secondsHand = this[K.aodSeconds] ?: true,
             ),
             previewWallpaperId = this[K.pvWallpaper],
@@ -374,7 +399,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun updateAod(transform: (AodPreferences) -> AodPreferences) = store.edit { p ->
         val c = transform(p.toSettings().aod)
-        p[K.aodAmoled] = c.amoledBlack; p[K.aodMinimal] = c.minimalClock; p[K.aodReminder] = c.showReminder; p[K.aodPrayer] = c.showNextPrayer; p[K.aodNames] = c.showNames; p[K.aodAnalog] = c.analogLandscape; p[K.aodSeconds] = c.secondsHand
+        p[K.aodAmoled] = c.amoledBlack; p[K.aodMinimal] = !c.showHijri; p[K.aodDate] = c.showDate; p[K.aodReminder] = c.showReminder; p[K.aodPrayer] = c.showNextPrayer; p[K.aodNames] = c.showNames
+        p[K.aodMode] = c.mode.name; p[K.aodDigital] = c.digitalStyle.name; p[K.aodDial] = c.dialStyle.name; p[K.aodColor] = c.color.name; p[K.aodSize] = c.size.name; p[K.aodSeconds] = c.secondsHand
     }
 
     /** Data deletion (FR-009): resets everything except the seeded-content marker. */

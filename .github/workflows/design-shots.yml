@@ -1,6 +1,7 @@
 name: Design screenshots
 
-# Renders the Night Clock off-device (Robolectric native graphics) and publishes the PNGs to the
+# Renders the Night Clock (every face, dial and colour), its settings screen, Home's lock-screen card
+# and the bottom bar off-device (Robolectric native graphics) and publishes the PNGs to the
 # "design-shots" branch, so the design can be reviewed without a phone.
 on:
   workflow_dispatch:
@@ -12,6 +13,10 @@ on:
       - "noor-android/app/src/main/java/app/noor/ui/navigation/**"
       - "noor-android/app/src/main/java/app/noor/ui/components/FitText.kt"
       - "noor-android/app/src/test/java/app/noor/ui/navigation/**"
+      - "noor-android/app/src/main/java/app/noor/feature/preview/NightClockScreen.kt"
+      - "noor-android/app/src/test/java/app/noor/feature/preview/**"
+      - "noor-android/app/src/main/java/app/noor/feature/home/**"
+      - "noor-android/app/src/test/java/app/noor/feature/home/**"
       - ".github/workflows/design-shots.yml"
 
 permissions:

@@ -53,15 +53,34 @@ data class PreviewElements(
     val showSafeArea: Boolean = false,
 )
 
+/** Which clock the Night Clock shows. AUTO: digital upright, analog when the phone lies sideways. */
+enum class NightClockMode { AUTO, DIGITAL, ANALOG }
+
+/** Night Clock digital faces. Stored by name: never rename, only add. */
+enum class NightDigitalStyle { THIN, BOLD, ELEGANT, STACKED, OUTLINE }
+
+/** Night Clock analog dials. Stored by name: never rename, only add. */
+enum class NightDialStyle { ISLAMIC, KHATAM, NUMERALS, MINIMAL }
+
+/** Night Clock colours. RED keeps every lit pixel red, which is easiest on eyes used to the dark. */
+enum class NightColor { GOLD, IVORY, EMERALD, SKY, ROSE, RED }
+
+enum class NightClockSize(val scale: Float) { SMALL(0.85f), MEDIUM(1f), LARGE(1.15f) }
+
 data class AodPreferences(
     val amoledBlack: Boolean = true,
-    val minimalClock: Boolean = true,
+    val showHijri: Boolean = false,
+    /** Weekday and date under the clock. */
+    val showDate: Boolean = true,
     val showReminder: Boolean = true,
     val showNextPrayer: Boolean = true,
-    /** Night Clock: one of the 99 Names of Allah, changing every few minutes. */
+    /** Night Clock: one of the 99 Names of Allah, changing every hour. */
     val showNames: Boolean = true,
-    /** Night Clock: Islamic analog clock when the phone lies sideways. */
-    val analogLandscape: Boolean = true,
+    val mode: NightClockMode = NightClockMode.AUTO,
+    val digitalStyle: NightDigitalStyle = NightDigitalStyle.THIN,
+    val dialStyle: NightDialStyle = NightDialStyle.ISLAMIC,
+    val color: NightColor = NightColor.GOLD,
+    val size: NightClockSize = NightClockSize.MEDIUM,
     /** Night Clock analog dial: a smoothly sweeping seconds hand. */
     val secondsHand: Boolean = true,
 )

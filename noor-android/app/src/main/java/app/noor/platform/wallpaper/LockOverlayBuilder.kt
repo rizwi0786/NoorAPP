@@ -84,8 +84,8 @@ class LockOverlayBuilder @Inject constructor(
         fun digits(x: String) = Numerals.apply(x, numerals, lang)
         val is24 = s.clock.use24Hour ?: android.text.format.DateFormat.is24HourFormat(context)
         val clock = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.US).format(now)
-        val date = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale(lang)).format(now)
-        val hijri = if (!aod.minimalClock) {
+        val date = if (aod.showDate) DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale(lang)).format(now) else null
+        val hijri = if (aod.showHijri) {
             val h = app.noor.data.hijri.HijriDates.resolve(now.toLocalDate(), s.clock.hijriCalendar, s.clock.hijriOffsetDays)
             "${h.day} ${app.noor.data.hijri.HijriDates.monthName(h.month, lang)} ${h.year}${app.noor.data.hijri.HijriDates.yearSuffix(lang)}"
         } else null
@@ -95,8 +95,7 @@ class LockOverlayBuilder @Inject constructor(
         val day = now.toLocalDate()
         val today = if (aod.showNextPrayer) prayers.schedule(day) else null
         val current = today?.let { PrayerTimeCalculator.currentPrayer(it, prayers.schedule(day.plusDays(1)), now.toInstant(), prayers.schedule(day.minusDays(1))) }
-        val prayer = if (aod.showNextPrayer) prayerPanel(now, lang, numerals, s.clock.use24Hour, live = true)
-            ?.let { if (aod.minimalClock) it.copy(sunrise = null, sunset = null) else it } else null
+        val prayer = if (aod.showNextPrayer) prayerPanel(now, lang, numerals, s.clock.use24Hour, live = true) else null
         val strip = today?.times.orEmpty().filter { it.name != PrayerName.SUNRISE }.map { t ->
             NightPrayer(
                 name = res.getString(label(t.name)),
@@ -134,10 +133,12 @@ class LockOverlayBuilder @Inject constructor(
         val name = if (aod.showNames) app.noor.domain.names.AsmaUlHusna.forEpochMinute(localMinute) else null
         return NightClock(
             time = digits(clock),
+            hourText = digits(DateTimeFormatter.ofPattern(if (is24) "HH" else "hh", Locale.US).format(now)),
+            minuteText = digits(DateTimeFormatter.ofPattern("mm", Locale.US).format(now)),
             amPm = if (is24) null else DateTimeFormatter.ofPattern("a", Locale(lang)).format(now),
             hour = now.hour,
             minute = now.minute,
-            date = digits(date),
+            date = date?.let { digits(it) },
             hijri = hijri?.let { digits(it) },
             prayer = prayer,
             prayers = strip,
@@ -152,10 +153,14 @@ class LockOverlayBuilder @Inject constructor(
             name = name,
             nameMeaning = name?.meaning(lang),
             nameNumber = name?.let { digits("${it.number} / 99") },
-            dialNumerals = listOf(12, 3, 6, 9).map { digits(it.toString()) },
+            dialNumerals = (listOf(12) + (1..11)).map { digits(it.toString()) },
             rtl = lang != "en",
             amoled = aod.amoledBlack,
-            analogLandscape = aod.analogLandscape,
+            mode = aod.mode,
+            digitalStyle = aod.digitalStyle,
+            dialStyle = aod.dialStyle,
+            color = aod.color,
+            size = aod.size,
             secondsHand = aod.secondsHand,
             epochMinute = epochMinute,
         )
@@ -228,10 +233,14 @@ class LockOverlayBuilder @Inject constructor(
 /** Night Clock content, already localized and formatted. */
 data class NightClock(
     val time: String,
+    /** Two-digit hour and minute on their own, for the stacked face. */
+    val hourText: String,
+    val minuteText: String,
     val amPm: String?,
     val hour: Int,
     val minute: Int,
-    val date: String,
+    /** Weekday and date, or null when switched off. */
+    val date: String?,
     val hijri: String?,
     val prayer: PrayerPanel?,
     /** Fajr … Isha for today (sunrise excluded). */
@@ -248,11 +257,15 @@ data class NightClock(
     val name: app.noor.domain.names.AllahName?,
     val nameMeaning: String?,
     val nameNumber: String?,
-    /** "12", "3", "6", "9" in the user's digits. */
+    /** "12", "1", "2" … "11" in the user's digits (index = hour position on the dial). */
     val dialNumerals: List<String>,
     val rtl: Boolean,
     val amoled: Boolean,
-    val analogLandscape: Boolean,
+    val mode: app.noor.domain.model.NightClockMode = app.noor.domain.model.NightClockMode.AUTO,
+    val digitalStyle: app.noor.domain.model.NightDigitalStyle = app.noor.domain.model.NightDigitalStyle.THIN,
+    val dialStyle: app.noor.domain.model.NightDialStyle = app.noor.domain.model.NightDialStyle.ISLAMIC,
+    val color: app.noor.domain.model.NightColor = app.noor.domain.model.NightColor.GOLD,
+    val size: app.noor.domain.model.NightClockSize = app.noor.domain.model.NightClockSize.MEDIUM,
     val secondsHand: Boolean = false,
     val epochMinute: Long,
 )

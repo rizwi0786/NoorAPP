@@ -1,7 +1,5 @@
 package app.noor.feature.preview
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,34 +16,24 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Contrast
-import androidx.compose.material.icons.rounded.CropFree
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -122,13 +110,8 @@ class PreviewViewModel @Inject constructor(
     fun toggleReminder() = viewModelScope.launch { settings.updatePreview { it.copy(showReminder = !it.showReminder) } }
     fun togglePrayer() = viewModelScope.launch { settings.updatePreview { it.copy(showPrayer = !it.showPrayer) }; refreshLock() }
     fun toggleSafeArea() = viewModelScope.launch { settings.updatePreview { it.copy(showSafeArea = !it.showSafeArea) } }
-    fun setAmoled(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(amoledBlack = v) } }
-    fun setMinimal(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(minimalClock = v) } }
-    fun setAodReminder(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showReminder = v) } }
-    fun setAodPrayer(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showNextPrayer = v) } }
-    fun setAodNames(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(showNames = v) } }
-    fun setAodAnalog(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(analogLandscape = v) } }
-    fun setAodSeconds(v: Boolean) = viewModelScope.launch { settings.updateAod { it.copy(secondsHand = v) } }
+    /** Night Clock options (see NightClockScreen.kt). */
+    fun updateAod(change: (app.noor.domain.model.AodPreferences) -> app.noor.domain.model.AodPreferences) = viewModelScope.launch { settings.updateAod(change) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -215,81 +198,6 @@ fun LockPreviewScreen(onBack: () -> Unit, onOpenClock: () -> Unit, vm: PreviewVi
                     }
                 }
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AodScreen(onBack: () -> Unit, vm: PreviewViewModel = hiltViewModel()) {
-    val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val aod = state.settings.aod
-    // Rebuilt every minute and whenever a setting changes, so the preview is exactly what will show.
-    val model by app.noor.platform.nightclock.rememberNightClock(vm.nightClock, key = state.settings to state.active?.content?.id)
-    val dreamIntent = remember { Intent(Settings.ACTION_DREAM_SETTINGS) }
-    val hasDreams = remember { dreamIntent.resolveActivity(context.packageManager) != null }
-    var sideways by rememberSaveable { mutableStateOf(false) }
-
-    Scaffold(containerColor = Color.Transparent, topBar = { NoorTopBar(stringResource(R.string.aod_title), onBack) }) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                    FilterChip(!sideways, { sideways = false }, { Text(stringResource(R.string.nc_upright)) })
-                    FilterChip(sideways, { sideways = true }, { Text(stringResource(R.string.nc_sideways)) })
-                }
-            }
-            item {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    val shape = RoundedCornerShape(28.dp)
-                    app.noor.platform.nightclock.NightClockFace(
-                        model,
-                        (if (sideways) Modifier.fillMaxWidth().aspectRatio(19.5f / 9f) else Modifier.width(250.dp).aspectRatio(9f / 19.5f))
-                            .clip(shape).border(1.dp, Noor.colors.gold.copy(alpha = 0.35f), shape),
-                        drift = false,
-                    )
-                }
-            }
-            item { InfoNote(stringResource(R.string.aod_disclaimer), icon = Icons.Rounded.Info) }
-
-            item { SectionHeader(stringResource(R.string.nc_ambient_title)) }
-            item {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.nc_ambient_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.material3.Button(
-                        onClick = { context.startActivity(Intent(context, app.noor.platform.nightclock.AmbientActivity::class.java)) },
-                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
-                    ) { Text(stringResource(R.string.nc_ambient_start)) }
-                }
-            }
-
-            item { SectionHeader(stringResource(R.string.nc_dream_title)) }
-            item {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Text(
-                        stringResource(if (hasDreams) R.string.nc_dream_desc else R.string.nc_dream_missing),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (hasDreams) OutlinedButton(
-                        onClick = { runCatching { context.startActivity(dreamIntent) } },
-                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
-                    ) { Text(stringResource(R.string.nc_dream_open)) }
-                }
-            }
-
-            item { SectionHeader(stringResource(R.string.aod_style)) }
-            item {
-                GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
-                    SettingSwitchRow(stringResource(R.string.aod_amoled), aod.amoledBlack, { vm.setAmoled(it) }, icon = Icons.Rounded.Contrast, subtitle = stringResource(R.string.aod_amoled_desc))
-                    SettingSwitchRow(stringResource(R.string.aod_minimal), aod.minimalClock, { vm.setMinimal(it) }, icon = Icons.Rounded.Schedule, subtitle = stringResource(R.string.aod_minimal_desc))
-                    SettingSwitchRow(stringResource(R.string.aod_reminder), aod.showReminder, { vm.setAodReminder(it) }, icon = Icons.Rounded.AutoStories)
-                    SettingSwitchRow(stringResource(R.string.aod_prayer), aod.showNextPrayer, { vm.setAodPrayer(it) }, icon = Icons.Rounded.Mosque)
-                    SettingSwitchRow(stringResource(R.string.names_title), aod.showNames, { vm.setAodNames(it) }, icon = Icons.Rounded.AutoAwesome, subtitle = stringResource(R.string.nc_names_desc))
-                    SettingSwitchRow(stringResource(R.string.nc_analog), aod.analogLandscape, { vm.setAodAnalog(it); if (it) sideways = true }, icon = Icons.Rounded.Schedule, subtitle = stringResource(R.string.nc_analog_desc))
-                    if (aod.analogLandscape) SettingSwitchRow(stringResource(R.string.nc_seconds), aod.secondsHand, { vm.setAodSeconds(it); sideways = true }, icon = Icons.Rounded.Timer, subtitle = stringResource(R.string.nc_seconds_desc))
-                }
-            }
-            item { InfoNote(stringResource(R.string.aod_tip), icon = Icons.Rounded.Info) }
         }
     }
 }
