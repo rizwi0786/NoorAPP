@@ -607,4 +607,11 @@
     <string name="nc_seconds_desc">A smoothly sweeping seconds hand on the analog dial</string>
     <string name="clock_seconds_desc">Analog: a smoothly sweeping seconds hand. Digital: shows seconds.</string>
     <string name="clock_where_note">Android draws its own lock-screen clock, which apps cannot change. This clock appears on NOOR’s Home screen and previews; the Night clock has its own analog dial.</string>
+    <string name="wp_auto_change">Auto change</string>
+    <string name="wp_auto_off">Off</string>
+    <string name="wp_sheet_desc">NOOR can pick a new wallpaper by itself. Every design is shown once, in random order, before any repeats.</string>
+    <string name="wp_shuffle_now">New wallpaper now</string>
+    <string name="wp_shuffle_done">New wallpaper applied</string>
+    <string name="wp_shuffle_failed">Could not change the wallpaper. Try again.</string>
+    <string name="rotation_more">More reminder &amp; wallpaper options</string>
 </resources>

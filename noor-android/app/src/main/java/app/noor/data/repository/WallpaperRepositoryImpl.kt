@@ -115,13 +115,20 @@ class WallpaperRepositoryImpl @Inject constructor(
         dao.upsertPreference(pref.toEntity())
     }
 
-    override suspend fun rotateEligible(source: RotationEventSource, reminderChanged: Boolean): Set<WallpaperDestination> = applyMutex.withLock {
-        withContext(Dispatchers.IO) {
-            val favourites = dao.favouriteIds().toSet()
-            val done = mutableSetOf<WallpaperDestination>()
-            for (dest in listOf(WallpaperDestination.LOCK, WallpaperDestination.HOME)) {
-                val pref = dao.preference(dest.name)?.toDomain() ?: continue
-                if (!pref.rotationEnabled) continue
+    /**
+     * "New wallpaper now": a fresh shuffle pick for the screens set to change automatically; if none
+     * are, for the screens NOOR set before (or the lock screen).
+     */
+    suspend fun shuffleNow(): Set<WallpaperDestination> {
+        val prefs = withContext(Dispatchers.IO) { listOf(WallpaperDestination.LOCK, WallpaperDestination.HOME).associateWith { dao.preference(it.name)?.toDomain() } }
+        val targets = prefs.filterValues { it?.rotationEnabled == true }.keys
+            .ifEmpty { prefs.filterValues { it?.lastAppliedAt != null }.keys }
+            .ifEmpty { setOf(WallpaperDestination.LOCK) }
+        return rotate { dest, _ -> dest in targets }
+    }
+
+    override suspend fun rotateEligible(source: RotationEventSource, reminderChanged: Boolean): Set<WallpaperDestination> = rotate { _, pref ->
+        pref != null && pref.rotationEnabled && run {
                 val modeMatches = if (pref.rotationMode == WallpaperRotationMode.WITH_REMINDER) reminderChanged else when (source) {
                     RotationEventSource.UNLOCK -> pref.rotationMode == WallpaperRotationMode.ON_UNLOCK
                     RotationEventSource.SCHEDULED, RotationEventSource.FOREGROUND_RECONCILE -> pref.rotationMode == WallpaperRotationMode.INTERVAL &&
@@ -129,8 +136,18 @@ class WallpaperRepositoryImpl @Inject constructor(
                     RotationEventSource.MANUAL -> false // only "With reminder" screens follow a manual change
                     RotationEventSource.INITIAL -> false
                 }
-                if (!modeMatches) continue
-                val pool = WallpaperCatalog.all.filter { !pref.favouritesOnly || it.id in favourites }.ifEmpty { WallpaperCatalog.all }
+                modeMatches
+        }
+    }
+
+    private suspend fun rotate(eligible: suspend (WallpaperDestination, DestinationPreference?) -> Boolean): Set<WallpaperDestination> = applyMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val favourites = dao.favouriteIds().toSet()
+            val done = mutableSetOf<WallpaperDestination>()
+            for (dest in listOf(WallpaperDestination.LOCK, WallpaperDestination.HOME)) {
+                val pref = dao.preference(dest.name)?.toDomain()
+                if (!eligible(dest, pref)) continue
+                val pool = WallpaperCatalog.all.filter { pref?.favouritesOnly != true || it.id in favourites }.ifEmpty { WallpaperCatalog.all }
                 val next = ContentRotationPolicy.pickShuffled(pool, { it.id }, dao.recent(dest.name, 10_000)) ?: continue
                 if (dest == WallpaperDestination.LOCK && platform.isNoorLiveOnLock()) {
                     // The live wallpaper redraws itself from the saved selection.

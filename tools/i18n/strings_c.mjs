@@ -194,4 +194,11 @@ export default {
   nc_seconds_desc: ["A smoothly sweeping seconds hand on the analog dial","عقرب ثوانٍ يدور بانسياب على الساعة","گھڑی پر رواں انداز میں چلتی سیکنڈ کی سوئی"],
   clock_seconds_desc: ["Analog: a smoothly sweeping seconds hand. Digital: shows seconds.","بعقارب: عقرب ثوانٍ ينساب بسلاسة. رقمي: يعرض الثواني.","سوئیوں والی: رواں سیکنڈ کی سوئی۔ ڈیجیٹل: سیکنڈ دکھاتی ہے۔"],
   clock_where_note: ["Android draws its own lock-screen clock, which apps cannot change. This clock appears on NOOR’s Home screen and previews; the Night clock has its own analog dial.","يرسم أندرويد ساعة شاشة القفل بنفسه ولا يمكن للتطبيقات تغييرها. تظهر هذه الساعة في الصفحة الرئيسية لنور وفي المعاينات؛ ولساعة الليل ساعتها بعقارب الخاصة.","لاک اسکرین کی گھڑی اینڈرائیڈ خود بناتا ہے، ایپس اسے نہیں بدل سکتیں۔ یہ گھڑی نور کی ہوم اسکرین اور پیش منظر میں نظر آتی ہے؛ رات کی گھڑی کی اپنی سوئیوں والی گھڑی ہے۔"],
+  wp_auto_change: ["Auto change","تغيير تلقائي","خودکار تبدیلی"],
+  wp_auto_off: ["Off","متوقف","بند"],
+  wp_sheet_desc: ["NOOR can pick a new wallpaper by itself. Every design is shown once, in random order, before any repeats.","يمكن لنور اختيار خلفية جديدة بنفسه. تُعرض كل الخلفيات مرة واحدة بترتيب عشوائي قبل أي تكرار.","نور خود نیا وال پیپر چن سکتا ہے۔ ہر ڈیزائن ایک بار، بے ترتیب، دکھایا جاتا ہے، پھر ہی کوئی دہرایا جاتا ہے۔"],
+  wp_shuffle_now: ["New wallpaper now","خلفية جديدة الآن","ابھی نیا وال پیپر"],
+  wp_shuffle_done: ["New wallpaper applied","تم تطبيق خلفية جديدة","نیا وال پیپر لگ گیا"],
+  wp_shuffle_failed: ["Could not change the wallpaper. Try again.","تعذّر تغيير الخلفية. حاول مرة أخرى.","وال پیپر نہیں بدل سکا۔ دوبارہ کوشش کریں۔"],
+  rotation_more: ["More reminder & wallpaper options","مزيد من خيارات التذكير والخلفية","یاددہانی اور وال پیپر کے مزید اختیارات"],
 };

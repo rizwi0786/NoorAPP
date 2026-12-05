@@ -144,6 +144,8 @@ class SettingsViewModel @Inject constructor(
         coordinator.nextNow()
     }
     fun rotateNow() = viewModelScope.launch { coordinator.nextNow() }
+    /** One new wallpaper right away (shuffle pick); reports how many screens changed. */
+    fun shuffleWallpapersNow(done: (Int) -> Unit) = viewModelScope.launch { done(runCatching { wallpapers.shuffleNow().size }.getOrDefault(0)) }
     fun setUnlocksPerChange(n: Int) = viewModelScope.launch { settings.setUnlocksPerChange(n) }
     val unlockCount: StateFlow<Int> = settings.unlockCount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
     fun setLockOverlay(v: Boolean) = viewModelScope.launch { settings.setLockReminderOverlay(v) }

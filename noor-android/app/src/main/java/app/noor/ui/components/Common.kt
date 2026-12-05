@@ -218,6 +218,21 @@ fun IconTile(icon: ImageVector, tint: Color = Noor.colors.gold, size: Dp = 44.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoorTopBar(title: String, onBack: (() -> Unit)?, scroll: TopAppBarScrollBehavior? = null, actions: @Composable RowScope.() -> Unit = {}) {
+    // Without a scroll behaviour a large bar never collapses: it would leave a tall empty band under
+    // the back arrow on every screen. Use a compact bar (title beside the arrow) instead.
+    if (scroll == null) {
+        androidx.compose.material3.TopAppBar(
+            title = { Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
+                }
+            },
+            actions = actions,
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+        )
+        return
+    }
     LargeTopAppBar(
         title = { Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {

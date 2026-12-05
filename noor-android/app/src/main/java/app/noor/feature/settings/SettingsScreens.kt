@@ -455,7 +455,7 @@ fun RotationSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
 }
 
 @Composable
-private fun DestinationRotationCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, pref: DestinationPreference?, update: ((DestinationPreference) -> DestinationPreference) -> Unit) {
+internal fun DestinationRotationCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, pref: DestinationPreference?, update: ((DestinationPreference) -> DestinationPreference) -> Unit) {
     val enabled = pref?.rotationEnabled == true
     GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
         SettingSwitchRow(title, enabled, { v -> update { it.copy(rotationEnabled = v) } }, icon = icon, subtitle = stringResource(R.string.wp_rotation_independent))

@@ -607,4 +607,11 @@
     <string name="nc_seconds_desc">عقرب ثوانٍ يدور بانسياب على الساعة</string>
     <string name="clock_seconds_desc">بعقارب: عقرب ثوانٍ ينساب بسلاسة. رقمي: يعرض الثواني.</string>
     <string name="clock_where_note">يرسم أندرويد ساعة شاشة القفل بنفسه ولا يمكن للتطبيقات تغييرها. تظهر هذه الساعة في الصفحة الرئيسية لنور وفي المعاينات؛ ولساعة الليل ساعتها بعقارب الخاصة.</string>
+    <string name="wp_auto_change">تغيير تلقائي</string>
+    <string name="wp_auto_off">متوقف</string>
+    <string name="wp_sheet_desc">يمكن لنور اختيار خلفية جديدة بنفسه. تُعرض كل الخلفيات مرة واحدة بترتيب عشوائي قبل أي تكرار.</string>
+    <string name="wp_shuffle_now">خلفية جديدة الآن</string>
+    <string name="wp_shuffle_done">تم تطبيق خلفية جديدة</string>
+    <string name="wp_shuffle_failed">تعذّر تغيير الخلفية. حاول مرة أخرى.</string>
+    <string name="rotation_more">مزيد من خيارات التذكير والخلفية</string>
 </resources>

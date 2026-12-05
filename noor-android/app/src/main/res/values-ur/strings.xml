@@ -607,4 +607,11 @@
     <string name="nc_seconds_desc">گھڑی پر رواں انداز میں چلتی سیکنڈ کی سوئی</string>
     <string name="clock_seconds_desc">سوئیوں والی: رواں سیکنڈ کی سوئی۔ ڈیجیٹل: سیکنڈ دکھاتی ہے۔</string>
     <string name="clock_where_note">لاک اسکرین کی گھڑی اینڈرائیڈ خود بناتا ہے، ایپس اسے نہیں بدل سکتیں۔ یہ گھڑی نور کی ہوم اسکرین اور پیش منظر میں نظر آتی ہے؛ رات کی گھڑی کی اپنی سوئیوں والی گھڑی ہے۔</string>
+    <string name="wp_auto_change">خودکار تبدیلی</string>
+    <string name="wp_auto_off">بند</string>
+    <string name="wp_sheet_desc">نور خود نیا وال پیپر چن سکتا ہے۔ ہر ڈیزائن ایک بار، بے ترتیب، دکھایا جاتا ہے، پھر ہی کوئی دہرایا جاتا ہے۔</string>
+    <string name="wp_shuffle_now">ابھی نیا وال پیپر</string>
+    <string name="wp_shuffle_done">نیا وال پیپر لگ گیا</string>
+    <string name="wp_shuffle_failed">وال پیپر نہیں بدل سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="rotation_more">یاددہانی اور وال پیپر کے مزید اختیارات</string>
 </resources>

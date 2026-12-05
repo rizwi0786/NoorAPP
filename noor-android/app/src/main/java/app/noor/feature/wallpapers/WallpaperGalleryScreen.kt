@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -41,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,6 +79,9 @@ fun WallpaperGalleryScreen(onOpen: (String) -> Unit, onOpenRotation: () -> Unit,
         if (uri != null) scope.launch { vm.addPhoto(context, uri)?.let { onOpen(it.id) } }
     }
 
+    var showAuto by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showAuto) WallpaperAutoChangeSheet(onDismiss = { showAuto = false }, onMoreOptions = onOpenRotation)
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
         modifier = Modifier.fillMaxSize().statusBarsPadding(),
@@ -92,7 +95,7 @@ fun WallpaperGalleryScreen(onOpen: (String) -> Unit, onOpenRotation: () -> Unit,
                     Text(stringResource(R.string.wallpapers_title), style = MaterialTheme.typography.headlineLarge)
                     Text(stringResource(R.string.wallpapers_subtitle, WallpaperCatalog.all.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = onOpenRotation) { Icon(Icons.Rounded.Autorenew, stringResource(R.string.wp_rotation)) }
+                AutoChangeButton(onClick = { showAuto = true })
             }
         }
         // Independent current selections (S08 "Show independent current selections").
