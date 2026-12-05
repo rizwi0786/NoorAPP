@@ -118,14 +118,15 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         val dayPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFE3C27A.toInt(); textSize = 46f * u
             typeface = if (face != null) android.graphics.Typeface.create(face, android.graphics.Typeface.BOLD) else android.graphics.Typeface.DEFAULT_BOLD
-            setShadowLayer(6f * u, 0f, 2f * u, 0x66000000)
+            setShadowLayer(8f * u, 0f, 2f * u, 0xB3000000.toInt())
         }
         val monthPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFF5F5F5.toInt(); textSize = 30f * u; typeface = face
-            setShadowLayer(6f * u, 0f, 2f * u, 0x66000000)
+            setShadowLayer(8f * u, 0f, 2f * u, 0xB3000000.toInt())
         }
         val yearPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xB3FFFFFF.toInt(); textSize = 24f * u; typeface = face
+            color = 0xE6FFFFFF.toInt(); textSize = 24f * u; typeface = face
+            setShadowLayer(8f * u, 0f, 2f * u, 0xB3000000.toInt())
         }
         val icon = 34f * u
         val gap = 12f * u
@@ -195,7 +196,7 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
     private fun layout(text: String, width: Int, size: Float, color: Int, face: Typeface?, rtl: Boolean, lineSpacing: Float): StaticLayout {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color; textSize = size; typeface = face
-            setShadowLayer(size * 0.15f, 0f, size * 0.05f, 0x66000000)
+            setShadowLayer(size * 0.18f, 0f, size * 0.05f, 0xB3000000.toInt())
         }
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, width.coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_CENTER)

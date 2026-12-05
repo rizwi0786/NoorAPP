@@ -23,32 +23,34 @@ object Glass {
 
     fun card(c: Canvas, background: Bitmap?, rect: RectF, radius: Float, u: Float, glass: Boolean) {
         val clip = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
-        if (glass && background != null && !background.isRecycled) {
-            val src = Rect(
-                max(0, rect.left.toInt()), max(0, rect.top.toInt()),
-                min(background.width, rect.right.toInt()), min(background.height, rect.bottom.toInt()),
-            )
-            if (src.width() > 4 && src.height() > 4) {
-                val region = Bitmap.createBitmap(background, src.left, src.top, src.width(), src.height())
-                val small = Bitmap.createScaledBitmap(region, max(1, src.width() / 14), max(1, src.height() / 14), true)
-                val mid = Bitmap.createScaledBitmap(small, max(1, src.width() / 5), max(1, src.height() / 5), true)
-                val lum = averageLuminance(small)
+        val src = background?.takeIf { !it.isRecycled }?.let {
+            Rect(max(0, rect.left.toInt()), max(0, rect.top.toInt()), min(it.width, rect.right.toInt()), min(it.height, rect.bottom.toInt()))
+        }?.takeIf { it.width() > 4 && it.height() > 4 }
+        if (background == null || src == null) {
+            solid(c, rect, radius, SOLID_SHADE)
+        } else {
+            val region = Bitmap.createBitmap(background, src.left, src.top, src.width(), src.height())
+            // Readability is set by the brightest parts behind the text, not the average: a white
+            // star on a dark ground averages "medium" but still washes white letters out.
+            val probe = Bitmap.createScaledBitmap(region, max(1, src.width() / 6), max(1, src.height() / 6), true)
+            val bright = brightLuminance(probe)
+            probe.recycle()
+            if (glass) {
+                // Heavy blur (1/24 scale, smoothly enlarged) so pattern lines never cut through letters.
+                val small = Bitmap.createScaledBitmap(region, max(1, src.width() / 24), max(1, src.height() / 24), true)
                 c.save()
                 c.clipPath(clip)
-                c.drawBitmap(mid, null, RectF(src), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-                // Adaptive tint: brighter backgrounds get more shade for legible white text.
-                val shade = (0x33 + (lum * 0x60)).toInt().coerceIn(0x33, 0x99)
-                c.drawRect(rect, Paint().apply { color = Color.argb(shade, 0, 0, 0) })
+                c.drawBitmap(small, null, RectF(src), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+                c.drawRect(rect, Paint().apply { color = Color.argb((shadeFor(bright, blurred = true) * 255).toInt(), 0, 0, 0) })
                 c.drawRect(rect, Paint().apply {
-                    shader = LinearGradient(0f, rect.top, 0f, rect.bottom, 0x1FFFFFFF, 0x05FFFFFF, Shader.TileMode.CLAMP)
+                    shader = LinearGradient(0f, rect.top, 0f, rect.bottom, 0x1AFFFFFF, 0x05FFFFFF, Shader.TileMode.CLAMP)
                 })
                 c.restore()
-                region.recycle(); small.recycle(); mid.recycle()
+                small.recycle()
             } else {
-                solid(c, rect, radius)
+                solid(c, rect, radius, max(SOLID_SHADE, shadeFor(bright, blurred = false)))
             }
-        } else {
-            solid(c, rect, radius)
+            region.recycle()
         }
         // Light edge: brighter at the top, fading down (the "glass rim").
         c.drawRoundRect(rect, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -58,23 +60,37 @@ object Glass {
         })
     }
 
-    private fun solid(c: Canvas, rect: RectF, radius: Float) {
-        c.drawRoundRect(rect, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x8C000000.toInt() })
+    private const val SOLID_SHADE = 0.55f
+
+    /**
+     * Black-tint opacity that keeps white text at WCAG contrast 4.5:1 or better over a background
+     * whose bright parts have relative luminance [bright]: (1.05) / (L·(1−a) + 0.05) ≥ 4.5.
+     * A sharp (unblurred) background needs a little more, as its edges still compete with the letters.
+     */
+    internal fun shadeFor(bright: Float, blurred: Boolean): Float {
+        val target = if (blurred) 0.18f else 0.13f
+        val needed = if (bright <= target) 0f else 1f - target / bright
+        return needed.coerceIn(0.28f, 0.86f)
     }
 
-    private fun averageLuminance(b: Bitmap): Float {
-        var sum = 0.0; var n = 0
-        val stepX = max(1, b.width / 8); val stepY = max(1, b.height / 8)
-        var y = 0
-        while (y < b.height) {
-            var x = 0
-            while (x < b.width) {
-                val p = b.getPixel(x, y)
-                sum += (0.2126 * Color.red(p) + 0.7152 * Color.green(p) + 0.0722 * Color.blue(p)) / 255.0
-                n++; x += stepX
-            }
-            y += stepY
+    private fun solid(c: Canvas, rect: RectF, radius: Float, shade: Float) {
+        c.drawRoundRect(rect, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb((shade * 255).toInt(), 0, 0, 0) })
+    }
+
+    /** 90th-percentile relative luminance (linear sRGB, as WCAG defines it). */
+    internal fun brightLuminance(b: Bitmap): Float {
+        val values = ArrayList<Float>(b.width * b.height)
+        for (y in 0 until b.height) for (x in 0 until b.width) {
+            val p = b.getPixel(x, y)
+            values += (0.2126f * lin(Color.red(p)) + 0.7152f * lin(Color.green(p)) + 0.0722f * lin(Color.blue(p)))
         }
-        return if (n == 0) 0.5f else (sum / n).toFloat()
+        if (values.isEmpty()) return 0.5f
+        values.sort()
+        return values[((values.size - 1) * 0.9f).toInt()]
+    }
+
+    private fun lin(v: Int): Float {
+        val s = v / 255f
+        return if (s <= 0.04045f) s / 12.92f else Math.pow(((s + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
     }
 }

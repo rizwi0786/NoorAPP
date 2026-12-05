@@ -117,7 +117,7 @@ object PrayerPanelRenderer {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color; textSize = size; letterSpacing = spacing; textAlign = align
             typeface = if (bold && face != null) Typeface.create(face, Typeface.BOLD) else face
-            setShadowLayer(size * 0.15f, 0f, size * 0.05f, 0x66000000)
+            setShadowLayer(size * 0.18f, 0f, size * 0.05f, 0xB3000000.toInt())
         }
         c.drawText(s, x, baseline, paint)
     }
