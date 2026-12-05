@@ -645,5 +645,26 @@
     <string name="wp_shuffle_now">ابھی نیا وال پیپر</string>
     <string name="wp_shuffle_done">نیا وال پیپر لگ گیا</string>
     <string name="wp_shuffle_failed">وال پیپر نہیں بدل سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="share_title">شیئر کریں</string>
+    <string name="share_preview_cd">شیئر ہونے والی تصویر کا پیش منظر</string>
+    <string name="share_style">انداز</string>
+    <string name="share_style_emerald">زمردی</string>
+    <string name="share_style_midnight">آدھی رات</string>
+    <string name="share_style_parchment">کاغذ</string>
+    <string name="share_style_black">سیاہ</string>
+    <string name="share_style_wallpaper">وال پیپر</string>
+    <string name="share_shape">شکل</string>
+    <string name="share_shape_post">پوسٹ</string>
+    <string name="share_shape_square">مربع</string>
+    <string name="share_shape_story">اسٹوری</string>
+    <string name="share_show">دکھائیں</string>
+    <string name="share_arabic">عربی</string>
+    <string name="share_image">تصویر شیئر کریں</string>
+    <string name="share_as_text">متن شیئر کریں</string>
+    <string name="share_save">محفوظ کریں</string>
+    <string name="share_saved">تصاویر › NOOR میں محفوظ ہو گئی</string>
+    <string name="share_failed">تصویر نہیں بن سکی۔ دوبارہ کوشش کریں۔</string>
+    <string name="share_kicker_quran">قرآنِ مجید</string>
+    <string name="share_kicker_hadith">حدیثِ مبارکہ</string>
     <string name="rotation_more">یاددہانی اور وال پیپر کے مزید اختیارات</string>
 </resources>

@@ -645,5 +645,26 @@
     <string name="wp_shuffle_now">New wallpaper now</string>
     <string name="wp_shuffle_done">New wallpaper applied</string>
     <string name="wp_shuffle_failed">Could not change the wallpaper. Try again.</string>
+    <string name="share_title">Share</string>
+    <string name="share_preview_cd">Preview of the image to share</string>
+    <string name="share_style">Look</string>
+    <string name="share_style_emerald">Emerald</string>
+    <string name="share_style_midnight">Midnight</string>
+    <string name="share_style_parchment">Parchment</string>
+    <string name="share_style_black">Black</string>
+    <string name="share_style_wallpaper">Wallpaper</string>
+    <string name="share_shape">Shape</string>
+    <string name="share_shape_post">Post</string>
+    <string name="share_shape_square">Square</string>
+    <string name="share_shape_story">Story</string>
+    <string name="share_show">Show</string>
+    <string name="share_arabic">Arabic</string>
+    <string name="share_image">Share image</string>
+    <string name="share_as_text">Share text</string>
+    <string name="share_save">Save</string>
+    <string name="share_saved">Saved to Pictures › NOOR</string>
+    <string name="share_failed">Could not make the image. Try again.</string>
+    <string name="share_kicker_quran">The Noble Qur\'an</string>
+    <string name="share_kicker_hadith">Hadith</string>
     <string name="rotation_more">More reminder &amp; wallpaper options</string>
 </resources>

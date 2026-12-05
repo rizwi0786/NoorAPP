@@ -645,5 +645,26 @@
     <string name="wp_shuffle_now">خلفية جديدة الآن</string>
     <string name="wp_shuffle_done">تم تطبيق خلفية جديدة</string>
     <string name="wp_shuffle_failed">تعذّر تغيير الخلفية. حاول مرة أخرى.</string>
+    <string name="share_title">مشاركة</string>
+    <string name="share_preview_cd">معاينة الصورة التي ستُشارك</string>
+    <string name="share_style">المظهر</string>
+    <string name="share_style_emerald">زمردي</string>
+    <string name="share_style_midnight">منتصف الليل</string>
+    <string name="share_style_parchment">رَقّ</string>
+    <string name="share_style_black">أسود</string>
+    <string name="share_style_wallpaper">الخلفية</string>
+    <string name="share_shape">الشكل</string>
+    <string name="share_shape_post">منشور</string>
+    <string name="share_shape_square">مربع</string>
+    <string name="share_shape_story">قصة</string>
+    <string name="share_show">إظهار</string>
+    <string name="share_arabic">العربية</string>
+    <string name="share_image">مشاركة الصورة</string>
+    <string name="share_as_text">مشاركة النص</string>
+    <string name="share_save">حفظ</string>
+    <string name="share_saved">حُفظت في الصور › NOOR</string>
+    <string name="share_failed">تعذّر إنشاء الصورة. حاول مرة أخرى.</string>
+    <string name="share_kicker_quran">القرآن الكريم</string>
+    <string name="share_kicker_hadith">حديث شريف</string>
     <string name="rotation_more">مزيد من خيارات التذكير والخلفية</string>
 </resources>

@@ -17,6 +17,8 @@ on:
       - "noor-android/app/src/test/java/app/noor/feature/preview/**"
       - "noor-android/app/src/main/java/app/noor/feature/home/**"
       - "noor-android/app/src/test/java/app/noor/feature/home/**"
+      - "noor-android/app/src/main/java/app/noor/platform/share/**"
+      - "noor-android/app/src/test/java/app/noor/platform/share/**"
       - ".github/workflows/design-shots.yml"
 
 permissions:

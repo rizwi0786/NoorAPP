@@ -81,6 +81,7 @@ fun ReminderDetailScreen(onBack: () -> Unit, vm: ReminderDetailViewModel = hiltV
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var reporting by rememberSaveable { mutableStateOf(false) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     // Show both translations in detail so readers can compare against the source.
     var detailTranslation by rememberSaveable { mutableStateOf<ContentLanguage?>(null) }
 
@@ -104,8 +105,7 @@ fun ReminderDetailScreen(onBack: () -> Unit, vm: ReminderDetailViewModel = hiltV
                                 tint = if (entry.isFavourite) Noor.colors.gold else MaterialTheme.colorScheme.onSurface,
                             )
                         }
-                        val refLabel = referenceText(entry.content, lang)
-                        IconButton(onClick = { share(context, entry.content, state.prefs.translationLanguage, refLabel) }) {
+                        IconButton(onClick = { sharing = true }) {
                             Icon(Icons.Rounded.Share, stringResource(R.string.cd_share))
                         }
                     }
@@ -180,6 +180,17 @@ fun ReminderDetailScreen(onBack: () -> Unit, vm: ReminderDetailViewModel = hiltV
                 }
             }
         }
+    }
+
+    if (sharing && entry != null) {
+        ShareSheet(
+            content = entry.content,
+            translation = detailTranslation ?: state.prefs.translationLanguage,
+            sources = state.sources,
+            fonts = state.fonts,
+            wallpaper = state.wallpaper,
+            onDismiss = { sharing = false },
+        )
     }
 
     if (reporting) {
@@ -274,17 +285,4 @@ private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Un
         confirmButton = { TextButton(onClick = { onSubmit(reason, note) }) { Text(stringResource(R.string.action_submit)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
-}
-
-/** Shares the verbatim text with its reference and source attribution. */
-private fun share(context: android.content.Context, c: ReligiousContent, tl: ContentLanguage, reference: String) {
-    val translation = c.translation(tl)?.text
-    val source = if (c.type == ContentType.QURAN) "Tanzil.net" else "HadeethEnc.com"
-    val text = buildString {
-        appendLine(c.arabicForDisplay)
-        if (translation != null) { appendLine(); appendLine(translation) }
-        appendLine(); append("— ").append(reference).append(" · ").append(source)
-    }
-    val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-    context.startActivity(Intent.createChooser(send, null))
 }

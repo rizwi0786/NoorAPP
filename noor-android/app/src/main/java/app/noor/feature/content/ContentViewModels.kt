@@ -65,6 +65,10 @@ data class DetailUiState(
     val item: ContentWithUserState? = null,
     val prefs: ContentSelectionPreferences = ContentSelectionPreferences(),
     val sources: List<ContentSource> = emptyList(),
+    /** The user's reminder fonts, used for the share image too. */
+    val fonts: app.noor.ui.theme.QuoteFontPrefs = app.noor.ui.theme.QuoteFontPrefs(),
+    /** The lock-screen wallpaper (else NOOR's first design): the "Wallpaper" look of the share image. */
+    val wallpaper: app.noor.domain.model.Wallpaper? = null,
 )
 
 @HiltViewModel
@@ -73,12 +77,17 @@ class ReminderDetailViewModel @Inject constructor(
     private val repo: ContentRepository,
     private val coordinator: RotationCoordinator,
     settings: SettingsRepository,
+    wallpapers: app.noor.data.repository.WallpaperRepositoryImpl,
 ) : ViewModel() {
     private val id: String = checkNotNull(savedState["id"])
     private val sources = MutableStateFlow<List<ContentSource>>(emptyList())
 
-    val state: StateFlow<DetailUiState> = combine(repo.observeContent(id), settings.settings.map { it.content }, sources) { item, prefs, src ->
-        DetailUiState(loading = false, item = item, prefs = prefs, sources = src)
+    val state: StateFlow<DetailUiState> = combine(repo.observeContent(id), settings.settings, sources, wallpapers.observeDestinationPreferences()) { item, s, src, dest ->
+        val wallpaperId = dest[app.noor.domain.model.WallpaperDestination.LOCK]?.selectedWallpaperId ?: s.previewWallpaperId
+        DetailUiState(
+            loading = false, item = item, prefs = s.content, sources = src, fonts = s.quoteFonts,
+            wallpaper = wallpaperId?.let { wallpapers.byId(it) } ?: wallpapers.catalog().first(),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
     init { viewModelScope.launch { sources.value = repo.sources() } }

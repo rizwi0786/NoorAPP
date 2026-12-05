@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Only the rendered wallpaper handed to the system picker fallback. -->
+    <!-- The rendered wallpaper handed to the system picker fallback. -->
     <cache-path name="wallpapers" path="wallpapers/" />
+    <!-- The latest verse / hadith image the user chose to share. -->
+    <cache-path name="shared" path="shared/" />
 </paths>
