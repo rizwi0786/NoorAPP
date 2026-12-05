@@ -460,6 +460,7 @@
     <string name="pat_samarkand">Samarkand Tilework</string>
     <string name="pat_jali">Hyderabad Jali</string>
     <string name="pat_ardabil">Ardabil Woodwork</string>
+    <string name="wp_with_reminder">With reminder</string>
     <string name="pat_photo">Your photo</string>
     <string name="wp_add_photo">Add photo</string>
     <string name="wp_add_photo_hint">From your gallery</string>

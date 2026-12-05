@@ -71,9 +71,12 @@ class RotationCoordinator @Inject constructor(
         if (rotated != null) enqueueWallpaperRefresh(RotationEventSource.MANUAL, contentChanged = true)
     }
 
-    /** Executed by [WallpaperRefreshWorker]. A manual "next reminder" never rotates wallpapers by itself. */
+    /**
+     * Executed by [WallpaperRefreshWorker]. A manual "next reminder" only rotates screens set to
+     * "With reminder"; those change whenever the reminder does.
+     */
     suspend fun refreshWallpapers(source: RotationEventSource, contentChanged: Boolean) {
-        val rotated = if (source == RotationEventSource.MANUAL) emptySet() else wallpapers.rotateEligible(source)
+        val rotated = if (source == RotationEventSource.MANUAL && !contentChanged) emptySet() else wallpapers.rotateEligible(source, reminderChanged = contentChanged)
         // A rotated lock wallpaper already carries the new reminder; otherwise re-render the current one.
         if (contentChanged && WallpaperDestination.LOCK !in rotated) wallpapers.refreshLockReminder()
     }

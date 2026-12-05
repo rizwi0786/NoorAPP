@@ -110,6 +110,31 @@ class ContentRotationPolicyTest {
     }
 
     @Test
+    fun pickShuffled_showsEveryItemBeforeRepeating() {
+        val pool = (1..50).map { "w$it" }
+        val rnd = Random(7)
+        val history = ArrayDeque<String>()
+        val shown = mutableListOf<String>()
+        repeat(500) {
+            val next = ContentRotationPolicy.pickShuffled(pool, { it }, history, rnd)!!
+            shown += next; history.addFirst(next)
+        }
+        // Every full round of 50 contains each wallpaper exactly once.
+        for (r in 0 until 10) assertThat(shown.subList(r * 50, r * 50 + 50).toSet()).hasSize(50)
+        // No wallpaper comes back within 25 changes, even across rounds.
+        for (i in shown.indices) assertThat(shown.subList(maxOf(0, i - 25), i)).doesNotContain(shown[i])
+        // Rounds are reshuffled, not replayed.
+        assertThat(shown.subList(50, 100)).isNotEqualTo(shown.subList(100, 150))
+    }
+
+    @Test
+    fun pickShuffled_smallPoolNeverRepeatsBackToBack() {
+        val pool = listOf("a", "b")
+        val history = ArrayDeque<String>()
+        repeat(20) { val n = ContentRotationPolicy.pickShuffled(pool, { it }, history)!!; assertThat(n).isNotEqualTo(history.firstOrNull()); history.addFirst(n) }
+    }
+
+    @Test
     fun shortLength_prefersShortItems_butNeverEmptiesPool() {
         val pool = listOf(
             c("short").copy(length = 100),

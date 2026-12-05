@@ -460,6 +460,7 @@
     <string name="pat_samarkand">خزف سمرقند</string>
     <string name="pat_jali">جالي حيدر آباد</string>
     <string name="pat_ardabil">خشب أردبيل</string>
+    <string name="wp_with_reminder">مع التذكير</string>
     <string name="pat_photo">صورتك</string>
     <string name="wp_add_photo">إضافة صورة</string>
     <string name="wp_add_photo_hint">من معرض الصور</string>

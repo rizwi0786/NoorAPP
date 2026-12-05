@@ -45,7 +45,8 @@ data class Wallpaper(
     val reviewStatus: ReviewStatus = ReviewStatus.VERIFIED,
 )
 
-enum class WallpaperRotationMode { MANUAL, ON_UNLOCK, INTERVAL }
+/** WITH_REMINDER: a new wallpaper each time the reminder changes (whatever triggered it). */
+enum class WallpaperRotationMode { MANUAL, ON_UNLOCK, INTERVAL, WITH_REMINDER }
 
 data class DestinationPreference(
     val destination: WallpaperDestination, // LOCK or HOME only

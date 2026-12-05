@@ -45,6 +45,7 @@ export default {
   pat_samarkand: ["Samarkand Tilework","خزف سمرقند","سمرقندی کاشی کاری"],
   pat_jali: ["Hyderabad Jali","جالي حيدر آباد","حیدرآبادی جالی"],
   pat_ardabil: ["Ardabil Woodwork","خشب أردبيل","اردبیلی چوب کاری"],
+  wp_with_reminder: ["With reminder", "مع التذكير", "یاددہانی کے ساتھ"],
   pat_photo: ["Your photo", "صورتك", "آپ کی تصویر"],
   wp_add_photo: ["Add photo", "إضافة صورة", "تصویر شامل کریں"],
   wp_add_photo_hint: ["From your gallery", "من معرض الصور", "اپنی گیلری سے"],

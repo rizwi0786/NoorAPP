@@ -115,23 +115,23 @@ class WallpaperRepositoryImpl @Inject constructor(
         dao.upsertPreference(pref.toEntity())
     }
 
-    override suspend fun rotateEligible(source: RotationEventSource): Set<WallpaperDestination> = applyMutex.withLock {
+    override suspend fun rotateEligible(source: RotationEventSource, reminderChanged: Boolean): Set<WallpaperDestination> = applyMutex.withLock {
         withContext(Dispatchers.IO) {
             val favourites = dao.favouriteIds().toSet()
             val done = mutableSetOf<WallpaperDestination>()
             for (dest in listOf(WallpaperDestination.LOCK, WallpaperDestination.HOME)) {
                 val pref = dao.preference(dest.name)?.toDomain() ?: continue
                 if (!pref.rotationEnabled) continue
-                val modeMatches = when (source) {
+                val modeMatches = if (pref.rotationMode == WallpaperRotationMode.WITH_REMINDER) reminderChanged else when (source) {
                     RotationEventSource.UNLOCK -> pref.rotationMode == WallpaperRotationMode.ON_UNLOCK
                     RotationEventSource.SCHEDULED, RotationEventSource.FOREGROUND_RECONCILE -> pref.rotationMode == WallpaperRotationMode.INTERVAL &&
                         System.currentTimeMillis() - (pref.lastRotatedAt ?: 0L) >= settings.current().content.fallbackInterval.minutes.coerceAtLeast(60) * 60_000
-                    RotationEventSource.MANUAL -> true
+                    RotationEventSource.MANUAL -> false // only "With reminder" screens follow a manual change
                     RotationEventSource.INITIAL -> false
                 }
                 if (!modeMatches) continue
                 val pool = WallpaperCatalog.all.filter { !pref.favouritesOnly || it.id in favourites }.ifEmpty { WallpaperCatalog.all }
-                val next = ContentRotationPolicy.pickAvoidingRecent(pool, { it.id }, dao.recent(dest.name, 20), pref.selectedWallpaperId, 20) ?: continue
+                val next = ContentRotationPolicy.pickShuffled(pool, { it.id }, dao.recent(dest.name, 10_000)) ?: continue
                 if (dest == WallpaperDestination.LOCK && platform.isNoorLiveOnLock()) {
                     // The live wallpaper redraws itself from the saved selection.
                     recordApplied(next.id, setOf(dest), rotated = true)

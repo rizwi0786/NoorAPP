@@ -61,5 +61,5 @@ interface WallpaperRepository {
     suspend fun setFavourite(id: String, favourite: Boolean)
     suspend fun updateDestinationPreference(pref: DestinationPreference)
     /** Rotates destinations whose rotation is enabled for [source]. Returns applied destinations. */
-    suspend fun rotateEligible(source: RotationEventSource): Set<WallpaperDestination>
+    suspend fun rotateEligible(source: RotationEventSource, reminderChanged: Boolean = false): Set<WallpaperDestination>
 }

@@ -374,9 +374,17 @@ private fun DestinationRotationCard(icon: androidx.compose.ui.graphics.vector.Im
         SettingSwitchRow(title, enabled, { v -> update { it.copy(rotationEnabled = v) } }, icon = icon, subtitle = stringResource(R.string.wp_rotation_independent))
         if (enabled) {
             SegmentedChoice(
-                listOf(WallpaperRotationMode.ON_UNLOCK, WallpaperRotationMode.INTERVAL),
-                pref?.rotationMode ?: WallpaperRotationMode.ON_UNLOCK,
-                { stringResource(if (it == WallpaperRotationMode.ON_UNLOCK) R.string.trigger_unlock else R.string.trigger_interval) },
+                listOf(WallpaperRotationMode.WITH_REMINDER, WallpaperRotationMode.ON_UNLOCK, WallpaperRotationMode.INTERVAL),
+                pref?.rotationMode ?: WallpaperRotationMode.WITH_REMINDER,
+                {
+                    stringResource(
+                        when (it) {
+                            WallpaperRotationMode.WITH_REMINDER -> R.string.wp_with_reminder
+                            WallpaperRotationMode.ON_UNLOCK -> R.string.trigger_unlock
+                            else -> R.string.trigger_interval
+                        },
+                    )
+                },
                 { m -> update { it.copy(rotationMode = m) } },
             )
             SettingSwitchRow(stringResource(R.string.rotation_favourites_only), pref?.favouritesOnly == true, { v -> update { it.copy(favouritesOnly = v) } })

@@ -96,4 +96,25 @@ object ContentRotationPolicy {
         val choices = withoutCurrent.filter { idOf(it) !in avoid }.ifEmpty { withoutCurrent }
         return choices[random.nextInt(choices.size)]
     }
+
+    /**
+     * Shuffle-bag pick: every item in [pool] is shown once, in random order, before any repeats.
+     * [history] is newest first. Rounds are rebuilt by replaying it oldest first: a round ends once
+     * every item has been shown. A new round also skips the most recent half, so the end of one
+     * round never runs straight into the start of the next.
+     */
+    fun <T> pickShuffled(pool: List<T>, idOf: (T) -> String, history: List<String>, random: Random = Random.Default): T? {
+        if (pool.size <= 1) return pool.firstOrNull()
+        val ids = pool.mapTo(HashSet(), idOf)
+        val round = HashSet<String>()
+        for (h in history.asReversed()) {
+            if (h !in ids) continue
+            round += h
+            if (round.size == ids.size) round.clear()
+        }
+        val recent = history.asSequence().filter { it in ids }.take(pool.size / 2).toSet()
+        val unseen = pool.filter { idOf(it) !in round }
+        val choices = unseen.filter { idOf(it) !in recent }.ifEmpty { unseen }
+        return choices[random.nextInt(choices.size)]
+    }
 }

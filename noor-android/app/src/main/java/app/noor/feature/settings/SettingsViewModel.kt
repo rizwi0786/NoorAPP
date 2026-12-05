@@ -150,7 +150,7 @@ class SettingsViewModel @Inject constructor(
 
     fun updateDestination(d: WallpaperDestination, transform: (DestinationPreference) -> DestinationPreference) = viewModelScope.launch {
         val current = state.value.destinations[d] ?: WallpaperRepositoryImpl.defaultPref(d)
-        val next = transform(current).let { if (it.rotationEnabled && it.rotationMode == WallpaperRotationMode.MANUAL) it.copy(rotationMode = WallpaperRotationMode.ON_UNLOCK) else it }
+        val next = transform(current).let { if (it.rotationEnabled && it.rotationMode == WallpaperRotationMode.MANUAL) it.copy(rotationMode = WallpaperRotationMode.WITH_REMINDER) else it }
         wallpapers.updateDestinationPreference(next)
         coordinator.scheduleFallback()
     }
