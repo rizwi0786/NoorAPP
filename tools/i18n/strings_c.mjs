@@ -114,6 +114,8 @@ export default {
   widget_tasbih_desc: ["Tap to count: Subhan Allah 33, Alhamdulillah 33, Allahu Akbar 34.", "اضغط للعدّ: سبحان الله ٣٣، الحمد لله ٣٣، الله أكبر ٣٤.", "گننے کے لیے ٹچ کریں: سبحان اللہ ۳۳، الحمد للہ ۳۳، اللہ اکبر ۳۴۔"],
   // Text on the widgets
   widget_then: ["Then %1$s · %2$s", "ثم %1$s · %2$s", "پھر %1$s · %2$s"],
+  widget_until: ["Until %1$s", "حتى %1$s", "%1$s تک"],
+  streak_rule: ["A day counts for your streak once all five are prayed", "يُحسب اليوم في مواظبتك عند أداء الصلوات الخمس كلها", "دن تسلسل میں تب شمار ہوتا ہے جب پانچوں نمازیں ادا ہو جائیں"],
   widget_tracker_title: ["%1$d of 5 prayed", "%1$d من 5 صلوات", "5 میں سے %1$d ادا"],
   widget_tracker_done: ["All five prayed", "أُدّيت الصلوات الخمس", "پانچوں نمازیں ادا"],
   widget_streak: ["%1$d-day streak", "أيام متتالية: %1$d", "%1$d دن کا تسلسل"],

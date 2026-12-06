@@ -137,7 +137,7 @@ fun PrayerScreen(onOpenSettings: () -> Unit, onChooseCity: () -> Unit, onOpenMos
             }
             else -> {
                 val today = state.today!!
-                val current = PrayerTimeCalculator.currentPrayer(today, state.tomorrow, now.toInstant())
+                val current = PrayerTimeCalculator.currentPrayer(today, state.tomorrow, now.toInstant(), state.yesterday)
                 item {
                     LocationCard(
                         label = state.settings.location!!.label,
@@ -152,7 +152,7 @@ fun PrayerScreen(onOpenSettings: () -> Unit, onChooseCity: () -> Unit, onOpenMos
                 if (current != null) item { CurrentPrayerHero(current, now, lang) }
                 item {
                     val day = app.noor.domain.prayer.PrayerStreak.day(now, today, state.yesterday, state.log)
-                    PrayerTrackerCard(day, now, lang) { vm.togglePrayed(day.date, it) }
+                    PrayerTrackerCard(day, now, lang, current) { vm.togglePrayed(day.date, it) }
                 }
                 item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
                 state.sun?.let { sun -> item { SunCard(sun, now, lang) } }
@@ -278,61 +278,6 @@ fun CurrentPrayerHero(current: app.noor.domain.model.CurrentPrayer, now: java.ti
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
                 )
-            }
-        }
-    }
-}
-
-/**
- * Today's five prayers as circles to tick once prayed, with the run of complete days: the same
- * list as the home-screen widget. Before Fajr it is still yesterday's, so Isha can be ticked.
- */
-@Composable
-private fun PrayerTrackerCard(day: app.noor.domain.prayer.TrackerDay, now: java.time.ZonedDateTime, lang: String, onToggle: (PrayerName) -> Unit) {
-    val gold = Noor.colors.gold
-    val ink = MaterialTheme.colorScheme.onSurface
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (day.done >= day.times.size) stringResource(R.string.widget_tracker_done) else TimeFmt.digits(stringResource(R.string.widget_tracker_title, day.done), lang),
-                style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
-            )
-            if (day.streak > 0) {
-                Icon(androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment, null, tint = gold, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(TimeFmt.digits(stringResource(R.string.widget_streak, day.streak), lang), style = MaterialTheme.typography.labelLarge, color = gold)
-            }
-        }
-        Text(
-            stringResource(if (day.date == now.toLocalDate()) R.string.tracker_hint else R.string.tracker_yesterday),
-            style = MaterialTheme.typography.bodySmall, color = muted,
-        )
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth()) {
-            day.times.forEach { p ->
-                val prayed = p.name in day.prayed
-                val started = day.started(p, now)
-                val label = stringResource(p.name.label())
-                Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                        .toggleable(value = prayed, enabled = started, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { onToggle(p.name) })
-                        .padding(vertical = 8.dp)
-                        .semantics { contentDescription = label },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    app.noor.ui.components.FitText(label, style = MaterialTheme.typography.labelMedium, color = if (started) ink else muted, minScale = 0.7f)
-                    Spacer(Modifier.height(6.dp))
-                    Box(
-                        Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).then(
-                            if (prayed) Modifier.background(gold)
-                            else Modifier.border(if (started) 2.dp else 1.5.dp, if (started) ink.copy(alpha = 0.7f) else muted.copy(alpha = 0.35f), androidx.compose.foundation.shape.CircleShape),
-                        ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (prayed) Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.surface, modifier = Modifier.size(22.dp))
-                    }
-                }
             }
         }
     }

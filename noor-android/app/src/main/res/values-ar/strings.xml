@@ -527,6 +527,8 @@
     <string name="widget_tasbih_name">عدّاد التسبيح</string>
     <string name="widget_tasbih_desc">اضغط للعدّ: سبحان الله ٣٣، الحمد لله ٣٣، الله أكبر ٣٤.</string>
     <string name="widget_then">ثم %1$s · %2$s</string>
+    <string name="widget_until">حتى %1$s</string>
+    <string name="streak_rule">يُحسب اليوم في مواظبتك عند أداء الصلوات الخمس كلها</string>
     <string name="widget_tracker_title">%1$d من 5 صلوات</string>
     <string name="widget_tracker_done">أُدّيت الصلوات الخمس</string>
     <string name="widget_streak">أيام متتالية: %1$d</string>

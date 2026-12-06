@@ -52,8 +52,8 @@ class WidgetShots {
     }
 
     // The countdown is drawn in, as in the gallery; on the home screen a live Chronometer sits there.
-    private val prayer = PrayerModel("NOW", "Isha", SkyIcon.MOON, "6:58 PM – 5:21 AM", 0.62f, "Then Fajr · 5:21 AM", countdown = "1:12:30 left")
-    private val prayerUr = PrayerModel("ابھی جاری", "عشاء", SkyIcon.MOON, "6:58 – 5:21", 0.62f, "پھر فجر · 5:21", countdown = "1:12:30 باقی")
+    private val prayer = PrayerModel("NOW", "Isha", SkyIcon.MOON, "6:58 PM – 5:21 AM", 0.62f, "Then Fajr · 5:21 AM", countdown = "1:12:30 left", until = "Until 5:21 AM")
+    private val prayerUr = PrayerModel("ابھی جاری", "عشاء", SkyIcon.MOON, "6:58 – 5:21", 0.62f, "پھر فجر · 5:21", countdown = "1:12:30 باقی", until = "5:21 تک")
     private fun cells(names: List<String> = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")) = listOf(
         PrayerCell(names[0], "5:21", CellState.PRAYED, false),
         PrayerCell(names[1], "12:05", CellState.PRAYED, false),
@@ -61,12 +61,13 @@ class WidgetShots {
         PrayerCell(names[3], "5:26", CellState.OPEN, true),
         PrayerCell(names[4], "6:58", CellState.LATER, false),
     )
-    private val tracker = TrackerModel("2 of 5 prayed", "12-day streak", true, cells())
+    private val tracker = TrackerModel("2 of 5 prayed", "12-day streak", true, cells(), now = "Maghrib", until = "Until 6:58 PM")
+    private val trackerUr = TrackerModel("5 میں سے 2 ادا", "12 دن کا تسلسل", true, cells(listOf("فجر", "ظہر", "عصر", "مغرب", "عشاء")), now = "مغرب", until = "6:58 تک")
     private val hijri = HijriModel("Sat, 5 Dec", "25", "Jumada al-Akhirah", "1448 AH", 25, "Ramadan in 74 days")
     private val name = AsmaUlHusna.all[46].let { NameModel(it.arabic, it.transliteration, it.english, "47 / 99") }
     private val tasbih = Tasbih.cycle[0].let { TasbihModel(it.arabic, it.transliteration, 21, it.target, "Today 153") }
     private fun overview(id: String) = item(id).let {
-        OverviewModel(prayer, it.getString("en"), QuoteFont.MANROPE, false, "Qur'an · ${it.getString("surahEn")} ${it.getString("ref")}", "Tap to read today’s reminder", cells(), "2/5", "25 Jumada al-Akhirah 1448 AH")
+        OverviewModel(prayer, it.getString("en"), QuoteFont.MANROPE, false, "Qur'an · ${it.getString("surahEn")} ${it.getString("ref")}", "Tap to read today’s reminder", cells(), "2/5", "25 Jumada al-Akhirah 1448 AH", streak = "12")
     }
 
     /** Widgets laid out on a sheet over a wallpaper-like ground; each entry is (x, y) in dp and the picture. */
@@ -100,7 +101,7 @@ class WidgetShots {
             Triple(364, 12, WidgetArt.reminder(reminder("QUR-002-186"), 340f, 160f, scale, fonts, en, transparent = false)),
             Triple(12, 184, WidgetArt.overview(overview("QUR-002-186"), 340f, 160f, scale, fonts, en)),
             Triple(364, 184, WidgetArt.reminder(reminder("HAD-0045", favourite = true), 340f, 160f, scale, fonts, en, transparent = false)),
-            Triple(12, 356, WidgetArt.tracker(TrackerModel("5 میں سے 2 ادا", "12 دن کا تسلسل", true, cells(listOf("فجر", "ظہر", "عصر", "مغرب", "عشاء"))), 340f, 160f, scale, fonts, ur)),
+            Triple(12, 356, WidgetArt.tracker(trackerUr, 340f, 160f, scale, fonts, ur)),
             Triple(364, 356, WidgetArt.reminder(reminder("QUR-002-186"), 340f, 160f, scale, fonts, en, transparent = true)),
         ),
     )
@@ -118,6 +119,31 @@ class WidgetShots {
         ),
     )
 
+    /** The prayer tracker at the sizes it can take, with and without a streak, and right-to-left. */
+    @Test fun tracker() {
+        val fresh = TrackerModel("2 of 5 prayed", "Start your streak today", false, cells(), now = "Maghrib", until = "Until 6:58 PM")
+        // Mid-morning, in a forbidden stretch: the header names what comes next and when it starts.
+        val waiting = tracker.copy(cells = cells().mapIndexed { i, c -> c.copy(state = if (i == 0) CellState.PRAYED else CellState.LATER, current = false) }, title = "1 of 5 prayed", now = "Dhuhr", until = "Starts 12:05 PM")
+        sheet(
+            "widgets_tracker", 2 * 352 + 12, 12 + 172 + 202 + 144 + 132 + 122 + 122, 0xFF3A4A5A.toInt(),
+            listOf(
+                Triple(12, 12, WidgetArt.tracker(tracker, 340f, 160f, scale, fonts, en)),
+                Triple(364, 12, WidgetArt.tracker(fresh, 340f, 160f, scale, fonts, en)),
+                Triple(12, 184, WidgetArt.tracker(tracker.copy(streak = "128-day streak"), 340f, 190f, scale, fonts, en)),
+                Triple(364, 184, WidgetArt.tracker(trackerUr, 340f, 190f, scale, fonts, ur)),
+                Triple(12, 386, WidgetArt.tracker(tracker, 340f, 132f, scale, fonts, en)),
+                Triple(364, 386, WidgetArt.tracker(waiting, 340f, 132f, scale, fonts, en)),
+                Triple(12, 530, WidgetArt.tracker(tracker, 340f, 110f, scale, fonts, en)),
+                Triple(364, 530, WidgetArt.tracker(fresh, 250f, 120f, scale, fonts, en)),
+                Triple(12, 662, WidgetArt.tracker(tracker, 160f, 160f, scale, fonts, en)),
+                Triple(184, 662, WidgetArt.tracker(fresh, 160f, 160f, scale, fonts, en)),
+                Triple(364, 662, WidgetArt.tracker(trackerUr, 250f, 110f, scale, fonts, ur)),
+                Triple(364, 784, WidgetArt.tracker(tracker, 110f, 110f, scale, fonts, en)),
+                Triple(486, 784, WidgetArt.tracker(trackerUr, 160f, 110f, scale, fonts, ur)),
+            ),
+        )
+    }
+
     /** Right-to-left layouts, and the short and narrow sizes a widget can be resized to. */
     @Test fun edges() = sheet(
         "widgets_edges", 2 * 352 + 12, 3 * 172 + 12, 0xFF3A4A5A.toInt(),
@@ -129,7 +155,7 @@ class WidgetShots {
             Triple(364, 184, WidgetArt.prayer(prayer, 160f, 60f, scale, fonts, en)),
             Triple(536, 184, WidgetArt.hijri(hijri.copy(occasion = "Eid al-Fitr · tomorrow"), 160f, 160f, scale, fonts, en)),
             Triple(364, 256, WidgetArt.tasbih(tasbih, 160f, 60f, scale, fonts, en)),
-            Triple(364, 328, WidgetArt.tracker(TrackerModel("All five prayed", "Start your streak today", false, cells().map { it.copy(state = CellState.PRAYED) }), 340f, 110f, scale, fonts, en)),
+            Triple(364, 328, WidgetArt.tracker(TrackerModel("All five prayed", "13-day streak", true, cells().map { it.copy(state = CellState.PRAYED) }, now = "Isha", until = "Until 5:21 AM"), 340f, 110f, scale, fonts, en)),
             Triple(12, 446, WidgetArt.tracker(tracker.copy(setup = "Set up prayer times"), 160f, 74f, scale, fonts, en)),
             Triple(184, 446, WidgetArt.reminder(reminder("QUR-002-186").copy(empty = "Reminders appear here once reviewed content is available on this device."), 160f, 74f, scale, fonts, en, transparent = false)),
         ),

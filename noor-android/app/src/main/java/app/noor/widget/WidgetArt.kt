@@ -69,6 +69,8 @@ internal data class PrayerModel(
      * Chronometer is placed at the same spot instead.
      */
     val countdown: String? = null,
+    /** When this prayer's time ends: "Until 5:21 AM" (or "Starts 12:05 PM" while waiting for the next). */
+    val until: String? = null,
 )
 
 internal enum class CellState { PRAYED, OPEN, LATER }
@@ -83,6 +85,9 @@ internal data class TrackerModel(
     val streakActive: Boolean,
     val cells: List<PrayerCell>,
     val setup: String? = null,
+    /** The prayer of the moment, "Asr", and when its time ends, "Until 5:21 PM". */
+    val now: String? = null,
+    val until: String? = null,
 )
 
 internal data class HijriModel(
@@ -122,6 +127,8 @@ internal data class OverviewModel(
     /** "3/5". */
     val tally: String,
     val hijri: String,
+    /** The run of complete days as a number, "12"; null when there is none yet. */
+    val streak: String? = null,
 )
 
 /**
@@ -304,13 +311,18 @@ internal object WidgetArt {
             val room = w >= 260f
             c.line(m.name, sh.sx(tx), h / 2 + 13f, tp(19f, INK, face, 700), sh.startAlign, w - tx - PAD - (if (room) 108f else 0f))
             if (!room) return Result(sh.bitmap)
-            return Result(sh.bitmap, countdown(sh, sh.chrono(Side.END, PAD, h / 2 - 10f, 15f, 100f), m.countdown, face))
+            // Under the countdown, when its time ends, if the widget is tall enough for two lines.
+            val until = m.until?.takeIf { h >= 62f }
+            if (until != null) c.line(until, sh.sx(w - PAD), h / 2 + 16f, tp(10.5f, MUTED, face, 500), sh.endAlign, 100f)
+            return Result(sh.bitmap, countdown(sh, sh.chrono(Side.END, PAD, if (until != null) h / 2 - 18f else h / 2 - 10f, 15f, 100f), m.countdown, face))
         }
 
         val showLabel = h >= 128f
-        val showThen = h >= 150f && m.then != null
+        // First when this one ends; what comes after it only on a taller widget.
+        val showUntil = h >= 146f && m.until != null
+        val showThen = h >= 174f && m.then != null
         val d = (h * 0.3f).coerceIn(34f, 54f)
-        val total = (if (showLabel) 18f else 0f) + d + 30f + 20f + (if (showThen) 18f else 0f)
+        val total = (if (showLabel) 18f else 0f) + d + 30f + 20f + (if (showUntil) 16f else 0f) + (if (showThen) 16f else 0f)
         var y = (h - total) / 2f
         if (showLabel) {
             c.line(m.label, w / 2, y + 10f, tp(10f, GOLD, face, 700, if (st.rtlText) 0f else 0.18f), maxWidth = w - PAD * 2)
@@ -322,7 +334,11 @@ internal object WidgetArt {
         y += 30f
         val chrono = countdown(sh, sh.chrono(Side.CENTER, 0f, y - 1f, 14f), m.countdown, face)
         y += 20f
-        if (showThen) c.line(m.then!!, w / 2, y + 12f, tp(11f, MUTED, face, 500), maxWidth = w - PAD * 2)
+        if (showUntil) {
+            c.line(m.until.orEmpty(), w / 2, y + 11f, tp(11f, 0xD9F4F1E8.toInt(), face, 600), maxWidth = w - PAD * 2)
+            y += 16f
+        }
+        if (showThen) c.line(m.then.orEmpty(), w / 2, y + 11f, tp(10.5f, MUTED, face, 500), maxWidth = w - PAD * 2)
         return Result(sh.bitmap, chrono)
     }
 
@@ -336,29 +352,59 @@ internal object WidgetArt {
         if (m.setup != null) { message(sh, m.setup, face, st); return Result(sh.bitmap) }
 
         val narrow = w < 230f
-        // Header: how many are done, and the streak (under the ticks when the widget is narrow).
-        val streak = tp(11.5f, if (m.streakActive) GOLD else MUTED, face, 600)
-        val streakW = streak.measureText(m.streak) + (if (m.streakActive) 14f else 0f)
-        c.line(m.title, sh.sx(PAD), PAD + 12f, tp(13f, INK, face, 700), sh.startAlign, w - PAD * 2 - (if (narrow) 0f else streakW + 10f))
-        val streakBelow = narrow && h >= 140f
-        if (!narrow) {
-            c.line(m.streak, sh.sx(w - PAD), PAD + 12f, streak, sh.endAlign)
-            if (m.streakActive) flame(c, sh.sx(w - PAD - streak.measureText(m.streak) - 8f), PAD + 7.5f, 12f, GOLD)
-        } else if (streakBelow) {
-            val x = (w - streakW) / 2f + (if (m.streakActive) 14f else 0f)
-            streak.textAlign = Paint.Align.LEFT
-            c.drawText(m.streak, x, h - PAD, streak)
-            if (m.streakActive) flame(c, x - 9f, h - PAD - 4.5f, 12f, GOLD)
+        val inner = w - PAD * 2
+        // A header of two lines when the widget is tall enough, else of one.
+        val two = !narrow && h >= 132f
+        var bottom = h - PAD + 2f
+        val top: Float
+        if (narrow) {
+            // The streak alone (or how many are done, before there is one); the end time under the ticks.
+            val lead = 14f
+            if (m.streakActive) {
+                flame(c, sh.sx(PAD + 5f), PAD + 6.5f, 12.5f, GOLD)
+                c.line(m.streak, sh.sx(PAD + lead), PAD + 11f, tp(12.5f, GOLD, face, 700), sh.startAlign, inner - lead)
+            } else {
+                c.line(m.title, sh.sx(PAD), PAD + 11f, tp(12.5f, INK, face, 700), sh.startAlign, inner)
+            }
+            top = 34f
+            if (m.until != null && h >= 140f) {
+                c.line(m.until, w / 2, h - PAD, tp(10.5f, MUTED, face, 500), maxWidth = inner)
+                bottom -= 18f
+            }
+        } else {
+            // Start side: the run of complete days, the thing to keep. End side: the prayer of the
+            // moment and when its time ends.
+            val endW = if (m.until != null) min(inner * 0.4f, 128f) else 0f
+            val startW = inner - endW - (if (endW > 0f) 12f else 0f)
+            val y1 = if (two) PAD + 14f else PAD + 12f
+            if (m.streakActive) {
+                val size = if (two) 16f else 14f
+                val lead = size + 3f
+                flame(c, sh.sx(PAD + size * 0.42f), y1 - size * 0.36f, size * 0.95f, GOLD)
+                c.line(m.streak, sh.sx(PAD + lead), y1, tp(size, GOLD, face, 800), sh.startAlign, startW - lead)
+            } else {
+                // No run yet: the invitation, or on one line simply how many are done.
+                c.line(if (two) m.streak else m.title, sh.sx(PAD), y1, tp(if (two) 14f else 13f, INK, face, 700), sh.startAlign, startW)
+            }
+            if (two) c.line(m.title, sh.sx(PAD), PAD + 31f, tp(11f, MUTED, face, 500), sh.startAlign, startW)
+            if (m.until != null) {
+                if (two && m.now != null) {
+                    c.line(m.now, sh.sx(w - PAD), y1, tp(13.5f, INK, face, 700), sh.endAlign, endW)
+                    c.line(m.until, sh.sx(w - PAD), PAD + 31f, tp(11f, MUTED, face, 500), sh.endAlign, endW)
+                } else {
+                    c.line(m.until, sh.sx(w - PAD), y1, tp(11.5f, 0xD9F4F1E8.toInt(), face, 600), sh.endAlign, endW)
+                }
+            }
+            top = if (two) 58f else 38f
         }
 
-        val top = trackerTop
-        val bottom = h - PAD + 2f - (if (streakBelow) 20f else 0f)
-        val colW = (w - PAD * 2) / m.cells.size.coerceAtLeast(1)
-        val showTime = colW >= 40f && bottom - top >= 84f
-        // One group per prayer, centred: name, circle, time.
-        val d = min(colW - 14f, bottom - top - 12f - 20f - (if (showTime) 18f else 0f)).coerceIn(14f, 38f)
-        val groupH = 20f + d + (if (showTime) 18f else 0f)
-        val gy = top + max(6f, (bottom - top - groupH) / 2f)
+        val colW = inner / m.cells.size.coerceAtLeast(1)
+        val room = bottom - top
+        val showTime = colW >= 40f && room >= 66f
+        // One group per prayer, centred: name, a small circle, time. The whole column is the button.
+        val d = min(colW - (if (colW < 46f) 8f else 16f), room - 12f - 17f - (if (showTime) 16f else 0f)).coerceIn(14f, 26f)
+        val groupH = 17f + d + (if (showTime) 16f else 0f)
+        val gy = top + max(6f, (room - groupH) / 2f)
         m.cells.forEachIndexed { i, cell ->
             val cx = sh.sx(PAD + colW * (i + 0.5f))
             if (cell.current) {
@@ -366,16 +412,14 @@ internal object WidgetArt {
                 c.drawRoundRect(r, 12f, 12f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x12FFFFFF })
                 c.drawRoundRect(r, 12f, 12f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f; color = 0x66E3C27A })
             }
-            val name = if (colW < 46f && !st.rtlText) cell.name.take(1) else cell.name
-            c.line(name, cx, gy + 11f, tp(11f, if (cell.current) GOLD else if (cell.state == CellState.LATER) MUTED else INK, face, if (cell.current) 700 else 500), maxWidth = colW - 6f)
-            tick(c, cx, gy + 20f + d / 2f, d, cell.state)
-            if (showTime) c.line(cell.time, cx, gy + groupH - 1f, tp(10.5f, if (cell.state == CellState.LATER) MUTED else 0xD9F4F1E8.toInt(), face, 500), maxWidth = colW - 5f)
+            // Whole names while they fit (a little smaller if need be); initials only in a narrow widget.
+            val name = if (colW < 36f && !st.rtlText) cell.name.take(1) else cell.name
+            c.line(name, cx, gy + 10.5f, tp(10.5f, if (cell.current) GOLD else if (cell.state == CellState.LATER) MUTED else INK, face, if (cell.current) 700 else 500), maxWidth = colW - 6f)
+            tick(c, cx, gy + 17f + d / 2f, d, cell.state)
+            if (showTime) c.line(cell.time, cx, gy + groupH - 1f, tp(10f, if (cell.state == CellState.LATER) MUTED else 0xD9F4F1E8.toInt(), face, 500), maxWidth = colW - 5f)
         }
         return Result(sh.bitmap, zones = m.cells.indices.map { i -> sh.zone(ZONE_CELL + i, PAD + colW * i, top - 4f, PAD + colW * (i + 1), bottom) })
     }
-
-    /** Top of the tick columns in [tracker], dp: taps below this line tick a prayer. */
-    const val trackerTop = 38f
 
     // ---- 4. Hijri date -------------------------------------------------------------------------
 
@@ -561,8 +605,18 @@ internal object WidgetArt {
             val cy = h - PAD - 7f
             c.drawLine(PAD, h - PAD - 20f, w - PAD, h - PAD - 20f, hair)
             m.cells.forEachIndexed { i, cell -> tick(c, sh.sx(PAD + 6f + i * 17f), cy, 12f, cell.state, small = true) }
-            c.line(m.tally, sh.sx(PAD + m.cells.size * 17f + 4f), cy + 4f, tp(10.5f, MUTED, face, 600), sh.startAlign)
-            c.line(m.hijri, sh.sx(w - PAD), cy + 4f, tp(10.5f, MUTED, face, 500), sh.endAlign, w - PAD * 2 - m.cells.size * 17f - 40f)
+            val tally = tp(10.5f, MUTED, face, 600)
+            var used = PAD + m.cells.size * 17f + 4f
+            c.line(m.tally, sh.sx(used), cy + 4f, tally, sh.startAlign)
+            used += tally.measureText(m.tally)
+            if (m.streak != null) {
+                // The run of complete days, as a small flame and its number.
+                val run = tp(10.5f, GOLD, face, 700)
+                flame(c, sh.sx(used + 13f), cy, 10.5f, GOLD)
+                c.line(m.streak, sh.sx(used + 20f), cy + 4f, run, sh.startAlign)
+                used += 20f + run.measureText(m.streak)
+            }
+            c.line(m.hijri, sh.sx(w - PAD), cy + 4f, tp(10.5f, MUTED, face, 500), sh.endAlign, w - PAD - used - 12f)
         }
         val zones = buildList {
             add(sh.zone(ZONE_PRAYER, 0f, 0f, PAD + leftW + 10f, bodyBottom))

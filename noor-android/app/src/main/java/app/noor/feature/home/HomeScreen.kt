@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -91,7 +88,6 @@ import app.noor.ui.components.ReferenceRow
 import app.noor.ui.components.ReminderText
 import app.noor.ui.components.SectionHeader
 import app.noor.ui.components.SettingSwitchRow
-import app.noor.ui.components.TimeLabel
 import app.noor.ui.theme.Noor
 import app.noor.ui.util.TimeFmt
 import app.noor.ui.util.currentLanguage
@@ -126,6 +122,8 @@ data class HomeUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val prayerLog: app.noor.data.prayer.PrayerLogRepository,
     private val settings: SettingsRepository,
     private val content: ContentRepository,
     prayers: PrayerRepository,
@@ -152,6 +150,18 @@ class HomeViewModel @Inject constructor(
 
     private val today = prayers.observeToday()
     private val tomorrow = today.flatMapLatest { t -> flow { emit(t?.let { prayers.schedule(it.date.plusDays(1)) }) } }
+    private val yesterday = today.flatMapLatest { t -> flow { emit(t?.let { prayers.schedule(it.date.minusDays(1)) }) } }
+
+    /** What the prayer tracker needs beyond today's times: last night's (shown until Fajr) and the ticks. */
+    val tracker: StateFlow<Pair<PrayerDaySchedule?, Map<java.time.LocalDate, Set<app.noor.domain.model.PrayerName>>>> =
+        combine(yesterday, prayerLog.log) { y, log -> y to log }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to emptyMap())
+
+    /** Ticks or unticks a prayer on the tracker's day; the notifications and the home-screen widgets follow. */
+    fun togglePrayed(date: java.time.LocalDate, p: app.noor.domain.model.PrayerName) = viewModelScope.launch {
+        app.noor.notifications.PrayerTracker.toggle(context, date, p)
+        app.noor.widget.NoorWidgets.updateAllAsync(context)
+    }
 
     val state: StateFlow<HomeUiState> = combine(
         settings.settings, content.observeActiveContent(), today, tomorrow, wallpapers.observeDestinationPreferences(),
@@ -226,7 +236,8 @@ fun HomeScreen(
     val now by rememberNow(state.settings.clock.showSeconds)
     val lang = currentLanguage()
     val locale = currentLocale()
-    val current = state.today?.let { PrayerTimeCalculator.currentPrayer(it, state.tomorrow, now.toInstant()) }
+    val tracker by vm.tracker.collectAsStateWithLifecycle()
+    val current = state.today?.let { PrayerTimeCalculator.currentPrayer(it, state.tomorrow, now.toInstant(), tracker.first) }
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
@@ -347,25 +358,11 @@ fun HomeScreen(
                 }
             }
         }
+        // The day's five prayers to tick, with the streak they keep (the same list as the widget).
         state.today?.let { today ->
             item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(today.times.filter { it.name.isPrayer }) { p ->
-                        val isNext = current != null && current.name == p.name && current.start.toInstant() == p.time.toInstant()
-                        Column(
-                            Modifier.clip(RoundedCornerShape(18.dp))
-                                .background(if (isNext) Noor.colors.gold.copy(alpha = 0.14f) else Noor.colors.cardSurface)
-                                .border(1.dp, if (isNext) Noor.colors.gold.copy(alpha = 0.5f) else Noor.colors.cardBorder, RoundedCornerShape(18.dp))
-                                .clickable(role = Role.Button, onClick = onOpenPrayer)
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(p.name.icon(), null, tint = Noor.colors.gold, modifier = Modifier.size(18.dp))
-                            Text(stringResource(p.name.label()), style = MaterialTheme.typography.labelMedium)
-                            TimeLabel(p.time, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                        }
-                    }
-                }
+                val day = app.noor.domain.prayer.PrayerStreak.day(now, today, tracker.first, tracker.second)
+                app.noor.feature.prayer.PrayerTrackerCard(day, now, lang, current) { vm.togglePrayed(day.date, it) }
             }
         }
 

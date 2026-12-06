@@ -19,6 +19,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import app.noor.domain.model.CurrentPrayer
+import app.noor.domain.model.PrayerName
+import app.noor.domain.model.PrayerTime
+import app.noor.domain.prayer.TrackerDay
+import app.noor.feature.prayer.PrayerTrackerCard
 import app.noor.platform.wallpaper.WallpaperCatalog
 import app.noor.ui.theme.NoorTheme
 import org.junit.Assume.assumeTrue
@@ -51,6 +56,19 @@ class HomeCardShots {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         val d = LocalDensity.current
+                        // The prayer tracker: a run to keep with Asr under way, then a first day, then large type.
+                        val now = java.time.ZonedDateTime.now()
+                        val times = listOf(
+                            PrayerName.FAJR to -540L, PrayerName.DHUHR to -180L, PrayerName.ASR to -30L, PrayerName.MAGHRIB to 72L, PrayerName.ISHA to 180L,
+                        ).map { (name, minutes) -> PrayerTime(name, now.plusMinutes(minutes)) }
+                        val day = TrackerDay(now.toLocalDate(), times, setOf(PrayerName.FAJR, PrayerName.DHUHR), 12)
+                        val asr = CurrentPrayer(PrayerName.ASR, times[2].time, times[3].time)
+                        val lang = app.noor.ui.util.currentLanguage()
+                        PrayerTrackerCard(day, now, lang, asr) {}
+                        PrayerTrackerCard(day.copy(prayed = emptySet(), streak = 0), now, lang, asr) {}
+                        CompositionLocalProvider(LocalDensity provides Density(d.density, 1.3f)) {
+                            PrayerTrackerCard(day.copy(prayed = app.noor.domain.prayer.PrayerStreak.FIVE, streak = 128), now, lang, asr) {}
+                        }
                         for ((scale, set) in listOf(1f to true, 1f to false, 1.3f to true)) {
                             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
                                 LockScreenCard(wallpapers.first().takeIf { set }, wallpapers.last().takeIf { set }, {}, {}, {}, {}) {
@@ -73,6 +91,6 @@ class HomeCardShots {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test @Config(qualifiers = "en-w412dp-h1200dp-xhdpi") fun english() = shot("home_card_en")
-    @Test @Config(qualifiers = "ur-w360dp-h1200dp-xhdpi") fun urduSmallPhone() = shot("home_card_ur")
+    @Test @Config(qualifiers = "en-w412dp-h2000dp-xhdpi") fun english() = shot("home_card_en")
+    @Test @Config(qualifiers = "ur-w360dp-h2000dp-xhdpi") fun urduSmallPhone() = shot("home_card_ur")
 }

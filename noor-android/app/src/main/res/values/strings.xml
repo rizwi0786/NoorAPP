@@ -527,6 +527,8 @@
     <string name="widget_tasbih_name">Tasbih counter</string>
     <string name="widget_tasbih_desc">Tap to count: Subhan Allah 33, Alhamdulillah 33, Allahu Akbar 34.</string>
     <string name="widget_then">Then %1$s · %2$s</string>
+    <string name="widget_until">Until %1$s</string>
+    <string name="streak_rule">A day counts for your streak once all five are prayed</string>
     <string name="widget_tracker_title">%1$d of 5 prayed</string>
     <string name="widget_tracker_done">All five prayed</string>
     <string name="widget_streak">%1$d-day streak</string>

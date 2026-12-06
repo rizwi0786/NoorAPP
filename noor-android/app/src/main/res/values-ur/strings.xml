@@ -527,6 +527,8 @@
     <string name="widget_tasbih_name">تسبیح کاؤنٹر</string>
     <string name="widget_tasbih_desc">گننے کے لیے ٹچ کریں: سبحان اللہ ۳۳، الحمد للہ ۳۳، اللہ اکبر ۳۴۔</string>
     <string name="widget_then">پھر %1$s · %2$s</string>
+    <string name="widget_until">%1$s تک</string>
+    <string name="streak_rule">دن تسلسل میں تب شمار ہوتا ہے جب پانچوں نمازیں ادا ہو جائیں</string>
     <string name="widget_tracker_title">5 میں سے %1$d ادا</string>
     <string name="widget_tracker_done">پانچوں نمازیں ادا</string>
     <string name="widget_streak">%1$d دن کا تسلسل</string>

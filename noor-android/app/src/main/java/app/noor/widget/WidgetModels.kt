@@ -64,11 +64,15 @@ internal fun WidgetData.prayerModel(still: Boolean = false): PrayerModel {
         range = if (cur.upcoming) ctx.getString(R.string.prayer_starts, time(cur.end)) else (if (rtl) "\u200F" else "") + time(cur.start) + " – " + time(cur.end),
         progress = cur.progress(now.toInstant()),
         then = after?.let { ctx.getString(R.string.widget_then, ctx.getString(it.name.label()), time(it.time)) },
+        until = until(),
         countdown = if (still) {
             ctx.getString(if (cur.upcoming) R.string.prayer_in else R.string.lock_left, digits(TimeFmt.countdown(Duration.between(now, cur.end), "en")))
         } else null,
     )
 }
+
+/** "Until 5:21 PM": when the ongoing prayer's time ends ("Starts 12:05 PM" while waiting for the next one). */
+internal fun WidgetData.until(): String? = current?.let { ctx.getString(if (it.upcoming) R.string.prayer_starts else R.string.widget_until, time(it.end)) }
 
 internal fun WidgetData.cells(): List<PrayerCell> {
     val t = tracker ?: return emptyList()
@@ -89,6 +93,8 @@ internal fun WidgetData.trackerModel(): TrackerModel {
         streak = if (t.streak > 0) digits(ctx.getString(R.string.widget_streak, t.streak)) else ctx.getString(R.string.widget_streak_start),
         streakActive = t.streak > 0,
         cells = cells(),
+        now = current?.let { ctx.getString(it.titleRes()) },
+        until = until(),
     )
 }
 
@@ -151,6 +157,7 @@ internal fun WidgetData.overviewModel(still: Boolean = false): OverviewModel {
         cells = cells(),
         tally = tracker?.let { digits("${it.done}/${it.times.size}") }.orEmpty(),
         hijri = hijri,
+        streak = tracker?.streak?.takeIf { it > 0 }?.let { digits(it.toString()) },
     )
 }
 
@@ -178,8 +185,8 @@ internal fun WidgetData.draw(
 internal fun WidgetData.describe(kind: WidgetKind, tasbih: TasbihState): String = when (kind) {
     WidgetKind.REMINDER, WidgetKind.REMINDER_PLAIN ->
         content?.let { listOfNotNull(translationText ?: it.arabicForDisplay, reference).joinToString(". ") } ?: ctx.getString(R.string.home_reminder_empty)
-    WidgetKind.PRAYER -> prayerModel().let { it.setup ?: listOfNotNull(it.label, it.name, it.range, it.then).joinToString(", ") }
-    WidgetKind.TRACKER -> trackerModel().let { it.setup ?: "${it.title}. ${it.streak}" }
+    WidgetKind.PRAYER -> prayerModel().let { it.setup ?: listOfNotNull(it.label, it.name, it.until ?: it.range, it.then).joinToString(", ") }
+    WidgetKind.TRACKER -> trackerModel().let { it.setup ?: listOfNotNull(it.streak, it.title, listOfNotNull(it.now, it.until).joinToString(" ").ifEmpty { null }).joinToString(". ") }
     WidgetKind.HIJRI -> listOfNotNull(hijri, gregorianShort, occasionText()).joinToString(", ")
     WidgetKind.OVERVIEW -> listOfNotNull(prayerModel().let { it.setup ?: "${it.label} ${it.name}" }, reference, hijri).joinToString(", ")
     WidgetKind.NAME -> listOfNotNull(name.transliteration, name.meaning(uiLang)).joinToString(", ")
