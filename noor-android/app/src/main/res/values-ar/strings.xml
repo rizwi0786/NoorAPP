@@ -547,6 +547,7 @@
     <string name="occasion_in_few">%1$s بعد %2$d أيام</string>
     <string name="occasion_in_many">%1$s بعد %2$d يومًا</string>
     <string name="occasion_in_hundred">%1$s بعد %2$d يوم</string>
+    <string name="home_notify_desc">تنبيه عند دخول وقت كل صلاة، مع زر «صلّيت» لتسجيلها</string>
     <string name="notif_prayed">صلّيت</string>
     <string name="channel_streak">تذكير المواظبة</string>
     <string name="channel_streak_desc">تذكير مسائي هادئ ما دامت هناك صلاة لم تُسجَّل</string>

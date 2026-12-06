@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
@@ -46,6 +47,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +90,7 @@ import app.noor.ui.components.NoorMark
 import app.noor.ui.components.ReferenceRow
 import app.noor.ui.components.ReminderText
 import app.noor.ui.components.SectionHeader
+import app.noor.ui.components.SettingSwitchRow
 import app.noor.ui.components.TimeLabel
 import app.noor.ui.theme.Noor
 import app.noor.ui.util.TimeFmt
@@ -121,11 +126,12 @@ data class HomeUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
     private val content: ContentRepository,
     prayers: PrayerRepository,
     private val wallpapers: app.noor.data.repository.WallpaperRepositoryImpl,
     private val coordinator: RotationCoordinator,
+    private val reminders: app.noor.notifications.PrayerReminderScheduler,
 ) : ViewModel() {
 
     /** True when NOOR set a static lock wallpaper (not the live one): unlock refresh is unreliable then. */
@@ -163,6 +169,12 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { coordinator.reconcileOnForeground() }
     }
 
+    /** Prayer alerts on or off, from the Home screen's own switch (the same setting as in Prayer settings). */
+    fun setPrayerAlerts(enabled: Boolean) = viewModelScope.launch {
+        settings.updatePrayer { it.copy(notificationsEnabled = enabled) }
+        reminders.scheduleNext()
+    }
+
     fun next() = viewModelScope.launch { coordinator.nextNow() }
     fun toggleFavourite() = viewModelScope.launch { state.value.active?.let { content.setFavourite(it.content.id, !it.isFavourite) } }
 }
@@ -187,6 +199,29 @@ fun HomeScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val livePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
         vm.refreshLiveState()
+    }
+    // Prayer alerts: Android 13+ asks for permission the first time the switch is turned on.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var canNotify by remember { mutableStateOf(app.noor.notifications.NotificationChannels.canPost(context)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        canNotify = app.noor.notifications.NotificationChannels.canPost(context)
+        onPauseOrDispose { }
+    }
+    fun openNotificationSettings() {
+        runCatching {
+            context.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+            )
+        }
+    }
+    var askedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val notifPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        canNotify = app.noor.notifications.NotificationChannels.canPost(context)
+        vm.setPrayerAlerts(granted)
+        // An answer that comes at once means Android did not ask (it was refused before): only the
+        // phone's own notification settings can allow it now.
+        if (!granted && android.os.SystemClock.elapsedRealtime() - askedAt < 400) openNotificationSettings()
     }
     val now by rememberNow(state.settings.clock.showSeconds)
     val lang = currentLanguage()
@@ -334,6 +369,23 @@ fun HomeScreen(
             }
         }
 
+        // Prayer alerts, switched on or off right here. Which prayers, and the rest, are in Prayer settings.
+        if (state.settings.location != null) {
+            item {
+                PrayerAlertsCard(checked = state.settings.prayer.notificationsEnabled && canNotify) { on ->
+                    when {
+                        !on || canNotify -> vm.setPrayerAlerts(on)
+                        android.os.Build.VERSION.SDK_INT >= 33 -> {
+                            askedAt = android.os.SystemClock.elapsedRealtime()
+                            notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        // Older Android: notifications were turned off for the app in the phone's settings.
+                        else -> { vm.setPrayerAlerts(true); openNotificationSettings() }
+                    }
+                }
+            }
+        }
+
         item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
         item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
         item {
@@ -351,6 +403,20 @@ fun HomeScreen(
         }
 
         item { Spacer(Modifier.height(12.dp)) }
+    }
+}
+
+/** "Notify me at prayer times", on Home itself. */
+@Composable
+internal fun PrayerAlertsCard(checked: Boolean, onChange: (Boolean) -> Unit) {
+    GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+        SettingSwitchRow(
+            title = stringResource(R.string.notif_enable),
+            subtitle = stringResource(R.string.home_notify_desc),
+            icon = Icons.Rounded.NotificationsActive,
+            checked = checked,
+            onChange = onChange,
+        )
     }
 }
 

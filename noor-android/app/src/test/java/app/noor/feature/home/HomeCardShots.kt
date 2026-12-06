@@ -56,6 +56,8 @@ class HomeCardShots {
                                 LockScreenCard(wallpapers.first().takeIf { set }, wallpapers.last().takeIf { set }, {}, {}, {}, {}) {
                                     Box(Modifier.width(132.dp).aspectRatio(9f / 19.5f).clip(RoundedCornerShape(22.dp)).background(Color(0xFF26333A)))
                                 }
+                                // The prayer-alert switch, on and off.
+                                PrayerAlertsCard(checked = set) {}
                             }
                         }
                     }

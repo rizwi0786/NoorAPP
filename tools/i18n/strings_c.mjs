@@ -137,6 +137,7 @@ export default {
   occasion_in_many: ["%1$s in %2$d days", "%1$s بعد %2$d يومًا", "%1$s میں %2$d دن باقی"],
   occasion_in_hundred: ["%1$s in %2$d days", "%1$s بعد %2$d يوم", "%1$s میں %2$d دن باقی"],
   // Prayer tracker on the Prayer screen
+  home_notify_desc: ["An alert at each prayer’s time, with a “Prayed” button to tick it", "تنبيه عند دخول وقت كل صلاة، مع زر «صلّيت» لتسجيلها", "ہر نماز کے وقت اطلاع، ساتھ «پڑھ لی» کا بٹن جس سے وہ نشان زد ہو جائے"],
   notif_prayed: ["Prayed", "صلّيت", "پڑھ لی"],
   channel_streak: ["Streak reminder", "تذكير المواظبة", "تسلسل کی یاد دہانی"],
   channel_streak_desc: ["A quiet evening reminder while a prayer is not marked yet", "تذكير مسائي هادئ ما دامت هناك صلاة لم تُسجَّل", "شام کی خاموش یاد دہانی، جب تک کوئی نماز نشان زد نہ ہوئی ہو"],

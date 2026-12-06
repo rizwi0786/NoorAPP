@@ -547,6 +547,7 @@
     <string name="occasion_in_few">%1$s in %2$d days</string>
     <string name="occasion_in_many">%1$s in %2$d days</string>
     <string name="occasion_in_hundred">%1$s in %2$d days</string>
+    <string name="home_notify_desc">An alert at each prayer’s time, with a “Prayed” button to tick it</string>
     <string name="notif_prayed">Prayed</string>
     <string name="channel_streak">Streak reminder</string>
     <string name="channel_streak_desc">A quiet evening reminder while a prayer is not marked yet</string>

@@ -547,6 +547,7 @@
     <string name="occasion_in_few">%1$s میں %2$d دن باقی</string>
     <string name="occasion_in_many">%1$s میں %2$d دن باقی</string>
     <string name="occasion_in_hundred">%1$s میں %2$d دن باقی</string>
+    <string name="home_notify_desc">ہر نماز کے وقت اطلاع، ساتھ «پڑھ لی» کا بٹن جس سے وہ نشان زد ہو جائے</string>
     <string name="notif_prayed">پڑھ لی</string>
     <string name="channel_streak">تسلسل کی یاد دہانی</string>
     <string name="channel_streak_desc">شام کی خاموش یاد دہانی، جب تک کوئی نماز نشان زد نہ ہوئی ہو</string>
