@@ -238,7 +238,7 @@ private fun LocationCard(label: String, mode: LocationMode, method: String, scho
  * live timer counting down to the end of its time, with a progress ring.
  */
 @Composable
-fun CurrentPrayerHero(current: app.noor.domain.model.CurrentPrayer, now: java.time.ZonedDateTime, lang: String, compact: Boolean = false) {
+fun CurrentPrayerHero(current: app.noor.domain.model.CurrentPrayer, now: java.time.ZonedDateTime, lang: String, compact: Boolean = false, done: Int? = null) {
     val remaining = current.remaining(now.toInstant())
     val progress = current.progress(now.toInstant())
     val gold = Noor.colors.gold
@@ -269,6 +269,26 @@ fun CurrentPrayerHero(current: app.noor.domain.model.CurrentPrayer, now: java.ti
                     Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(gold))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(current.stateRes()).uppercase(), style = MaterialTheme.typography.labelSmall, color = gold)
+                    // How many of the day's five are ticked, where the eye already is.
+                    if (done != null) {
+                        Spacer(Modifier.weight(1f))
+                        val all = done >= 5
+                        val tally = TimeFmt.digits(stringResource(R.string.widget_tracker_title, done), lang)
+                        val pill = RoundedCornerShape(50)
+                        Row(
+                            Modifier.clip(pill)
+                                .background(if (all) gold else gold.copy(alpha = 0.12f))
+                                .border(1.dp, gold.copy(alpha = if (all) 1f else 0.4f), pill)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                .semantics { contentDescription = tally },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            val ink = if (all) MaterialTheme.colorScheme.surface else gold
+                            Icon(Icons.Rounded.Check, null, tint = ink, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(TimeFmt.digits(done.toString() + "/5", lang), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = ink)
+                        }
+                    }
                 }
                 Text(label, style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall)
                 Text(range, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

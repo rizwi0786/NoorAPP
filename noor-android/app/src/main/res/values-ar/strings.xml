@@ -528,6 +528,11 @@
     <string name="widget_tasbih_desc">اضغط للعدّ: سبحان الله ٣٣، الحمد لله ٣٣، الله أكبر ٣٤.</string>
     <string name="widget_then">ثم %1$s · %2$s</string>
     <string name="widget_until">حتى %1$s</string>
+    <string name="streak_badge_label">أيام متتالية</string>
+    <string name="streak_left_one">بقيت صلاة واحدة لإتمام اليوم</string>
+    <string name="streak_left_two">بقيت صلاتان لإتمام اليوم</string>
+    <string name="streak_left_few">بقيت %1$d صلوات لإتمام اليوم</string>
+    <string name="streak_day_done">أُدّيت الصلوات الخمس. يُحسب هذا اليوم في مواظبتك</string>
     <string name="streak_rule">يُحسب اليوم في مواظبتك عند أداء الصلوات الخمس كلها</string>
     <string name="widget_tracker_title">%1$d من 5 صلوات</string>
     <string name="widget_tracker_done">أُدّيت الصلوات الخمس</string>

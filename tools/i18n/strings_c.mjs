@@ -115,6 +115,11 @@ export default {
   // Text on the widgets
   widget_then: ["Then %1$s · %2$s", "ثم %1$s · %2$s", "پھر %1$s · %2$s"],
   widget_until: ["Until %1$s", "حتى %1$s", "%1$s تک"],
+  streak_badge_label: ["day streak", "أيام متتالية", "دن کا تسلسل"],
+  streak_left_one: ["One more to complete today", "بقيت صلاة واحدة لإتمام اليوم", "آج کا دن مکمل ہونے میں ایک نماز باقی"],
+  streak_left_two: ["2 more to complete today", "بقيت صلاتان لإتمام اليوم", "آج کا دن مکمل ہونے میں 2 نمازیں باقی"],
+  streak_left_few: ["%1$d more to complete today", "بقيت %1$d صلوات لإتمام اليوم", "آج کا دن مکمل ہونے میں %1$d نمازیں باقی"],
+  streak_day_done: ["All five prayed. Today counts for your streak", "أُدّيت الصلوات الخمس. يُحسب هذا اليوم في مواظبتك", "پانچوں نمازیں ادا۔ آج کا دن تسلسل میں شمار ہو گیا"],
   streak_rule: ["A day counts for your streak once all five are prayed", "يُحسب اليوم في مواظبتك عند أداء الصلوات الخمس كلها", "دن تسلسل میں تب شمار ہوتا ہے جب پانچوں نمازیں ادا ہو جائیں"],
   widget_tracker_title: ["%1$d of 5 prayed", "%1$d من 5 صلوات", "5 میں سے %1$d ادا"],
   widget_tracker_done: ["All five prayed", "أُدّيت الصلوات الخمس", "پانچوں نمازیں ادا"],

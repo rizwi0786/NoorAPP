@@ -25,7 +25,8 @@ import app.noor.domain.model.PrayerTime
 import app.noor.domain.prayer.TrackerDay
 import app.noor.feature.prayer.PrayerDayChips
 import app.noor.feature.prayer.PrayerTrackerCard
-import app.noor.feature.prayer.StreakStrip
+import app.noor.feature.prayer.StreakBadge
+import app.noor.feature.prayer.TrackerNote
 import app.noor.platform.wallpaper.WallpaperCatalog
 import app.noor.ui.theme.NoorTheme
 import org.junit.Assume.assumeTrue
@@ -68,24 +69,26 @@ class HomeCardShots {
                         val lang = app.noor.ui.util.currentLanguage()
                         // Home's five prayer chips with the streak under them. (The ongoing-prayer card above them is
                         // left out: its light type makes this renderer draw every later weight too thin.)
+                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            StreakBadge(0, lang, {}); StreakBadge(1, lang, {}); StreakBadge(12, lang, {}); StreakBadge(128, lang, {})
+                        }
+                        // Last here, as its light type makes this renderer draw later weights too thin.
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             PrayerDayChips(times, day, now, lang, asr) {}
-                            StreakStrip(day, now, lang)
+                            TrackerNote(day, now, lang)
                         }
                         val fresh = day.copy(prayed = emptySet(), streak = 0)
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             PrayerDayChips(times, fresh, now, lang, asr) {}
-                            StreakStrip(fresh, now, lang)
+                            TrackerNote(fresh, now, lang)
                         }
                         CompositionLocalProvider(LocalDensity provides Density(d.density, 1.3f)) {
                             val full = day.copy(prayed = app.noor.domain.prayer.PrayerStreak.FIVE, streak = 128)
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 PrayerDayChips(times, full, now, lang, asr) {}
-                                StreakStrip(full, now, lang)
+                                TrackerNote(full, now, lang)
                             }
                         }
-                        // The Prayer screen's own card, for comparison.
-                        PrayerTrackerCard(day, now, lang, asr) {}
                         for ((scale, set) in listOf(1f to true, 1f to false, 1.3f to true)) {
                             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
                                 LockScreenCard(wallpapers.first().takeIf { set }, wallpapers.last().takeIf { set }, {}, {}, {}, {}) {
@@ -95,6 +98,9 @@ class HomeCardShots {
                                 PrayerAlertsCard(checked = set) {}
                             }
                         }
+                        PrayerTrackerCard(day, now, lang, asr) {}
+                        app.noor.feature.prayer.CurrentPrayerHero(asr, now, lang, compact = true, done = 2)
+                        app.noor.feature.prayer.CurrentPrayerHero(asr, now, lang, compact = true, done = 5)
                     }
                 }
             }
@@ -108,6 +114,6 @@ class HomeCardShots {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test @Config(qualifiers = "en-w412dp-h2000dp-xhdpi") fun english() = shot("home_card_en")
-    @Test @Config(qualifiers = "ur-w360dp-h2000dp-xhdpi") fun urduSmallPhone() = shot("home_card_ur")
+    @Test @Config(qualifiers = "en-w412dp-h2800dp-xhdpi") fun english() = shot("home_card_en")
+    @Test @Config(qualifiers = "ur-w360dp-h2800dp-xhdpi") fun urduSmallPhone() = shot("home_card_ur")
 }

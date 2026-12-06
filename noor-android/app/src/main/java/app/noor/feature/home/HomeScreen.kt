@@ -239,6 +239,8 @@ fun HomeScreen(
     val tracker by vm.tracker.collectAsStateWithLifecycle()
     val current = state.today?.let { PrayerTimeCalculator.currentPrayer(it, state.tomorrow, now.toInstant(), tracker.first) }
 
+    val trackerDay = state.today?.let { app.noor.domain.prayer.PrayerStreak.day(now, it, tracker.first, tracker.second) }
+
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
@@ -254,6 +256,11 @@ fun HomeScreen(
                         TimeFmt.hijri(now.toLocalDate(), ClockNumerals.LOCALE, lang, locale, state.settings.clock.hijriOffsetDays, state.settings.clock.hijriCalendar),
                         style = MaterialTheme.typography.bodyMedium, color = Noor.colors.gold,
                     )
+                }
+                // The streak, where it is seen first. It is there from day nought.
+                trackerDay?.let {
+                    Spacer(Modifier.width(10.dp))
+                    app.noor.feature.prayer.StreakBadge(it.streak, lang, onClick = onOpenPrayer)
                 }
             }
         }
@@ -350,7 +357,7 @@ fun HomeScreen(
         item {
             SectionHeader(stringResource(R.string.nav_prayer), action = stringResource(R.string.action_all_times), onAction = onOpenPrayer)
             if (current != null) {
-                app.noor.feature.prayer.CurrentPrayerHero(current, now, lang, compact = true)
+                app.noor.feature.prayer.CurrentPrayerHero(current, now, lang, compact = true, done = trackerDay?.done)
             } else {
                 GlassCard(Modifier.fillMaxWidth(), onClick = onOpenPrayer) {
                     Text(stringResource(R.string.home_prayer_setup), style = MaterialTheme.typography.titleMedium)
@@ -358,13 +365,13 @@ fun HomeScreen(
                 }
             }
         }
-        // The day's five prayers with their times, each to tick once prayed, and the streak the ticks keep.
+        // The day's five prayers with their times, each to tick once prayed; the streak they keep is at the top.
         state.today?.let { today ->
             item {
-                val day = app.noor.domain.prayer.PrayerStreak.day(now, today, tracker.first, tracker.second)
+                val day = trackerDay ?: return@item
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     app.noor.feature.prayer.PrayerDayChips(today.times.filter { it.name.isPrayer }, day, now, lang, current) { vm.togglePrayed(day.date, it) }
-                    app.noor.feature.prayer.StreakStrip(day, now, lang)
+                    app.noor.feature.prayer.TrackerNote(day, now, lang)
                 }
             }
         }

@@ -2,6 +2,7 @@ package app.noor.feature.prayer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -216,12 +218,55 @@ fun PrayerDayChips(times: List<PrayerTime>, day: TrackerDay, now: ZonedDateTime,
     }
 }
 
-/** The streak the chips above it keep: how many days in a row, how many of today's five, and the rule. */
+/**
+ * The streak, at the top of Home: the flame and the number of complete days in a row, also when
+ * that is still nought, so there is always a number to raise. Tapping it opens the tracker.
+ */
 @Composable
-fun StreakStrip(day: TrackerDay, now: ZonedDateTime, lang: String, modifier: Modifier = Modifier) {
-    GlassCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), shape = RoundedCornerShape(20.dp)) {
-        StreakHeader(day, now, lang)
+fun StreakBadge(streak: Int, lang: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val gold = Noor.colors.gold
+    val running = streak > 0
+    val shape = RoundedCornerShape(18.dp)
+    val spoken = TimeFmt.digits(stringResource(R.string.widget_streak, streak), lang)
+    Column(
+        modifier.clip(shape)
+            .background(if (running) gold.copy(alpha = 0.14f) else Noor.colors.cardSurface)
+            .border(1.dp, if (running) gold.copy(alpha = 0.5f) else Noor.colors.cardBorder, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp)
+            .semantics(mergeDescendants = true) { contentDescription = spoken },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.LocalFireDepartment, null, tint = if (running) gold else gold.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(
+                TimeFmt.digits(streak.toString(), lang),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = if (running) gold else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1, softWrap = false,
+            )
+        }
+        Text(stringResource(R.string.streak_badge_label), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.2.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
+}
+
+/** One quiet line under the chips: how to tick at first, then how many are left, then that the day is won. */
+@Composable
+fun TrackerNote(day: TrackerDay, now: ZonedDateTime, lang: String, modifier: Modifier = Modifier) {
+    val left = day.times.size - day.done
+    val text = when {
+        day.date != now.toLocalDate() -> stringResource(R.string.tracker_yesterday)
+        left <= 0 -> stringResource(R.string.streak_day_done)
+        day.done == 0 -> stringResource(R.string.tracker_hint)
+        left == 1 -> stringResource(R.string.streak_left_one)
+        left == 2 -> TimeFmt.digits(stringResource(R.string.streak_left_two), lang)
+        else -> TimeFmt.digits(stringResource(R.string.streak_left_few, left), lang)
+    }
+    Text(
+        text, modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+        color = if (left <= 0) Noor.colors.gold else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** This style, made smaller (to no less than [min] of its size) until every one of [texts] fits [width] on one line. */
