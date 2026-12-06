@@ -576,6 +576,8 @@
     <string name="nc_dream_name">نور نائٹ کلاک</string>
     <string name="nc_dream_title">چارجنگ کے دوران اسکرین سیور</string>
     <string name="nc_dream_desc">فون چارج ہوتے ہی خود شروع ہوتا ہے۔ اسکرین سیور کی ترتیبات میں ”نور نائٹ کلاک“ منتخب کریں اور اسے چارجنگ کے دوران شروع ہونے پر سیٹ کریں۔</string>
+    <string name="nc_dream_bright">اسکرین سیور کو روشن رکھیں</string>
+    <string name="nc_dream_bright_desc">آپ کے فون کی روشنی پر رہتا ہے۔ بند کریں تو فون چند سیکنڈ بعد اسے مدھم کر دے گا۔</string>
     <string name="nc_dream_open">اسکرین سیور کی ترتیبات کھولیں</string>
     <string name="nc_dream_missing">اس فون میں اسکرین سیور کی ترتیب نہیں ہے۔ اس کی جگہ ایمبیئنٹ موڈ استعمال کریں۔</string>
     <string name="nc_ambient_title">ایمبیئنٹ موڈ</string>

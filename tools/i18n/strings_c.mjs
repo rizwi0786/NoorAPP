@@ -167,6 +167,8 @@ export default {
   nc_dream_name: ["NOOR Night Clock","ساعة نور الليلية","نور نائٹ کلاک"],
   nc_dream_title: ["Screensaver while charging","شاشة توقف أثناء الشحن","چارجنگ کے دوران اسکرین سیور"],
   nc_dream_desc: ["Starts by itself when the phone charges. In Screen saver settings choose “NOOR Night Clock” and set it to start while charging.","تبدأ تلقائيًا عند شحن الهاتف. في إعدادات شاشة التوقف اختر «ساعة نور الليلية» واجعلها تبدأ أثناء الشحن.","فون چارج ہوتے ہی خود شروع ہوتا ہے۔ اسکرین سیور کی ترتیبات میں ”نور نائٹ کلاک“ منتخب کریں اور اسے چارجنگ کے دوران شروع ہونے پر سیٹ کریں۔"],
+  nc_dream_bright: ["Keep the screensaver bright", "إبقاء شاشة التوقف ساطعة", "اسکرین سیور کو روشن رکھیں"],
+  nc_dream_bright_desc: ["Stays at your phone’s brightness. Turn off to let the phone dim it after a few seconds.", "تبقى بسطوع هاتفك. أوقفه ليخفّتها الهاتف بعد ثوانٍ.", "آپ کے فون کی روشنی پر رہتا ہے۔ بند کریں تو فون چند سیکنڈ بعد اسے مدھم کر دے گا۔"],
   nc_dream_open: ["Open screensaver settings","فتح إعدادات شاشة التوقف","اسکرین سیور کی ترتیبات کھولیں"],
   nc_dream_missing: ["This phone has no screensaver setting. Use Ambient mode instead.","لا يحتوي هذا الهاتف على إعداد لشاشة التوقف. استخدم الوضع المحيطي بدلًا منه.","اس فون میں اسکرین سیور کی ترتیب نہیں ہے۔ اس کی جگہ ایمبیئنٹ موڈ استعمال کریں۔"],
   nc_ambient_title: ["Ambient mode","الوضع المحيطي","ایمبیئنٹ موڈ"],

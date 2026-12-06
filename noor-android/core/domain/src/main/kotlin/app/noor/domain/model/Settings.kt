@@ -83,4 +83,6 @@ data class AodPreferences(
     val size: NightClockSize = NightClockSize.MEDIUM,
     /** Night Clock analog dial: a smoothly sweeping seconds hand. */
     val secondsHand: Boolean = true,
+    /** Screensaver while charging: stay at the phone's brightness. Off lets the phone dim it after a few seconds. */
+    val dreamBright: Boolean = true,
 )

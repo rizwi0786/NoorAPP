@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Timer
@@ -179,6 +180,7 @@ internal fun NightClockContent(
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
                         )
                         if (hasScreensaver) OutlinedButton(onClick = onOpenScreensaver, modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) { Text(stringResource(R.string.nc_dream_open)) }
+                        if (hasScreensaver) SettingSwitchRow(stringResource(R.string.nc_dream_bright), aod.dreamBright, { v -> onChange { it.copy(dreamBright = v) } }, icon = Icons.Rounded.LightMode, subtitle = stringResource(R.string.nc_dream_bright_desc))
                     }
                 }
                 item { InfoNote(stringResource(R.string.aod_disclaimer), icon = Icons.Rounded.Info) }

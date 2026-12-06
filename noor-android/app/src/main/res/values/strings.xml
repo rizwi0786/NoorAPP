@@ -576,6 +576,8 @@
     <string name="nc_dream_name">NOOR Night Clock</string>
     <string name="nc_dream_title">Screensaver while charging</string>
     <string name="nc_dream_desc">Starts by itself when the phone charges. In Screen saver settings choose “NOOR Night Clock” and set it to start while charging.</string>
+    <string name="nc_dream_bright">Keep the screensaver bright</string>
+    <string name="nc_dream_bright_desc">Stays at your phone’s brightness. Turn off to let the phone dim it after a few seconds.</string>
     <string name="nc_dream_open">Open screensaver settings</string>
     <string name="nc_dream_missing">This phone has no screensaver setting. Use Ambient mode instead.</string>
     <string name="nc_ambient_title">Ambient mode</string>
