@@ -53,7 +53,7 @@ import javax.inject.Inject
 
 /**
  * Ambient mode: the Night Clock full screen while NOOR is open. Keeps the screen on only while this
- * window is visible (no wake lock), dims the display, hides the system bars, and closes itself when
+ * window is visible (no wake lock), keeps the brightness the user chose, hides the system bars, and closes itself when
  * the battery is low and the phone is not charging. Tap to show the controls: Dimmer, Brighter,
  * Face (next clock face for the way the phone is held), Colour (next colour) and Exit.
  */
@@ -77,7 +77,9 @@ class AmbientActivity : ComponentActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
-        val start = prefs.getInt(KEY_LEVEL, 1).coerceIn(LEVELS.indices)
+        // Until the user picks a level the clock keeps the brightness the phone already has: the look it
+        // opens with stays, instead of sinking to a fixed dim level a moment later.
+        val start = prefs.getInt(KEY_LEVEL, LEVELS.lastIndex).coerceIn(LEVELS.indices)
         applyBrightness(start)
 
         setContent {
@@ -86,7 +88,8 @@ class AmbientActivity : ComponentActivity() {
             val model by rememberNightClock(builder, key = aod)
             val scope = rememberCoroutineScope()
             var level by remember { mutableIntStateOf(start) }
-            var controls by remember { mutableStateOf(false) }
+            // The controls show for a few seconds at the start, so Dimmer and Brighter are found.
+            var controls by remember { mutableStateOf(true) }
             var touch by remember { mutableIntStateOf(0) }
             LaunchedEffect(touch) { if (controls) { delay(5_000); controls = false } }
             LaunchedEffect(Unit) {
@@ -147,13 +150,14 @@ class AmbientActivity : ComponentActivity() {
     private inline fun <reified T : Enum<T>> T.next(): T = enumValues<T>().let { it[(ordinal + 1) % it.size] }
 
     private companion object {
-        const val KEY_LEVEL = "brightness_level"
+        const val KEY_LEVEL = "brightness_level_v2"
         const val LOW_BATTERY_PERCENT = 15
         /** Darkest → brightest. The last one follows the system brightness. */
         val LEVELS = listOf(
             Level(0.01f, 0.55f),
             Level(0.06f, 0.8f),
             Level(0.2f, 1f),
+            Level(0.45f, 1f),
             Level(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE, 1f),
         )
     }
