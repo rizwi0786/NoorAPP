@@ -358,11 +358,14 @@ fun HomeScreen(
                 }
             }
         }
-        // The day's five prayers to tick, with the streak they keep (the same list as the widget).
+        // The day's five prayers with their times, each to tick once prayed, and the streak the ticks keep.
         state.today?.let { today ->
             item {
                 val day = app.noor.domain.prayer.PrayerStreak.day(now, today, tracker.first, tracker.second)
-                app.noor.feature.prayer.PrayerTrackerCard(day, now, lang, current) { vm.togglePrayed(day.date, it) }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    app.noor.feature.prayer.PrayerDayChips(today.times.filter { it.name.isPrayer }, day, now, lang, current) { vm.togglePrayed(day.date, it) }
+                    app.noor.feature.prayer.StreakStrip(day, now, lang)
+                }
             }
         }
 

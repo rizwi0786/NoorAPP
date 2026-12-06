@@ -23,7 +23,9 @@ import app.noor.domain.model.CurrentPrayer
 import app.noor.domain.model.PrayerName
 import app.noor.domain.model.PrayerTime
 import app.noor.domain.prayer.TrackerDay
+import app.noor.feature.prayer.PrayerDayChips
 import app.noor.feature.prayer.PrayerTrackerCard
+import app.noor.feature.prayer.StreakStrip
 import app.noor.platform.wallpaper.WallpaperCatalog
 import app.noor.ui.theme.NoorTheme
 import org.junit.Assume.assumeTrue
@@ -37,8 +39,8 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Home's "Your lock screen" card at normal and large font sizes (the phone preview is a grey
- * stand-in). Run with -Pnoor.shots=true; PNGs go to app/build/nightclock-shots.
+ * Home's prayer chips with the streak, and its "Your lock screen" card at normal and large font
+ * sizes (the phone preview is a grey stand-in). Run with -Pnoor.shots=true; PNGs go to app/build/nightclock-shots.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,11 +66,26 @@ class HomeCardShots {
                         val day = TrackerDay(now.toLocalDate(), times, setOf(PrayerName.FAJR, PrayerName.DHUHR), 12)
                         val asr = CurrentPrayer(PrayerName.ASR, times[2].time, times[3].time)
                         val lang = app.noor.ui.util.currentLanguage()
-                        PrayerTrackerCard(day, now, lang, asr) {}
-                        PrayerTrackerCard(day.copy(prayed = emptySet(), streak = 0), now, lang, asr) {}
-                        CompositionLocalProvider(LocalDensity provides Density(d.density, 1.3f)) {
-                            PrayerTrackerCard(day.copy(prayed = app.noor.domain.prayer.PrayerStreak.FIVE, streak = 128), now, lang, asr) {}
+                        // Home's five prayer chips with the streak under them. (The ongoing-prayer card above them is
+                        // left out: its light type makes this renderer draw every later weight too thin.)
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            PrayerDayChips(times, day, now, lang, asr) {}
+                            StreakStrip(day, now, lang)
                         }
+                        val fresh = day.copy(prayed = emptySet(), streak = 0)
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            PrayerDayChips(times, fresh, now, lang, asr) {}
+                            StreakStrip(fresh, now, lang)
+                        }
+                        CompositionLocalProvider(LocalDensity provides Density(d.density, 1.3f)) {
+                            val full = day.copy(prayed = app.noor.domain.prayer.PrayerStreak.FIVE, streak = 128)
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                PrayerDayChips(times, full, now, lang, asr) {}
+                                StreakStrip(full, now, lang)
+                            }
+                        }
+                        // The Prayer screen's own card, for comparison.
+                        PrayerTrackerCard(day, now, lang, asr) {}
                         for ((scale, set) in listOf(1f to true, 1f to false, 1.3f to true)) {
                             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
                                 LockScreenCard(wallpapers.first().takeIf { set }, wallpapers.last().takeIf { set }, {}, {}, {}, {}) {
