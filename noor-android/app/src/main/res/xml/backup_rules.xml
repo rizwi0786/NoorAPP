@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The same choice for Android 11 and earlier (see data_extraction_rules.xml). -->
 <full-backup-content>
-    <!-- Only the database (favourites/history) is backed up. Settings (which hold the rounded
-         location) live under the file domain, which is not included, so they stay on device. -->
+    <!-- Favourites and history. -->
     <include domain="database" path="noor.db" />
+    <!-- The prayer tracker's ticks and the tasbih count. The settings file (rounded location)
+         is in the same folder as the tracker's and is not included, so it stays on the device. -->
+    <include domain="file" path="datastore/noor_prayer_log.preferences_pb" />
+    <include domain="sharedpref" path="noor_tasbih.xml" />
 </full-backup-content>

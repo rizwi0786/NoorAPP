@@ -19,6 +19,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.LocationOff
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
@@ -85,6 +87,11 @@ fun PrayerSettingsScreen(onBack: () -> Unit, onChooseCity: () -> Unit, vm: Praye
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         vm.setNotifications(granted)
     }
+    val streakPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        vm.setStreakReminder(granted)
+    }
+    // The streak reminder is on from the start, but it can only be shown where notifications are allowed.
+    val canNotify = app.noor.notifications.NotificationChannels.canPost(androidx.compose.ui.platform.LocalContext.current)
     val suggested = suggestedMethod(s.location?.timezoneId)
 
     Scaffold(
@@ -185,8 +192,19 @@ fun PrayerSettingsScreen(onBack: () -> Unit, onChooseCity: () -> Unit, vm: Praye
                         }
                         TextButton(onClick = { vm.testNotification() }) { Text(stringResource(R.string.notif_test)) }
                     }
+                    SettingSwitchRow(
+                        title = stringResource(R.string.channel_streak),
+                        subtitle = stringResource(R.string.streak_reminder_desc),
+                        icon = Icons.Rounded.LocalFireDepartment,
+                        checked = s.prayer.streakReminder && canNotify,
+                        enabled = s.location != null,
+                        onChange = { on ->
+                            if (on && !canNotify && Build.VERSION.SDK_INT >= 33) streakPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else vm.setStreakReminder(on)
+                        },
+                    )
                 }
             }
+            item { InfoNote(stringResource(R.string.backup_note), icon = Icons.Rounded.CloudDone) }
         }
     }
 }

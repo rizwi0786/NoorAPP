@@ -11,10 +11,12 @@ data class TasbihState(val phrase: Int = 0, val count: Int = 0, val today: Int =
 
 /**
  * The tasbih widget's counter. Kept in a small preferences file and mirrored in a StateFlow, so a
- * widget that is already on screen redraws at once on each tap.
+ * widget that is already on screen redraws at once on each tap. The file is part of the phone's own
+ * Google backup (res/xml/data_extraction_rules.xml).
  */
 object TasbihStore {
-    private const val FILE = "noor_tasbih"
+    /** The preferences file's name; the backup rules name it as shared_prefs "<name>.xml". */
+    const val FILE = "noor_tasbih"
     private val flow = MutableStateFlow(TasbihState())
     private var loaded = false
 
@@ -43,6 +45,14 @@ object TasbihStore {
     /** Back to the first phrase at zero. Today's total stays. */
     @Synchronized
     fun reset(context: Context): TasbihState = save(context, current(context).copy(phrase = 0, count = 0))
+
+    /** Back to nothing at all ("Delete all data"). */
+    @Synchronized
+    fun clear(context: Context) {
+        context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().clear().apply()
+        flow.value = TasbihState()
+        loaded = true
+    }
 
     private fun save(context: Context, s: TasbihState): TasbihState {
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()

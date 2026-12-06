@@ -86,7 +86,7 @@ class PrayerViewModel @Inject constructor(
 
     /** Ticks or unticks a prayer on the tracker's day; the home-screen widgets follow. */
     fun togglePrayed(date: java.time.LocalDate, p: PrayerName) = viewModelScope.launch {
-        prayerLog.toggle(date, p)
+        app.noor.notifications.PrayerTracker.toggle(context, date, p)
         app.noor.widget.NoorWidgets.updateAllAsync(context)
     }
 
@@ -127,7 +127,14 @@ class PrayerViewModel @Inject constructor(
 
     fun setNotifications(enabled: Boolean) = viewModelScope.launch {
         settings.updatePrayer { it.copy(notificationsEnabled = enabled) }
-        if (enabled) reminders.scheduleNext() else reminders.cancel()
+        // Also when switched off: it withdraws the alert's alarm and leaves the streak reminder's alone.
+        reminders.scheduleNext()
+    }
+
+    fun setStreakReminder(enabled: Boolean) = viewModelScope.launch {
+        settings.updatePrayer { it.copy(streakReminder = enabled) }
+        reminders.scheduleNext()
+        if (!enabled) app.noor.notifications.PrayerNotifications.cancelStreak(context)
     }
 
     fun toggleNotify(p: PrayerName) = viewModelScope.launch {

@@ -100,7 +100,7 @@ object SettingsIndex {
         SettingEntry(R.string.section_asr, R.string.prayer_settings, Routes.PRAYER_SETTINGS, "asr hanafi shafi juristic"),
         SettingEntry(R.string.section_high_latitude, R.string.prayer_settings, Routes.PRAYER_SETTINGS, "high latitude"),
         SettingEntry(R.string.section_adjustments, R.string.prayer_settings, Routes.PRAYER_SETTINGS, "adjust minutes correction prayer time"),
-        SettingEntry(R.string.section_reminders, R.string.prayer_settings, Routes.PRAYER_SETTINGS, "prayer alert notification adhan azan sound"),
+        SettingEntry(R.string.section_reminders, R.string.prayer_settings, Routes.PRAYER_SETTINGS, "prayer alert notification adhan azan sound streak reminder prayed backup google restore"),
         SettingEntry(R.string.notif_enable, R.string.prayer_settings, Routes.PRAYER_SETTINGS, "notification alert", R.string.notif_enable_desc),
 
         // Other places

@@ -206,7 +206,7 @@ class TogglePrayerAction : ActionCallback {
         val day = PrayerStreak.day(now, today, deps.prayers().schedule(now.toLocalDate().minusDays(1)), emptyMap())
         val time = day.times.firstOrNull { it.name == name } ?: return
         if (!day.started(time, now)) return
-        deps.prayerLog().toggle(day.date, name)
+        app.noor.notifications.PrayerTracker.toggle(context, day.date, name)
         NoorWidgets.updateAll(context)
     }
 

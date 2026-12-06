@@ -3,6 +3,7 @@ package app.noor.domain.prayer
 import app.noor.domain.model.PrayerDaySchedule
 import app.noor.domain.model.PrayerName
 import app.noor.domain.model.PrayerTime
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -14,9 +15,30 @@ data class TrackerDay(val date: LocalDate, val times: List<PrayerTime>, val pray
     fun started(p: PrayerTime, now: ZonedDateTime): Boolean = !p.time.isAfter(now)
 }
 
+/** What the evening reminder has to say about [date]: the prayers not ticked yet, and the run so far. */
+data class StreakNudge(val date: LocalDate, val missing: List<PrayerTime>, val streak: Int)
+
 /** The prayer tracker's rules: which day is shown, and how a run of complete days is counted. */
 object PrayerStreak {
     val FIVE: Set<PrayerName> = PrayerName.entries.filter { it.isPrayer }.toSet()
+
+    /** The evening reminder comes this long after Isha begins: after the congregation, before sleep. */
+    val NUDGE_AFTER_ISHA: Duration = Duration.ofMinutes(60)
+
+    /** When the evening reminder for [day] is due. */
+    fun nudgeTime(day: PrayerDaySchedule): ZonedDateTime? =
+        day.times.firstOrNull { it.name == PrayerName.ISHA }?.time?.plus(NUDGE_AFTER_ISHA)
+
+    /**
+     * The evening reminder for [day], or null when there is nothing to say: every prayer whose time
+     * has come is ticked, or the tracker is not in use (no run to keep and nothing ticked that day),
+     * so someone who never ticks prayers is never reminded.
+     */
+    fun nudge(day: TrackerDay, now: ZonedDateTime): StreakNudge? {
+        val missing = day.times.filter { it.name !in day.prayed && day.started(it, now) }
+        if (missing.isEmpty() || (day.streak == 0 && day.done == 0)) return null
+        return StreakNudge(day.date, missing, day.streak)
+    }
 
     fun isComplete(day: Set<PrayerName>?): Boolean = day != null && day.containsAll(FIVE)
 

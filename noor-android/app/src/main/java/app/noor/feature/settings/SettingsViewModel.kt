@@ -74,6 +74,7 @@ class SettingsViewModel @Inject constructor(
     private val capabilities: DeviceCapabilities,
     private val unlock: UnlockSignal,
     private val contentSync: app.noor.data.seed.RemoteContentSync,
+    private val prayerLog: app.noor.data.prayer.PrayerLogRepository,
 ) : ViewModel() {
 
     val contentSyncEnabled: Boolean get() = contentSync.enabled
@@ -163,7 +164,7 @@ class SettingsViewModel @Inject constructor(
         withContext(Dispatchers.IO) { File(context.cacheDir, "wallpapers").deleteRecursively() }
     }
 
-    /** FR-009 data deletion: preferences, favourites, history, reports, schedules, location. */
+    /** FR-009 data deletion: preferences, favourites, history, reports, schedules, location, prayer ticks, tasbih count. */
     fun deleteAllData(onDone: () -> Unit) = viewModelScope.launch {
         withContext(Dispatchers.IO) {
             val c = db.contentDao(); val w = db.wallpaperDao(); val p = db.prayerDao()
@@ -174,10 +175,14 @@ class SettingsViewModel @Inject constructor(
             c.clearRotationState()
         }
         reminders.cancel()
+        prayerLog.clear()
+        app.noor.widget.TasbihStore.clear(context)
+        app.noor.notifications.PrayerNotifications.cancelStreak(context)
         WorkManager.getInstance(context).cancelAllWork()
         settings.resetAll()
         MainActivity.applyLanguage(AppLanguage.SYSTEM)
         clearCache().join()
+        app.noor.widget.NoorWidgets.updateAllAsync(context)
         onDone()
     }
 }

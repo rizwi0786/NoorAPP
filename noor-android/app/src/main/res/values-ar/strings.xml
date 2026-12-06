@@ -547,6 +547,17 @@
     <string name="occasion_in_few">%1$s بعد %2$d أيام</string>
     <string name="occasion_in_many">%1$s بعد %2$d يومًا</string>
     <string name="occasion_in_hundred">%1$s بعد %2$d يوم</string>
+    <string name="notif_prayed">صلّيت</string>
+    <string name="channel_streak">تذكير المواظبة</string>
+    <string name="channel_streak_desc">تذكير مسائي هادئ ما دامت هناك صلاة لم تُسجَّل</string>
+    <string name="streak_reminder_desc">تذكير هادئ واحد بعد دخول وقت العشاء بنحو ساعة، فقط إذا بقيت صلاة من اليوم لم تُسجَّل.</string>
+    <string name="streak_nudge_open">ما زال وقت %1$s قائمًا</string>
+    <string name="streak_nudge_one">صلاة %1$s لم تُسجَّل بعد</string>
+    <string name="streak_nudge_two">صلاتان لم تُسجَّلا بعد</string>
+    <string name="streak_nudge_few">%1$d صلوات لم تُسجَّل بعد</string>
+    <string name="streak_nudge_keep">%1$s · سجّلها قبل الفجر لتحافظ عليها</string>
+    <string name="streak_nudge_start">سجّل الصلوات الخمس لتبدأ مواظبتك</string>
+    <string name="backup_note">إذا كان النسخ الاحتياطي من Google مفعّلًا على هذا الهاتف، تُحفظ علامات صلواتك ومواظبتك وعدد تسبيحك في حسابك أنت على Google، وتعود عند إعادة تثبيت التطبيق أو الانتقال إلى هاتف جديد. ولا تصل هذه البيانات إلى نور نفسه أبدًا.</string>
     <string name="tracker_hint">اضغط على الصلاة بعد أدائها</string>
     <string name="tracker_yesterday">حتى الفجر هذه ما زالت قائمة الأمس</string>
     <string name="widgets_title">أدوات الشاشة الرئيسية</string>

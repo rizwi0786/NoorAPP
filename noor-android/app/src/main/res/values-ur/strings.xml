@@ -547,6 +547,17 @@
     <string name="occasion_in_few">%1$s میں %2$d دن باقی</string>
     <string name="occasion_in_many">%1$s میں %2$d دن باقی</string>
     <string name="occasion_in_hundred">%1$s میں %2$d دن باقی</string>
+    <string name="notif_prayed">پڑھ لی</string>
+    <string name="channel_streak">تسلسل کی یاد دہانی</string>
+    <string name="channel_streak_desc">شام کی خاموش یاد دہانی، جب تک کوئی نماز نشان زد نہ ہوئی ہو</string>
+    <string name="streak_reminder_desc">عشاء کا وقت شروع ہونے کے تقریباً ایک گھنٹے بعد ایک خاموش یاد دہانی، صرف تب جب دن کی کوئی نماز نشان زد نہ ہوئی ہو۔</string>
+    <string name="streak_nudge_open">%1$s کا وقت ابھی باقی ہے</string>
+    <string name="streak_nudge_one">%1$s ابھی نشان زد نہیں ہوئی</string>
+    <string name="streak_nudge_two">2 نمازیں ابھی نشان زد نہیں ہوئیں</string>
+    <string name="streak_nudge_few">%1$d نمازیں ابھی نشان زد نہیں ہوئیں</string>
+    <string name="streak_nudge_keep">%1$s · برقرار رکھنے کے لیے فجر سے پہلے نشان زد کریں</string>
+    <string name="streak_nudge_start">تسلسل شروع کرنے کے لیے پانچوں نمازیں نشان زد کریں</string>
+    <string name="backup_note">اگر اس فون پر Google بیک اپ آن ہے تو آپ کی نمازوں کے نشان، تسلسل اور تسبیح کی گنتی آپ کے اپنے Google اکاؤنٹ میں محفوظ رہتی ہے، اور ایپ دوبارہ انسٹال کرنے یا نیا فون لینے پر واپس آ جاتی ہے۔ یہ معلومات خود نور تک کبھی نہیں پہنچتیں۔</string>
     <string name="tracker_hint">نماز ادا کر کے اس پر ٹچ کریں</string>
     <string name="tracker_yesterday">فجر تک یہ کل ہی کی فہرست ہے</string>
     <string name="widgets_title">ہوم اسکرین ویجٹس</string>

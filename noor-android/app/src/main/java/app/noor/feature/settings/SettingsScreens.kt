@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Flag
@@ -561,6 +562,7 @@ fun AboutScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
             }
             item { SectionHeader(stringResource(R.string.section_privacy)) }
             item { GlassCard(Modifier.fillMaxWidth()) { Text(stringResource(R.string.privacy_full), style = MaterialTheme.typography.bodySmall) } }
+            item { InfoNote(stringResource(R.string.backup_note), icon = androidx.compose.material.icons.Icons.Rounded.CloudDone) }
         }
     }
 }

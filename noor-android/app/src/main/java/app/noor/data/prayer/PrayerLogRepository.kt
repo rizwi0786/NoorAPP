@@ -2,6 +2,7 @@ package app.noor.data.prayer
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -15,11 +16,12 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.prayerLogStore: DataStore<Preferences> by preferencesDataStore(name = "noor_prayer_log")
+private val Context.prayerLogStore: DataStore<Preferences> by preferencesDataStore(name = PrayerLogRepository.STORE)
 
 /**
- * Which prayers the user ticked as prayed, by day. Kept on the device only (never uploaded): it is
- * a private aid to regularity, shown by the tracker widget and the Prayer screen.
+ * Which prayers the user ticked as prayed, by day: a private aid to regularity, shown by the tracker
+ * widget and the Prayer screen. NOOR never uploads it anywhere. Its file is part of the phone's own
+ * Google backup (res/xml/data_extraction_rules.xml), so a streak survives a reinstall or a new phone.
  */
 @Singleton
 class PrayerLogRepository @Inject constructor(@ApplicationContext context: Context) {
@@ -33,16 +35,32 @@ class PrayerLogRepository @Inject constructor(@ApplicationContext context: Conte
     suspend fun toggle(date: LocalDate, prayer: PrayerName): Boolean {
         var on = false
         store.edit { p ->
-            val key = stringSetPreferencesKey(date.toString())
-            val set = p[key].orEmpty().toMutableSet()
-            on = set.add(prayer.name)
-            if (!on) set.remove(prayer.name)
-            if (set.isEmpty()) p.remove(key) else p[key] = set
-            // Keep a little over a year: enough for any streak the screen shows.
-            val oldest = date.minusDays(KEEP_DAYS).toString()
-            p.asMap().keys.filter { it.name < oldest }.forEach { p.remove(it) }
+            p.change(date) { set ->
+                on = set.add(prayer.name)
+                if (!on) set.remove(prayer.name)
+            }
         }
         return on
+    }
+
+    /** Ticks [prayer] on [date]; a second time changes nothing (the notification's "Prayed" button). */
+    suspend fun mark(date: LocalDate, prayer: PrayerName) {
+        store.edit { p -> p.change(date) { it.add(prayer.name) } }
+    }
+
+    /** Erases the whole log ("Delete all data"). */
+    suspend fun clear() {
+        store.edit { it.clear() }
+    }
+
+    private fun MutablePreferences.change(date: LocalDate, change: (MutableSet<String>) -> Unit) {
+        val key = stringSetPreferencesKey(date.toString())
+        val set = this[key].orEmpty().toMutableSet()
+        change(set)
+        if (set.isEmpty()) remove(key) else this[key] = set
+        // Keep a little over a year: enough for any streak the screen shows.
+        val oldest = date.minusDays(KEEP_DAYS).toString()
+        asMap().keys.filter { it.name < oldest }.forEach { remove(it) }
     }
 
     private fun Preferences.toLog(): Map<LocalDate, Set<PrayerName>> = asMap().mapNotNull { (k, v) ->
@@ -51,7 +69,9 @@ class PrayerLogRepository @Inject constructor(@ApplicationContext context: Conte
         date to names
     }.toMap()
 
-    private companion object {
-        const val KEEP_DAYS = 400L
+    companion object {
+        /** The DataStore's name; its file is datastore/<name>.preferences_pb, which the backup rules name. */
+        const val STORE = "noor_prayer_log"
+        private const val KEEP_DAYS = 400L
     }
 }

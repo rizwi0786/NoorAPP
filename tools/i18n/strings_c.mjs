@@ -137,6 +137,17 @@ export default {
   occasion_in_many: ["%1$s in %2$d days", "%1$s بعد %2$d يومًا", "%1$s میں %2$d دن باقی"],
   occasion_in_hundred: ["%1$s in %2$d days", "%1$s بعد %2$d يوم", "%1$s میں %2$d دن باقی"],
   // Prayer tracker on the Prayer screen
+  notif_prayed: ["Prayed", "صلّيت", "پڑھ لی"],
+  channel_streak: ["Streak reminder", "تذكير المواظبة", "تسلسل کی یاد دہانی"],
+  channel_streak_desc: ["A quiet evening reminder while a prayer is not marked yet", "تذكير مسائي هادئ ما دامت هناك صلاة لم تُسجَّل", "شام کی خاموش یاد دہانی، جب تک کوئی نماز نشان زد نہ ہوئی ہو"],
+  streak_reminder_desc: ["One quiet reminder about an hour after Isha begins, only if a prayer of the day is not marked yet.", "تذكير هادئ واحد بعد دخول وقت العشاء بنحو ساعة، فقط إذا بقيت صلاة من اليوم لم تُسجَّل.", "عشاء کا وقت شروع ہونے کے تقریباً ایک گھنٹے بعد ایک خاموش یاد دہانی، صرف تب جب دن کی کوئی نماز نشان زد نہ ہوئی ہو۔"],
+  streak_nudge_open: ["%1$s is still open", "ما زال وقت %1$s قائمًا", "%1$s کا وقت ابھی باقی ہے"],
+  streak_nudge_one: ["%1$s is not marked yet", "صلاة %1$s لم تُسجَّل بعد", "%1$s ابھی نشان زد نہیں ہوئی"],
+  streak_nudge_two: ["2 prayers are not marked yet", "صلاتان لم تُسجَّلا بعد", "2 نمازیں ابھی نشان زد نہیں ہوئیں"],
+  streak_nudge_few: ["%1$d prayers are not marked yet", "%1$d صلوات لم تُسجَّل بعد", "%1$d نمازیں ابھی نشان زد نہیں ہوئیں"],
+  streak_nudge_keep: ["%1$s · Mark them before Fajr to keep it", "%1$s · سجّلها قبل الفجر لتحافظ عليها", "%1$s · برقرار رکھنے کے لیے فجر سے پہلے نشان زد کریں"],
+  streak_nudge_start: ["Mark all five to start a streak", "سجّل الصلوات الخمس لتبدأ مواظبتك", "تسلسل شروع کرنے کے لیے پانچوں نمازیں نشان زد کریں"],
+  backup_note: ["If Google backup is on for this phone, your prayer ticks, streak and tasbih count are saved in your own Google account and come back when you reinstall the app or move to a new phone. NOOR itself never receives them.", "إذا كان النسخ الاحتياطي من Google مفعّلًا على هذا الهاتف، تُحفظ علامات صلواتك ومواظبتك وعدد تسبيحك في حسابك أنت على Google، وتعود عند إعادة تثبيت التطبيق أو الانتقال إلى هاتف جديد. ولا تصل هذه البيانات إلى نور نفسه أبدًا.", "اگر اس فون پر Google بیک اپ آن ہے تو آپ کی نمازوں کے نشان، تسلسل اور تسبیح کی گنتی آپ کے اپنے Google اکاؤنٹ میں محفوظ رہتی ہے، اور ایپ دوبارہ انسٹال کرنے یا نیا فون لینے پر واپس آ جاتی ہے۔ یہ معلومات خود نور تک کبھی نہیں پہنچتیں۔"],
   tracker_hint: ["Tap a prayer once you have prayed it", "اضغط على الصلاة بعد أدائها", "نماز ادا کر کے اس پر ٹچ کریں"],
   tracker_yesterday: ["Until Fajr this is still yesterday’s list", "حتى الفجر هذه ما زالت قائمة الأمس", "فجر تک یہ کل ہی کی فہرست ہے"],
   // Widgets screen in the app

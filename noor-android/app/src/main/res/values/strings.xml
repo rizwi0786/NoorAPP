@@ -547,6 +547,17 @@
     <string name="occasion_in_few">%1$s in %2$d days</string>
     <string name="occasion_in_many">%1$s in %2$d days</string>
     <string name="occasion_in_hundred">%1$s in %2$d days</string>
+    <string name="notif_prayed">Prayed</string>
+    <string name="channel_streak">Streak reminder</string>
+    <string name="channel_streak_desc">A quiet evening reminder while a prayer is not marked yet</string>
+    <string name="streak_reminder_desc">One quiet reminder about an hour after Isha begins, only if a prayer of the day is not marked yet.</string>
+    <string name="streak_nudge_open">%1$s is still open</string>
+    <string name="streak_nudge_one">%1$s is not marked yet</string>
+    <string name="streak_nudge_two">2 prayers are not marked yet</string>
+    <string name="streak_nudge_few">%1$d prayers are not marked yet</string>
+    <string name="streak_nudge_keep">%1$s · Mark them before Fajr to keep it</string>
+    <string name="streak_nudge_start">Mark all five to start a streak</string>
+    <string name="backup_note">If Google backup is on for this phone, your prayer ticks, streak and tasbih count are saved in your own Google account and come back when you reinstall the app or move to a new phone. NOOR itself never receives them.</string>
     <string name="tracker_hint">Tap a prayer once you have prayed it</string>
     <string name="tracker_yesterday">Until Fajr this is still yesterday’s list</string>
     <string name="widgets_title">Home-screen widgets</string>

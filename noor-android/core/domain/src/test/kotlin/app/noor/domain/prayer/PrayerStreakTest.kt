@@ -63,6 +63,45 @@ class PrayerStreakTest {
         assertEquals(0, day.streak)
     }
 
+    @Test fun theEveningReminder_isDueAnHourAfterIshaBegins() {
+        val zone = ZoneId.of("Asia/Kolkata")
+        assertEquals(today.atTime(20, 30).atZone(zone), PrayerStreak.nudgeTime(schedule(today, zone)))
+    }
+
+    @Test fun theEveningReminder_speaksOnlyToSomeoneUsingTheTracker() {
+        val zone = ZoneId.of("Asia/Kolkata")
+        val evening = today.atTime(20, 30).atZone(zone)
+        fun nudge(log: Map<LocalDate, Set<PrayerName>>) =
+            PrayerStreak.nudge(PrayerStreak.day(evening, schedule(today, zone), schedule(today.minusDays(1), zone), log), evening)
+
+        // Never ticked anything: never reminded.
+        assertEquals(null, nudge(emptyMap()))
+        // All five ticked: nothing to say.
+        assertEquals(null, nudge(log(0 to all, 1 to all)))
+        // A run to keep and Isha left: that one prayer, with the run so far.
+        val isha = nudge(log(0 to (all - PrayerName.ISHA), 1 to all, 2 to all))!!
+        assertEquals(listOf(PrayerName.ISHA), isha.missing.map { it.name })
+        assertEquals(2, isha.streak)
+        assertEquals(today, isha.date)
+        // A run to keep and nothing ticked today: all five, this once. A day later the run is gone, and so is the reminder.
+        assertEquals(5, nudge(log(1 to all))!!.missing.size)
+        assertEquals(null, nudge(log(2 to all)))
+        // No run yet, but some ticked today: the rest of them.
+        val rest = nudge(log(0 to setOf(PrayerName.FAJR, PrayerName.DHUHR)))!!
+        assertEquals(listOf(PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA), rest.missing.map { it.name })
+        assertEquals(0, rest.streak)
+    }
+
+    @Test fun theEveningReminder_afterMidnightIsStillAboutLastNight() {
+        val zone = ZoneId.of("Asia/Kolkata")
+        val yesterday = today.minusDays(1)
+        val night = today.atTime(1, 0).atZone(zone)
+        val day = PrayerStreak.day(night, schedule(today, zone), schedule(yesterday, zone), mapOf(yesterday to (all - PrayerName.ISHA)))
+        val nudge = PrayerStreak.nudge(day, night)!!
+        assertEquals(yesterday, nudge.date)
+        assertEquals(listOf(PrayerName.ISHA), nudge.missing.map { it.name })
+    }
+
     @Test fun tasbih_movesToTheNextPhraseAtItsTarget() {
         assertEquals(0 to 1, Tasbih.next(0, 0))
         assertEquals(1 to 0, Tasbih.next(0, 32))

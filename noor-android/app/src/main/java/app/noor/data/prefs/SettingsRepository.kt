@@ -58,6 +58,8 @@ data class PrayerSettings(
     val methodChosenByUser: Boolean = false,
     val notificationsEnabled: Boolean = false,
     val notifyPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
+    /** One quiet reminder in the evening while a prayer of the day is not ticked; only for those who use the tracker. */
+    val streakReminder: Boolean = true,
 )
 
 data class AppSettings(
@@ -148,6 +150,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val highLat = stringPreferencesKey("high_latitude_rule")
         val notifEnabled = booleanPreferencesKey("prayer_notifications")
         val notifPrayers = stringSetPreferencesKey("prayer_notification_set")
+        val streakReminder = booleanPreferencesKey("prayer_streak_reminder")
         // location (rounded)
         val locMode = stringPreferencesKey("location_mode")
         val locLat = doublePreferencesKey("location_lat_rounded")
@@ -250,6 +253,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 notificationsEnabled = this[K.notifEnabled] ?: false,
                 notifyPrayers = this[K.notifPrayers]?.mapNotNull { n -> PrayerName.entries.firstOrNull { it.name == n } }?.toSet()
                     ?: d.prayer.notifyPrayers,
+                streakReminder = this[K.streakReminder] ?: d.prayer.streakReminder,
             ),
             location = location,
             preview = PreviewElements(
@@ -345,6 +349,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             p[K.methodChosen] = c.methodChosenByUser
             p[K.notifEnabled] = c.notificationsEnabled
             p[K.notifPrayers] = c.notifyPrayers.map { it.name }.toSet()
+            p[K.streakReminder] = c.streakReminder
         }
     }
 
