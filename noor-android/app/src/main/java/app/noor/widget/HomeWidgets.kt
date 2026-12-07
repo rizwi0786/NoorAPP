@@ -85,6 +85,7 @@ class HijriDateWidget : NoorWidget(WidgetKind.HIJRI)
 class DashboardWidget : NoorWidget(WidgetKind.OVERVIEW)
 class NameWidget : NoorWidget(WidgetKind.NAME)
 class TasbihWidget : NoorWidget(WidgetKind.TASBIH)
+class QiblaWidget : NoorWidget(WidgetKind.QIBLA)
 
 @Composable
 internal fun WidgetContent(context: Context, kind: WidgetKind, d: WidgetData, tasbih: TasbihState, fonts: WidgetArt.Fonts) {
@@ -100,6 +101,7 @@ internal fun WidgetContent(context: Context, kind: WidgetKind, d: WidgetData, ta
         WidgetKind.PRAYER, WidgetKind.TRACKER -> open(context, Routes.PRAYER)
         WidgetKind.HIJRI -> open(context, Routes.HOME)
         WidgetKind.NAME -> open(context, Routes.NAMES)
+        WidgetKind.QIBLA -> open(context, Routes.QIBLA)
         WidgetKind.TASBIH -> actionRunCallback<TasbihTapAction>()
     }
     var frame = GlanceModifier.fillMaxSize()
@@ -238,6 +240,7 @@ class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() { override val glance
 class PrayerTimesWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = PrayerTimesWidget() }
 class HijriDateWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = HijriDateWidget() }
 class DashboardWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = DashboardWidget() }
+class QiblaWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = QiblaWidget() }
 class TasbihWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = TasbihWidget() }
 
 class NameWidgetReceiver : GlanceAppWidgetReceiver() {

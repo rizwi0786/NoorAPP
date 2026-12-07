@@ -104,6 +104,23 @@ internal data class HijriModel(
 
 internal data class NameModel(val arabic: String, val meaning: String?, val counter: String)
 
+internal data class QiblaModel(
+    /** Degrees clockwise from true north. */
+    val bearing: Float,
+    val title: String,
+    /** "267°". */
+    val angle: String,
+    /** "West": the nearest of the eight directions. */
+    val direction: String,
+    /** "3,812 km". */
+    val distance: String,
+    val place: String?,
+    /** The dial's mark for north: "N". */
+    val north: String,
+    /** Shown in place of everything else until a location is set. */
+    val setup: String? = null,
+)
+
 internal data class TasbihModel(
     val arabic: String,
     val transliteration: String,
@@ -548,6 +565,119 @@ internal object WidgetArt {
         dial(w / 2, (top + bottom) / 2f, d)
         if (showToday) c.line(m.today, w / 2, h - PAD + 1f, tp(10.5f, MUTED, face, 500), maxWidth = w - PAD * 2)
         return Result(sh.bitmap, zones = listOf(resetZone))
+    }
+
+    // ---- 9. Qibla ------------------------------------------------------------------------------
+
+    /**
+     * A dial with north at the top and the Kaaba where the Qibla lies. A widget cannot follow the
+     * phone as it turns, so this one is a map of the direction; the live compass is a tap away.
+     */
+    fun qibla(m: QiblaModel, w: Float, h: Float, scale: Float, f: Fonts, st: WidgetStyle): Result {
+        val sh = Sheet(w, h, scale, st)
+        card(sh)
+        val c = sh.c
+        val face = f.label(st)
+        m.setup?.let { message(sh, it, face, st); return Result(sh.bitmap) }
+        val headline = m.angle + "  " + m.direction
+        val tracking = if (st.rtlText) 0f else 0.1f
+
+        if (w >= h * 1.7f) {
+            // Wide: the dial at the start, the figures beside it.
+            val d = (h - (if (h < 80f) 16f else PAD * 2)).coerceAtMost(124f)
+            qiblaDial(c, sh.sx(PAD + d / 2), h / 2, d, m, face)
+            val x0 = PAD + d + 14f
+            val tw = w - x0 - PAD
+            val x = sh.sx(x0)
+            if (h >= 110f) {
+                c.line(m.title, x, h / 2 - 25f, tp(10f, MUTED, face, 600, tracking), sh.startAlign, tw)
+                c.line(headline, x, h / 2 + 1f, tp(21f, INK, face, 700), sh.startAlign, tw)
+                c.line(m.distance, x, h / 2 + 20f, tp(11.5f, GOLD, face, 600), sh.startAlign, tw)
+                m.place?.let { c.line(it, x, h / 2 + 36f, tp(10.5f, MUTED, face, 500), sh.startAlign, tw) }
+            } else {
+                c.line(headline, x, h / 2 + 1f, tp(16f, INK, face, 700), sh.startAlign, tw)
+                c.line(m.distance, x, h / 2 + 17f, tp(10.5f, MUTED, face, 500), sh.startAlign, tw)
+            }
+            return Result(sh.bitmap)
+        }
+        val roomy = h >= 130f
+        c.line(m.title, w / 2, PAD + 9f, tp(10f, MUTED, face, 600, tracking), maxWidth = w - PAD * 2)
+        val top = PAD + 15f
+        val bottom = h - PAD - (if (roomy) 33f else 17f)
+        qiblaDial(c, w / 2, (top + bottom) / 2f, min(w - PAD * 2, bottom - top).coerceIn(36f, 150f), m, face)
+        if (roomy) {
+            c.line(headline, w / 2, h - PAD - 13f, tp(13.5f, INK, face, 700), maxWidth = w - PAD * 2)
+            c.line(m.distance, w / 2, h - PAD + 1f, tp(10.5f, MUTED, face, 500), maxWidth = w - PAD * 2)
+        } else {
+            c.line(headline, w / 2, h - PAD + 1f, tp(12f, INK, face, 700), maxWidth = w - PAD * 2)
+        }
+        return Result(sh.bitmap)
+    }
+
+    private fun qiblaDial(c: Canvas, cx: Float, cy: Float, d: Float, m: QiblaModel, face: Typeface?) {
+        val r = d / 2f
+        val red = 0xFFE5625A.toInt()
+        fun stroke(width: Float, color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = width; this.color = color; strokeCap = Paint.Cap.ROUND }
+        fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        c.drawCircle(cx, cy, r - 1f, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx, cy, r, 0x24E3C27A, 0x05E3C27A, Shader.TileMode.CLAMP) })
+        c.drawCircle(cx, cy, r - 1f, stroke((d * 0.016f).coerceIn(1.2f, 2f), GOLD))
+        for (deg in 0 until 360 step 15) {
+            val main = deg % 90 == 0
+            c.save()
+            c.rotate(deg.toFloat(), cx, cy)
+            c.drawLine(cx, cy - r + 4f, cx, cy - r + 4f + r * (if (main) 0.13f else 0.07f), stroke(if (main) 1.5f else 1f, if (deg == 0) red else if (main) INK else 0x66FFFFFF))
+            c.restore()
+        }
+        // North is named, unless the Kaaba itself lies there and would cover the letter.
+        val off = ((m.bearing % 360f) + 360f) % 360f
+        if (d >= 64f && off in 28f..332f) {
+            val p = tp((r * 0.2f).coerceIn(7.5f, 12f), red, face, 700)
+            c.line(m.north, cx, cy - r * 0.66f - (p.fontMetrics.ascent + p.fontMetrics.descent) / 2f, p)
+        }
+        c.save()
+        c.rotate(m.bearing, cx, cy)
+        c.drawPath(Path().apply { moveTo(cx, cy - r * 0.36f); lineTo(cx - r * 0.055f, cy - r * 0.05f); lineTo(cx + r * 0.055f, cy - r * 0.05f); close() }, fill(GOLD))
+        c.drawCircle(cx, cy - r + 1f, (r * 0.05f).coerceAtLeast(2f), fill(GOLD))
+        c.restore()
+        val a = Math.toRadians(m.bearing.toDouble())
+        val kx = cx + r * 0.56f * sin(a).toFloat()
+        val ky = cy - r * 0.56f * cos(a).toFloat()
+        val br = r * 0.23f
+        c.drawCircle(kx, ky, br * 1.7f, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(kx, ky, br * 1.7f, 0x55E3C27A, 0x00E3C27A, Shader.TileMode.CLAMP) })
+        c.drawCircle(kx, ky, br, fill(0xFF11211B.toInt()))
+        c.drawCircle(kx, ky, br, fill(0x29E3C27A))
+        c.drawCircle(kx, ky, br, stroke((br * 0.09f).coerceAtLeast(1f), GOLD))
+        kaaba(c, kx, ky, br * 1.36f)
+        c.drawCircle(cx, cy, r * 0.085f, fill(0xFF0A1512.toInt()))
+        c.drawCircle(cx, cy, r * 0.055f, fill(GOLD))
+    }
+
+    /** The Kaaba as a small cube seen from a corner: the black cloth, its gold band and the door. [s] is its height. */
+    private fun kaaba(c: Canvas, ox: Float, oy: Float, s: Float) {
+        fun quad(color: Int, vararg p: Float) = c.drawPath(
+            Path().apply { moveTo(ox + p[0] * s, oy + p[1] * s); for (i in 2 until p.size step 2) lineTo(ox + p[i] * s, oy + p[i + 1] * s); close() },
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color },
+        )
+        val h = 0.56f
+        quad(0xFF3B352B.toInt(), 0f, -0.50f, 0.44f, -0.28f, 0f, -0.06f, -0.44f, -0.28f)
+        quad(0xFF1C1812.toInt(), -0.44f, -0.28f, 0f, -0.06f, 0f, -0.06f + h, -0.44f, -0.28f + h)
+        quad(0xFF0B0907.toInt(), 0f, -0.06f, 0.44f, -0.28f, 0.44f, -0.28f + h, 0f, -0.06f + h)
+        // The band of the cloth, a little darker on the shaded wall.
+        quad(GOLD, -0.44f, -0.28f + h * 0.20f, 0f, -0.06f + h * 0.20f, 0f, -0.06f + h * 0.34f, -0.44f, -0.28f + h * 0.34f)
+        quad(0xC7E3C27A.toInt(), 0f, -0.06f + h * 0.20f, 0.44f, -0.28f + h * 0.20f, 0.44f, -0.28f + h * 0.34f, 0f, -0.06f + h * 0.34f)
+        // The door.
+        val x0 = 0.44f * 0.32f
+        val x1 = 0.44f * 0.62f
+        val y0 = -0.06f - 0.22f * 0.32f
+        val y1 = -0.06f - 0.22f * 0.62f
+        quad(0xEBE3C27A.toInt(), x0, y0 + h * 0.52f, x1, y1 + h * 0.52f, x1, y1 + h, x0, y0 + h)
+        c.drawPath(
+            Path().apply {
+                moveTo(ox, oy - 0.50f * s); lineTo(ox + 0.44f * s, oy - 0.28f * s); lineTo(ox + 0.44f * s, oy + (-0.28f + h) * s)
+                lineTo(ox, oy + (-0.06f + h) * s); lineTo(ox - 0.44f * s, oy + (-0.28f + h) * s); lineTo(ox - 0.44f * s, oy - 0.28f * s); close()
+            },
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = (s * 0.04f).coerceAtLeast(0.6f); color = 0xBFE3C27A.toInt(); strokeJoin = Paint.Join.ROUND },
+        )
     }
 
     // ---- 7. The day at a glance ----------------------------------------------------------------

@@ -524,6 +524,17 @@
     <string name="widget_dashboard_desc">موجودہ نماز، آج کی یاد دہانی، آپ کی نمازیں اور ہجری تاریخ ایک جگہ۔</string>
     <string name="widget_name_name">اسمِ حسنیٰ</string>
     <string name="widget_name_desc">اللہ کے ۹۹ ناموں میں سے ایک، معنی کے ساتھ، ہر گھنٹے نیا۔</string>
+    <string name="widget_qibla_setup">قبلہ کی سمت دیکھنے کے لیے اپنا مقام مقرر کریں</string>
+    <string name="widget_qibla_name">قبلہ کی سمت</string>
+    <string name="widget_qibla_desc">آپ کی جگہ سے کعبہ کی سمت، شمال سے ناپی ہوئی۔ براہِ راست قطب نما کے لیے ٹچ کریں۔</string>
+    <string name="qibla_dir_n">شمال</string>
+    <string name="qibla_dir_ne">شمال مشرق</string>
+    <string name="qibla_dir_e">مشرق</string>
+    <string name="qibla_dir_se">جنوب مشرق</string>
+    <string name="qibla_dir_s">جنوب</string>
+    <string name="qibla_dir_sw">جنوب مغرب</string>
+    <string name="qibla_dir_w">مغرب</string>
+    <string name="qibla_dir_nw">شمال مغرب</string>
     <string name="widget_tasbih_name">تسبیح کاؤنٹر</string>
     <string name="widget_tasbih_desc">گننے کے لیے ٹچ کریں: سبحان اللہ ۳۳، الحمد للہ ۳۳، اللہ اکبر ۳۴۔</string>
     <string name="widget_then">پھر %1$s · %2$s</string>

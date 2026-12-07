@@ -210,7 +210,7 @@ class WidgetGlanceTest {
         assertEquals(2, tasbih.taps.size)
         assertTrue(!tasbih.isWhole(tasbih.at(160f - 20f, 20f)))
         assertNull(tasbih.root.findViewById<Chronometer>(R.id.countdown))
-        for ((i, kind) in listOf(WidgetKind.NAME, WidgetKind.HIJRI, WidgetKind.REMINDER_PLAIN).withIndex()) {
+        for ((i, kind) in listOf(WidgetKind.NAME, WidgetKind.HIJRI, WidgetKind.REMINDER_PLAIN, WidgetKind.QIBLA).withIndex()) {
             val w = if (kind == WidgetKind.REMINDER_PLAIN) 340 else 160
             val built = build(kind, en, w, 160).also { sheet += Triple(12 + i * 172, 618, it) }
             assertEquals(kind.name, if (kind == WidgetKind.REMINDER_PLAIN) 3 else 1, built.taps.size)

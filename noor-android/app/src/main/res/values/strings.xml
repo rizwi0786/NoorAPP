@@ -524,6 +524,17 @@
     <string name="widget_dashboard_desc">Current prayer, today’s reminder, your prayers and the Hijri date in one place.</string>
     <string name="widget_name_name">Name of Allah</string>
     <string name="widget_name_desc">One of the 99 Names with its meaning, a new one every hour.</string>
+    <string name="widget_qibla_setup">Set your location to see the Qibla</string>
+    <string name="widget_qibla_name">Qibla direction</string>
+    <string name="widget_qibla_desc">The direction of the Kaaba from your place, measured from north. Tap for the live compass.</string>
+    <string name="qibla_dir_n">North</string>
+    <string name="qibla_dir_ne">North-east</string>
+    <string name="qibla_dir_e">East</string>
+    <string name="qibla_dir_se">South-east</string>
+    <string name="qibla_dir_s">South</string>
+    <string name="qibla_dir_sw">South-west</string>
+    <string name="qibla_dir_w">West</string>
+    <string name="qibla_dir_nw">North-west</string>
     <string name="widget_tasbih_name">Tasbih counter</string>
     <string name="widget_tasbih_desc">Tap to count: Subhan Allah 33, Alhamdulillah 33, Allahu Akbar 34.</string>
     <string name="widget_then">Then %1$s · %2$s</string>

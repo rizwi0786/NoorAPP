@@ -66,6 +66,9 @@ interface WidgetEntryPoint {
 
 fun Context.widgetDeps(): WidgetEntryPoint = EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)
 
+/** The Qibla from the saved place: degrees from true north, kilometres to the Kaaba, and the place's name. */
+data class QiblaInfo(val bearing: Double, val distanceKm: Int, val place: String)
+
 /** Snapshot of everything the widgets show, loaded once per widget update. */
 data class WidgetData(
     /** Language of the widgets' labels: "en", "ar" or "ur". */
@@ -104,6 +107,8 @@ data class WidgetData(
     val name: AllahName,
     /** Ramadan mode: "Iftar 5:24 PM" while fasting, "Suhoor ends 5:37 AM" at night; null when the mode is off. */
     val fastLine: (WidgetData.() -> String?)? = null,
+    /** Null until a location is set. */
+    val qibla: QiblaInfo? = null,
 ) {
     val rtl: Boolean get() = uiLang == "ar" || uiLang == "ur"
 
@@ -176,6 +181,7 @@ data class WidgetData(
                 gregorianShort = digits(DateTimeFormatter.ofPattern("EEE, d MMM", locale).withDecimalStyle(DecimalStyle.STANDARD).format(now)),
                 occasion = runCatching { Occasions.next(date, s.clock.hijriCalendar, s.clock.hijriOffsetDays) }.getOrNull(),
                 name = AsmaUlHusna.forEpochMinute((now.toEpochSecond() + now.offset.totalSeconds) / 60),
+                qibla = s.location?.let { QiblaInfo(app.noor.domain.prayer.Qibla.bearing(it.latitude, it.longitude), Math.round(app.noor.domain.prayer.Qibla.distanceKm(it.latitude, it.longitude)).toInt(), it.label) },
                 fastLine = today?.takeIf { s.prayer.ramadanMode.active(hd.month) }?.let { app.noor.domain.prayer.Fasting.times(now, it, tomorrow) }?.let { f ->
                     { ctx.getString(if (f.fasting) app.noor.R.string.fast_iftar_at else app.noor.R.string.fast_suhoor_at, time(f.next)) }
                 },
@@ -206,7 +212,7 @@ internal object WidgetRefresh {
 object NoorWidgets {
     private fun all(): List<GlanceAppWidget> = listOf(
         VerseWidget(), TransparentVerseWidget(), NextPrayerWidget(), PrayerTimesWidget(),
-        HijriDateWidget(), DashboardWidget(), NameWidget(), TasbihWidget(),
+        HijriDateWidget(), DashboardWidget(), NameWidget(), TasbihWidget(), QiblaWidget(),
     )
 
     suspend fun updateAll(context: Context) {

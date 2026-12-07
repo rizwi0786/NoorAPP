@@ -15,8 +15,8 @@ import app.noor.ui.util.stateRes
 import app.noor.ui.util.titleRes
 import java.time.Duration
 
-/** The eight widgets. */
-internal enum class WidgetKind { REMINDER, REMINDER_PLAIN, PRAYER, TRACKER, HIJRI, OVERVIEW, NAME, TASBIH }
+/** The nine widgets. */
+internal enum class WidgetKind { REMINDER, REMINDER_PLAIN, PRAYER, TRACKER, HIJRI, OVERVIEW, NAME, TASBIH, QIBLA }
 
 // ---- From the loaded data to what each picture shows ------------------------------------------------
 
@@ -127,6 +127,26 @@ internal fun WidgetData.hijriModel() = HijriModel(gregorianShort, hijriDay, hijr
 
 internal fun WidgetData.nameModel() = NameModel(name.arabic, name.meaning(uiLang), digits("${name.number} / 99"))
 
+private val directions = intArrayOf(
+    R.string.qibla_dir_n, R.string.qibla_dir_ne, R.string.qibla_dir_e, R.string.qibla_dir_se,
+    R.string.qibla_dir_s, R.string.qibla_dir_sw, R.string.qibla_dir_w, R.string.qibla_dir_nw,
+)
+
+/** The Qibla from the saved place: its angle from north, the nearest of eight directions, and the distance. */
+internal fun WidgetData.qiblaModel(): QiblaModel {
+    val title = ctx.getString(R.string.qibla_title).let { if (rtl) it else it.uppercase() }
+    val q = qibla ?: return QiblaModel(0f, title, "", "", "", null, "", setup = ctx.getString(R.string.widget_qibla_setup))
+    return QiblaModel(
+        bearing = q.bearing.toFloat(),
+        title = title,
+        angle = digits("${Math.round(q.bearing) % 360}°"),
+        direction = ctx.getString(directions[((q.bearing + 22.5) / 45.0).toInt() % 8]),
+        distance = ctx.getString(R.string.qibla_km, digits(String.format(java.util.Locale.US, "%,d", q.distanceKm))),
+        place = q.place.takeIf { it.isNotBlank() },
+        north = ctx.getString(R.string.qibla_n),
+    )
+}
+
 internal fun WidgetData.tasbihModel(s: TasbihState): TasbihModel {
     val dhikr = Tasbih.cycle[s.phrase.coerceIn(0, Tasbih.cycle.lastIndex)]
     return TasbihModel(
@@ -180,6 +200,7 @@ internal fun WidgetData.draw(
     WidgetKind.OVERVIEW -> WidgetArt.overview(overviewModel(still), w, h, scale, fonts, style)
     WidgetKind.NAME -> WidgetArt.name(nameModel(), w, h, scale, fonts, style)
     WidgetKind.TASBIH -> WidgetArt.tasbih(tasbihModel(tasbih), w, h, scale, fonts, style)
+    WidgetKind.QIBLA -> WidgetArt.qibla(qiblaModel(), w, h, scale, fonts, style)
 }
 
 /** What a screen reader says for the whole widget. */
@@ -191,5 +212,6 @@ internal fun WidgetData.describe(kind: WidgetKind, tasbih: TasbihState): String 
     WidgetKind.HIJRI -> listOfNotNull(hijri, gregorianShort, occasionText()).joinToString(", ")
     WidgetKind.OVERVIEW -> listOfNotNull(prayerModel().let { it.setup ?: "${it.label} ${it.name}" }, reference, hijri).joinToString(", ")
     WidgetKind.NAME -> listOfNotNull(name.arabic, name.meaning(uiLang)).joinToString(", ")
+    WidgetKind.QIBLA -> qiblaModel().let { it.setup ?: listOfNotNull(ctx.getString(R.string.qibla_title), it.angle, it.direction, it.distance).joinToString(", ") }
     WidgetKind.TASBIH -> tasbihModel(tasbih).let { "${it.transliteration}, ${it.countText} / ${it.targetText}. ${it.today}" }
 }

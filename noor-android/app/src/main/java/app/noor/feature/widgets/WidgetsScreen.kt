@@ -56,6 +56,7 @@ import app.noor.ui.components.NoorTopBar
 import app.noor.widget.DashboardWidgetReceiver
 import app.noor.widget.HijriDateWidgetReceiver
 import app.noor.widget.NameWidgetReceiver
+import app.noor.widget.QiblaWidgetReceiver
 import app.noor.widget.NextPrayerWidgetReceiver
 import app.noor.widget.PrayerTimesWidgetReceiver
 import app.noor.widget.TasbihState
@@ -87,6 +88,7 @@ private val entries = listOf(
     Entry(WidgetKind.TASBIH, R.string.widget_tasbih_name, R.string.widget_tasbih_desc, TasbihWidgetReceiver::class.java, 156f, 156f),
     Entry(WidgetKind.REMINDER, R.string.widget_verse_name, R.string.widget_verse_desc, VerseWidgetReceiver::class.java, 328f, 236f),
     Entry(WidgetKind.PRAYER, R.string.widget_next_prayer_name, R.string.widget_next_prayer_desc, NextPrayerWidgetReceiver::class.java, 156f, 156f),
+    Entry(WidgetKind.QIBLA, R.string.widget_qibla_name, R.string.widget_qibla_desc, QiblaWidgetReceiver::class.java, 156f, 156f),
     Entry(WidgetKind.NAME, R.string.widget_name_name, R.string.widget_name_desc, NameWidgetReceiver::class.java, 156f, 156f),
     Entry(WidgetKind.HIJRI, R.string.widget_hijri_name, R.string.widget_hijri_desc, HijriDateWidgetReceiver::class.java, 156f, 156f),
     Entry(WidgetKind.OVERVIEW, R.string.widget_dashboard_name, R.string.widget_dashboard_desc, DashboardWidgetReceiver::class.java, 328f, 150f),

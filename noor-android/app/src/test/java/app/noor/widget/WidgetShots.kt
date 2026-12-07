@@ -66,6 +66,25 @@ class WidgetShots {
     private val hijri = HijriModel("Sat, 5 Dec", "25", "Jumada al-Akhirah", "1448 AH", 25, "Ramadan in 74 days")
     private val name = AsmaUlHusna.all[46].let { NameModel(it.arabic, it.english, "47 / 99") }
     private val tasbih = Tasbih.cycle[0].let { TasbihModel(it.arabic, it.transliteration, 21, it.target, "Today 153") }
+    private val qibla = QiblaModel(266.6f, "QIBLA", "267°", "West", "3,812 km", "New Delhi", "N")
+    private val qiblaUr = QiblaModel(266.6f, "قبلہ", "267°", "مغرب", "3,812 کلومیٹر", "نئی دہلی", "شمال")
+
+    /** The Qibla widget at its sizes, from places where the Kaaba lies west, north-east and south-east, and before a place is set. */
+    @Test fun qibla() = sheet(
+        "widgets_qibla", 2 * 352 + 12, 2 * 172 + 98 + 12, 0xFF3A4A5A.toInt(),
+        listOf(
+            Triple(12, 12, WidgetArt.qibla(qibla, 160f, 160f, scale, fonts, en)),
+            Triple(184, 12, WidgetArt.qibla(qiblaUr, 160f, 160f, scale, fonts, ur)),
+            Triple(364, 12, WidgetArt.qibla(qibla, 340f, 160f, scale, fonts, en)),
+            Triple(12, 184, WidgetArt.qibla(qibla.copy(bearing = 58.5f, angle = "59°", direction = "North-east", distance = "10,306 km", place = "New York"), 160f, 160f, scale, fonts, en)),
+            Triple(184, 184, WidgetArt.qibla(qibla.copy(bearing = 118.9f, angle = "119°", direction = "South-east", distance = "4,793 km", place = "London"), 110f, 110f, scale, fonts, en)),
+            Triple(364, 184, WidgetArt.qibla(qiblaUr, 340f, 160f, scale, fonts, ur)),
+            Triple(12, 356, WidgetArt.qibla(qibla, 340f, 74f, scale, fonts, en)),
+            Triple(364, 356, WidgetArt.qibla(qibla.copy(setup = "Set your location to see the Qibla"), 160f, 74f, scale, fonts, en)),
+            Triple(536, 356, WidgetArt.qibla(qibla.copy(bearing = 2f, angle = "2°", direction = "North"), 160f, 74f, scale, fonts, en)),
+        ),
+    )
+
     private fun overview(id: String) = item(id).let {
         OverviewModel(prayer, it.getString("en"), QuoteFont.MANROPE, false, "Qur'an · ${it.getString("surahEn")} ${it.getString("ref")}", "Tap to read today’s reminder", cells(), "2/5", "25 Jumada al-Akhirah 1448 AH", streak = "12")
     }
@@ -189,6 +208,7 @@ class WidgetShots {
         save("hijri", WidgetArt.hijri(hijri, 160f, 160f, scale, fonts, en))
         save("overview", WidgetArt.overview(overview("QUR-094-006"), 340f, 160f, scale, fonts, en))
         save("name", WidgetArt.name(name, 160f, 160f, scale, fonts, en))
+        save("qibla", WidgetArt.qibla(qibla, 160f, 160f, scale, fonts, en))
         save("tasbih", WidgetArt.tasbih(tasbih, 160f, 160f, scale, fonts, en))
     }
 }

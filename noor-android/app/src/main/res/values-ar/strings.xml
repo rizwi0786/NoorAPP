@@ -524,6 +524,17 @@
     <string name="widget_dashboard_desc">الصلاة الحالية وتذكير اليوم وصلواتك والتاريخ الهجري في مكان واحد.</string>
     <string name="widget_name_name">اسم من أسماء الله الحسنى</string>
     <string name="widget_name_desc">اسم من الأسماء الحسنى، يتجدّد كل ساعة.</string>
+    <string name="widget_qibla_setup">حدّد موقعك لمعرفة اتجاه القبلة</string>
+    <string name="widget_qibla_name">اتجاه القبلة</string>
+    <string name="widget_qibla_desc">اتجاه الكعبة من مكانك، مقيسًا من الشمال. اضغط لفتح البوصلة الحية.</string>
+    <string name="qibla_dir_n">شمال</string>
+    <string name="qibla_dir_ne">شمال شرق</string>
+    <string name="qibla_dir_e">شرق</string>
+    <string name="qibla_dir_se">جنوب شرق</string>
+    <string name="qibla_dir_s">جنوب</string>
+    <string name="qibla_dir_sw">جنوب غرب</string>
+    <string name="qibla_dir_w">غرب</string>
+    <string name="qibla_dir_nw">شمال غرب</string>
     <string name="widget_tasbih_name">عدّاد التسبيح</string>
     <string name="widget_tasbih_desc">اضغط للعدّ: سبحان الله ٣٣، الحمد لله ٣٣، الله أكبر ٣٤.</string>
     <string name="widget_then">ثم %1$s · %2$s</string>
