@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.noor.platform.share.ShareCardShots" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:06:29" hostname="runnervm5g69j" time="1.803">
+  <properties/>
+  <testcase name="shapes" classname="app.noor.platform.share.ShareCardShots" time="0.383"/>
+  <testcase name="styles" classname="app.noor.platform.share.ShareCardShots" time="0.571"/>
+  <testcase name="full" classname="app.noor.platform.share.ShareCardShots" time="0.251"/>
+  <testcase name="longest" classname="app.noor.platform.share.ShareCardShots" time="0.242"/>
+  <testcase name="urduAndArabicLabels" classname="app.noor.platform.share.ShareCardShots" time="0.355"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

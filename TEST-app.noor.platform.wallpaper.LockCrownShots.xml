@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.noor.platform.wallpaper.LockCrownShots" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:06:31" hostname="runnervm5g69j" time="1.255">
+  <properties/>
+  <testcase name="crown" classname="app.noor.platform.wallpaper.LockCrownShots" time="1.255"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

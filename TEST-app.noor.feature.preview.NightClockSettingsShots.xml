@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.noor.feature.preview.NightClockSettingsShots" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:06:24" hostname="runnervm5g69j" time="1.467">
+  <properties/>
+  <testcase name="english" classname="app.noor.feature.preview.NightClockSettingsShots" time="0.729"/>
+  <testcase name="firstScreen" classname="app.noor.feature.preview.NightClockSettingsShots" time="0.298"/>
+  <testcase name="urduSmallPhone" classname="app.noor.feature.preview.NightClockSettingsShots" time="0.44"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

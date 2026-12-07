@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.noor.platform.nightclock.NightClockShots" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:06:26" hostname="runnervm5g69j" time="2.698">
+  <properties/>
+  <testcase name="digitalFacesLandscape" classname="app.noor.platform.nightclock.NightClockShots" time="0.226"/>
+  <testcase name="dialsNoNames" classname="app.noor.platform.nightclock.NightClockShots" time="0.205"/>
+  <testcase name="analogClockSeconds" classname="app.noor.platform.nightclock.NightClockShots" time="0.127"/>
+  <testcase name="landscapeLongName" classname="app.noor.platform.nightclock.NightClockShots" time="0.217"/>
+  <testcase name="digitalFacesLarge24h" classname="app.noor.platform.nightclock.NightClockShots" time="0.206"/>
+  <testcase name="portraitUrdu" classname="app.noor.platform.nightclock.NightClockShots" time="0.135"/>
+  <testcase name="dials" classname="app.noor.platform.nightclock.NightClockShots" time="0.192"/>
+  <testcase name="digitalFaces" classname="app.noor.platform.nightclock.NightClockShots" time="0.166"/>
+  <testcase name="landscapeSecondsHand" classname="app.noor.platform.nightclock.NightClockShots" time="0.23"/>
+  <testcase name="portrait" classname="app.noor.platform.nightclock.NightClockShots" time="0.122"/>
+  <testcase name="dialsUpright" classname="app.noor.platform.nightclock.NightClockShots" time="0.197"/>
+  <testcase name="colours" classname="app.noor.platform.nightclock.NightClockShots" time="0.29"/>
+  <testcase name="coloursUpright" classname="app.noor.platform.nightclock.NightClockShots" time="0.175"/>
+  <testcase name="landscapeAnalog" classname="app.noor.platform.nightclock.NightClockShots" time="0.208"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

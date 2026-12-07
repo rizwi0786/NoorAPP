@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.noor.feature.home.HomeCardShots" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:06:13" hostname="runnervm5g69j" time="10.796">
+  <properties/>
+  <testcase name="english" classname="app.noor.feature.home.HomeCardShots" time="10.191"/>
+  <testcase name="urduSmallPhone" classname="app.noor.feature.home.HomeCardShots" time="0.605"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
