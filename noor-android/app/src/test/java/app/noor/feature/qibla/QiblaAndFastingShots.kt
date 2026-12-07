@@ -76,9 +76,9 @@ class QiblaAndFastingShots {
         QiblaCard {}
     }
 
-    @Test @Config(qualifiers = "en-w360dp-h1100dp-xhdpi") fun qiblaTurning() = shot("qibla_turning", ThemeMode.DARK) { QiblaContent(266.6f, 231f, false, true, "New Delhi") }
-    @Test @Config(qualifiers = "en-w360dp-h1100dp-xhdpi") fun qiblaFacing() = shot("qibla_facing", ThemeMode.DARK) { QiblaContent(266.6f, 265.4f, false, true, "New Delhi") }
-    @Test @Config(qualifiers = "ur-w360dp-h1100dp-xhdpi") fun qiblaLightUrdu() = shot("qibla_light_ur", ThemeMode.LIGHT) { QiblaContent(266.6f, 300f, true, true, "نئی دہلی") }
+    @Test @Config(qualifiers = "en-w360dp-h1100dp-xhdpi") fun qiblaTurning() = shot("qibla_turning", ThemeMode.DARK) { QiblaContent(266.6f, 231f, false, true, "New Delhi", 3812) }
+    @Test @Config(qualifiers = "en-w360dp-h1100dp-xhdpi") fun qiblaFacing() = shot("qibla_facing", ThemeMode.DARK) { QiblaContent(266.6f, 265.4f, false, true, "New Delhi", 3812) }
+    @Test @Config(qualifiers = "ur-w360dp-h1100dp-xhdpi") fun qiblaLightUrdu() = shot("qibla_light_ur", ThemeMode.LIGHT) { QiblaContent(266.6f, 300f, true, true, "نئی دہلی", 3812) }
     @Test @Config(qualifiers = "en-w360dp-h1100dp-xhdpi") fun fastingDark() = shot("fasting_dark", ThemeMode.DARK) { Fasting("en") }
     @Test @Config(qualifiers = "en-w360dp-h1100dp-xhdpi") fun fastingLight() = shot("fasting_light", ThemeMode.LIGHT) { Fasting("en") }
     @Test @Config(qualifiers = "ur-w360dp-h1100dp-xhdpi") fun fastingUrdu() = shot("fasting_ur", ThemeMode.DARK) { Fasting("ur") }

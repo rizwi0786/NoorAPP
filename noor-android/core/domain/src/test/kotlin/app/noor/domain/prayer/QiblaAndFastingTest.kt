@@ -12,6 +12,14 @@ import java.time.ZoneId
 
 class QiblaAndFastingTest {
     /** Bearings as published for these cities (degrees from true north). */
+    @Test fun `distance to the Kaaba`() {
+        assertEquals(0.0, Qibla.distanceKm(Qibla.KAABA_LAT, Qibla.KAABA_LNG), 1e-6)
+        // One degree of latitude is about 111.2 km anywhere.
+        assertEquals(111.2, Qibla.distanceKm(Qibla.KAABA_LAT + 1.0, Qibla.KAABA_LNG), 0.1)
+        // Half the way round the globe is the farthest any place can be.
+        assertEquals(20015.1, Qibla.distanceKm(-Qibla.KAABA_LAT, Qibla.KAABA_LNG - 180.0), 0.5)
+    }
+
     @Test fun qibla_fromKnownCities() {
         val cities = mapOf(
             "Delhi" to Triple(28.61, 77.21, 266.6), "London" to Triple(51.5074, -0.1278, 119.0), "New York" to Triple(40.7128, -74.006, 58.5),

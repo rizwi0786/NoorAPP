@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,9 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -59,7 +57,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -83,7 +85,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 @HiltViewModel
 class QiblaViewModel @Inject constructor(settings: SettingsRepository) : ViewModel() {
@@ -164,7 +168,7 @@ fun QiblaScreen(onBack: () -> Unit, vm: QiblaViewModel = hiltViewModel()) {
                 InfoNote(stringResource(R.string.qibla_no_location), icon = Icons.Rounded.Info)
             } else {
                 val compass = rememberCompass(loc.latitude, loc.longitude)
-                QiblaContent(Qibla.bearing(loc.latitude, loc.longitude).toFloat(), compass.heading, compass.unsure, compass.available, loc.label)
+                QiblaContent(Qibla.bearing(loc.latitude, loc.longitude).toFloat(), compass.heading, compass.unsure, compass.available, loc.label, Qibla.distanceKm(loc.latitude, loc.longitude).roundToInt())
             }
         }
     }
@@ -173,9 +177,10 @@ fun QiblaScreen(onBack: () -> Unit, vm: QiblaViewModel = hiltViewModel()) {
 /**
  * @param bearing the Qibla, degrees from true north.
  * @param heading where the phone's top points, or null while there is no reading.
+ * @param distanceKm how far the Kaaba is, or null to leave it out.
  */
 @Composable
-internal fun QiblaContent(bearing: Float, heading: Float?, unsure: Boolean, available: Boolean, place: String) {
+internal fun QiblaContent(bearing: Float, heading: Float?, unsure: Boolean, available: Boolean, place: String, distanceKm: Int? = null) {
     val lang = currentLanguage()
     val gold = Noor.colors.gold
     val turn = heading?.let { Qibla.turn(it.toDouble(), bearing.toDouble()).toFloat() }
@@ -184,10 +189,10 @@ internal fun QiblaContent(bearing: Float, heading: Float?, unsure: Boolean, avai
     LaunchedEffect(facing) { if (facing) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
     fun digits(x: Int) = TimeFmt.digits(x.toString(), lang)
 
-    if (place.isNotBlank()) Text(stringResource(R.string.qibla_from, place), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(digits(bearing.roundToInt() % 360) + "°", style = MaterialTheme.typography.displaySmall, color = gold)
-    Text(stringResource(R.string.qibla_bearing, digits(bearing.roundToInt() % 360)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Spacer(Modifier.height(16.dp))
+    if (place.isNotBlank()) {
+        Text(stringResource(R.string.qibla_from, place), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(10.dp))
+    }
 
     val status = when {
         !available -> stringResource(R.string.qibla_no_sensor)
@@ -200,10 +205,15 @@ internal fun QiblaContent(bearing: Float, heading: Float?, unsure: Boolean, avai
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val emerald = MaterialTheme.colorScheme.primary
     val dark = MaterialTheme.colorScheme.surface
+    val measurer = rememberTextMeasurer()
+    val labels = DialLabels(
+        listOf(stringResource(R.string.qibla_n), stringResource(R.string.qibla_e), stringResource(R.string.qibla_s), stringResource(R.string.qibla_w)),
+        MaterialTheme.typography.labelLarge, ::digits,
+    )
     Canvas(
         Modifier.widthIn(max = 340.dp).fillMaxWidth().aspectRatio(1f).semantics { contentDescription = status },
     ) {
-        dial(heading ?: 0f, bearing, facing, gold, ink, muted, emerald, dark)
+        dial(heading ?: 0f, bearing, facing, gold, ink, muted, emerald, dark, measurer, labels)
     }
     Spacer(Modifier.height(14.dp))
     Text(
@@ -219,52 +229,171 @@ internal fun QiblaContent(bearing: Float, heading: Float?, unsure: Boolean, avai
         )
     }
     Spacer(Modifier.height(18.dp))
+    GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Stat(stringResource(R.string.qibla_title), digits(bearing.roundToInt() % 360) + "°", gold, Modifier.weight(1f))
+            Divider()
+            Stat(stringResource(R.string.qibla_stat_heading), heading?.let { digits(it.roundToInt() % 360) + "°" } ?: "–", if (facing) emerald else ink, Modifier.weight(1f))
+            if (distanceKm != null) {
+                Divider()
+                val km = TimeFmt.digits(String.format(java.util.Locale.US, "%,d", distanceKm), lang)
+                Stat(stringResource(R.string.qibla_stat_distance), stringResource(R.string.qibla_km, km), ink, Modifier.weight(1.25f))
+            }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
     InfoNote(stringResource(R.string.qibla_note), icon = Icons.Rounded.Info)
 }
 
-/** The dial turns with the phone so that its north stays north; the Kaaba mark sits on it at [bearing]. */
-private fun DrawScope.dial(heading: Float, bearing: Float, facing: Boolean, gold: Color, ink: Color, muted: Color, emerald: Color, dark: Color) {
+@Composable
+private fun Stat(label: String, value: String, tint: Color, modifier: Modifier) {
+    Column(modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = tint, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun Divider() = Box(Modifier.width(1.dp).height(30.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f)))
+
+/** What is written round the dial: north, east, south, west, the style to write in, and the digits of the language. */
+private class DialLabels(val cardinals: List<String>, val style: TextStyle, val digits: (Int) -> String)
+
+/**
+ * The dial turns with the phone so that its north stays north. The Kaaba sits on it at [bearing], at
+ * the end of the needle, and stays upright however the dial is turned. The mark at the top is fixed:
+ * it is where the top of the phone is aimed.
+ */
+private fun DrawScope.dial(
+    heading: Float, bearing: Float, facing: Boolean, gold: Color, ink: Color, muted: Color, emerald: Color, dark: Color,
+    measurer: TextMeasurer, labels: DialLabels,
+) {
     val r = size.minDimension / 2f
     val c = center
     val u = r / 160f
-    val rim = r - 22f * u
-    // The fixed pointer: what the top of the phone is aimed at.
-    val pointer = Path().apply {
-        moveTo(c.x, c.y - r + 20f * u); lineTo(c.x - 9f * u, c.y - r + 2f * u); lineTo(c.x + 9f * u, c.y - r + 2f * u); close()
+    val bezel = 146f * u
+    val tint = if (facing) emerald else gold
+    val red = Color(0xFFE5625A)
+    /** A point at [deg] clockwise from the top of the screen, [radius] from the middle. */
+    fun at(deg: Float, radius: Float): Offset {
+        val a = Math.toRadians(deg.toDouble())
+        return Offset(c.x + radius * sin(a).toFloat(), c.y - radius * cos(a).toFloat())
     }
-    drawPath(pointer, if (facing) emerald else ink)
-    drawCircle(if (facing) emerald.copy(alpha = 0.10f) else Color.Transparent, rim, c)
-    drawCircle(if (facing) emerald else gold.copy(alpha = 0.55f), rim, c, style = Stroke((if (facing) 3.5f else 2f) * u))
+
+    // The face and its rim.
+    drawCircle(ink.copy(alpha = 0.035f), bezel, c)
+    drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = if (facing) 0.22f else 0.10f), Color.Transparent), c, bezel), bezel, c)
+    drawCircle(tint.copy(alpha = 0.22f), bezel + 6f * u, c, style = Stroke(1f * u))
+    drawCircle(
+        Brush.sweepGradient(listOf(tint, tint.copy(alpha = 0.40f), tint, tint.copy(alpha = 0.40f), tint), c),
+        bezel, c, style = Stroke((if (facing) 4f else 3f) * u),
+    )
+    drawCircle(muted.copy(alpha = 0.28f), 100f * u, c, style = Stroke(1f * u))
 
     rotate(-heading, c) {
-        for (deg in 0 until 360 step 5) {
-            val major = deg % 30 == 0
+        for (deg in 0 until 360 step 2) {
+            val len = when { deg % 30 == 0 -> 15f; deg % 10 == 0 -> 10f; else -> 5f }
             rotate(deg.toFloat(), c) {
                 drawLine(
-                    if (major) ink.copy(alpha = 0.8f) else muted.copy(alpha = 0.45f),
-                    Offset(c.x, c.y - rim + 5f * u), Offset(c.x, c.y - rim + (if (major) 19f else 11f) * u),
-                    strokeWidth = (if (major) 2f else 1.2f) * u, cap = StrokeCap.Round,
+                    when { deg == 0 -> red; deg % 30 == 0 -> ink.copy(alpha = 0.85f); deg % 10 == 0 -> ink.copy(alpha = 0.55f); else -> muted.copy(alpha = 0.40f) },
+                    Offset(c.x, c.y - bezel + 4f * u), Offset(c.x, c.y - bezel + (4f + len) * u),
+                    strokeWidth = (if (deg % 30 == 0) 2f else 1f) * u, cap = StrokeCap.Round,
                 )
             }
         }
-        // North: a small solid arrowhead inside the rim.
-        val north = Path().apply {
-            moveTo(c.x, c.y - rim + 24f * u); lineTo(c.x - 7f * u, c.y - rim + 40f * u); lineTo(c.x + 7f * u, c.y - rim + 40f * u); close()
+        // The rose: eight points, each lit on one side, with north in red.
+        fun point(deg: Float, len: Float, half: Float, lit: Color, shade: Color) = rotate(deg, c) {
+            drawPath(Path().apply { moveTo(c.x, c.y - len); lineTo(c.x - half, c.y - half); lineTo(c.x, c.y); close() }, lit)
+            drawPath(Path().apply { moveTo(c.x, c.y - len); lineTo(c.x + half, c.y - half); lineTo(c.x, c.y); close() }, shade)
         }
-        drawPath(north, Color(0xFFE5625A))
-        // The Qibla: a line from the middle and the Kaaba at its end.
-        rotate(bearing, c) {
-            val tint = if (facing) emerald else gold
-            drawLine(tint, c, Offset(c.x, c.y - rim + 64f * u), strokeWidth = 3.5f * u, cap = StrokeCap.Round)
-            val s = 34f * u
-            val top = c.y - rim + 26f * u
-            drawRoundRect(Color(0xFF14110B), Offset(c.x - s / 2, top), Size(s, s), CornerRadius(4f * u))
-            drawRect(tint, Offset(c.x - s / 2, top + s * 0.24f), Size(s, s * 0.14f))
-            drawRoundRect(tint, Offset(c.x - s / 2, top), Size(s, s), CornerRadius(4f * u), style = Stroke(1.6f * u))
-        }
+        for (deg in 45 until 360 step 90) point(deg.toFloat(), 38f * u, 7f * u, ink.copy(alpha = 0.16f), ink.copy(alpha = 0.07f))
+        for (deg in 90 until 360 step 90) point(deg.toFloat(), 58f * u, 9f * u, ink.copy(alpha = 0.30f), ink.copy(alpha = 0.13f))
+        point(0f, 58f * u, 9f * u, red, red.copy(alpha = 0.55f))
     }
-    drawCircle(dark, 9f * u, c)
-    drawCircle(if (facing) emerald else gold, 6f * u, c)
+
+    // The letters and numbers stay upright, so they can be read whichever way the phone is turned.
+    val wordy = labels.cardinals.any { it.length > 1 }
+    for (deg in 0 until 360 step 30) {
+        val cardinal = deg % 90 == 0
+        val text = if (cardinal) labels.cardinals[deg / 90] else labels.digits(deg)
+        val px = (if (!cardinal) 10.5f else if (wordy) 11.5f else 16f) * u
+        val layout = measurer.measure(
+            text, labels.style.copy(fontSize = px.toSp(), lineHeight = (px * 1.25f).toSp(), fontWeight = if (cardinal) FontWeight.Bold else FontWeight.Medium),
+            maxLines = 1,
+        )
+        val p = at(deg - heading, 115f * u)
+        drawText(
+            layout, if (deg == 0) red else if (cardinal) ink else muted,
+            topLeft = Offset(p.x - layout.size.width / 2f, p.y - layout.size.height / 2f),
+        )
+    }
+
+    // The Qibla: a needle from the middle, a bead on the rim, and the Kaaba between them.
+    rotate(bearing - heading, c) {
+        drawPath(Path().apply { moveTo(c.x, c.y - 62f * u); lineTo(c.x - 4.5f * u, c.y - 8f * u); lineTo(c.x + 4.5f * u, c.y - 8f * u); close() }, tint)
+        drawLine(tint.copy(alpha = 0.55f), Offset(c.x, c.y - 129f * u), Offset(c.x, c.y - bezel), strokeWidth = 1.5f * u)
+        drawCircle(dark, 6.5f * u, Offset(c.x, c.y - bezel))
+        drawCircle(tint, 4.5f * u, Offset(c.x, c.y - bezel))
+    }
+    val k = at(bearing - heading, 81f * u)
+    drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.40f), Color.Transparent), k, 34f * u), 34f * u, k)
+    drawCircle(dark, 20f * u, k)
+    drawCircle(tint.copy(alpha = 0.16f), 20f * u, k)
+    drawCircle(tint, 20f * u, k, style = Stroke(1.8f * u))
+    kaaba(k, 27f * u, gold)
+
+    // The middle, and the fixed mark at the top.
+    drawCircle(dark, 10f * u, c)
+    drawCircle(tint, 6.5f * u, c)
+    drawCircle(dark, 2.2f * u, c)
+    val mark = Path().apply {
+        moveTo(c.x, c.y - bezel - 2f * u); lineTo(c.x - 9f * u, c.y - r + 1f * u); lineTo(c.x + 9f * u, c.y - r + 1f * u); close()
+    }
+    drawPath(mark, if (facing) emerald else ink)
+}
+
+/**
+ * The Kaaba as a small cube seen from a corner: the black cloth, its gold band and the door.
+ * [o] is its middle and [s] its height.
+ */
+internal fun DrawScope.kaaba(o: Offset, s: Float, gold: Color) {
+    fun p(x: Float, y: Float) = Offset(o.x + x * s, o.y + y * s)
+    fun quad(a: Offset, b: Offset, c: Offset, d: Offset, color: Color) =
+        drawPath(Path().apply { moveTo(a.x, a.y); lineTo(b.x, b.y); lineTo(c.x, c.y); lineTo(d.x, d.y); close() }, color)
+    val top = p(0f, -0.50f)
+    val left = p(-0.44f, -0.28f)
+    val right = p(0.44f, -0.28f)
+    val front = p(0f, -0.06f)
+    val h = 0.56f * s
+    fun down(pt: Offset, part: Float) = Offset(pt.x, pt.y + h * part)
+    fun along(part: Float) = Offset(front.x + (right.x - front.x) * part, front.y + (right.y - front.y) * part)
+
+    quad(top, right, front, left, Color(0xFF3B352B))
+    quad(left, front, down(front, 1f), down(left, 1f), Color(0xFF1C1812))
+    quad(front, right, down(right, 1f), down(front, 1f), Color(0xFF0B0907))
+    // The band of the cloth, a little darker on the shaded wall.
+    quad(down(left, 0.20f), down(front, 0.20f), down(front, 0.34f), down(left, 0.34f), gold)
+    quad(down(front, 0.20f), down(right, 0.20f), down(right, 0.34f), down(front, 0.34f), gold.copy(alpha = 0.78f))
+    // The door.
+    quad(down(along(0.32f), 0.52f), down(along(0.62f), 0.52f), down(along(0.62f), 1f), down(along(0.32f), 1f), gold.copy(alpha = 0.92f))
+    val edge = Stroke(s * 0.035f)
+    drawPath(
+        Path().apply {
+            moveTo(top.x, top.y); lineTo(right.x, right.y); down(right, 1f).let { lineTo(it.x, it.y) }; down(front, 1f).let { lineTo(it.x, it.y) }
+            down(left, 1f).let { lineTo(it.x, it.y) }; lineTo(left.x, left.y); close()
+        },
+        gold.copy(alpha = 0.75f), style = edge,
+    )
+    drawLine(gold.copy(alpha = 0.45f), left, front, strokeWidth = s * 0.03f)
+    drawLine(gold.copy(alpha = 0.45f), front, right, strokeWidth = s * 0.03f)
+    drawLine(gold.copy(alpha = 0.45f), front, down(front, 1f), strokeWidth = s * 0.03f)
+}
+
+/** The Kaaba mark on its own, for cards and buttons. */
+@Composable
+fun KaabaIcon(modifier: Modifier = Modifier) {
+    val gold = Noor.colors.gold
+    Canvas(modifier) { kaaba(center, size.minDimension, gold) }
 }
 
 /** The Qibla counts as faced within this many degrees either side. */
@@ -278,7 +407,7 @@ fun QiblaCard(onOpen: () -> Unit) {
             Box(
                 Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Noor.colors.gold.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Explore, null, tint = Noor.colors.gold, modifier = Modifier.size(24.dp)) }
+            ) { KaabaIcon(Modifier.size(30.dp)) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.qibla_title), style = MaterialTheme.typography.titleMedium)
