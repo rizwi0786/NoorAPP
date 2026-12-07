@@ -315,52 +315,6 @@ fun HomeScreen(
             }
         }
 
-        // Today's reminder
-        item {
-            SectionHeader(stringResource(R.string.home_reminder), action = stringResource(R.string.action_details), onAction = state.active?.let { a -> { onOpenReminder(a.content.id) } })
-            val active = state.active
-            if (active == null) {
-                EmptyState(stringResource(R.string.reminders_empty_title), stringResource(R.string.home_reminder_empty))
-            } else {
-                GlassCard(Modifier.fillMaxWidth(), onClick = { onOpenReminder(active.content.id) }, contentPadding = PaddingValues(22.dp)) {
-                    AnimatedContent(active.content, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "reminder") { c ->
-                        Column {
-                            ReminderText(c, state.settings.content.translationLanguage, state.settings.content.showArabic)
-                            Spacer(Modifier.height(16.dp))
-                            ReferenceRow(c, lang)
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Says when the reminder really changes, following the user's own setting.
-                        val prefs = state.settings.content
-                        val everyN = state.settings.unlocksPerChange
-                        Text(
-                            when {
-                                prefs.trigger == RotationTrigger.INTERVAL && prefs.fallbackInterval != RotationInterval.OFF ->
-                                    stringResource(R.string.home_rotation_interval, stringResource(prefs.fallbackInterval.label()))
-                                prefs.trigger != RotationTrigger.EVERY_UNLOCK -> stringResource(R.string.home_rotation_manual)
-                                everyN > 1 -> stringResource(R.string.home_rotation_unlock_n, everyN)
-                                else -> stringResource(R.string.home_rotation_hint)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(onClick = onOpenContentSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.rotation_title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        IconButton(onClick = { vm.toggleFavourite() }) {
-                            Icon(
-                                if (active.isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                stringResource(if (active.isFavourite) R.string.cd_unfavourite else R.string.cd_favourite),
-                                tint = Noor.colors.gold,
-                            )
-                        }
-                        FilledTonalIconButton(onClick = { vm.next() }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.cd_next_reminder)) }
-                    }
-                }
-            }
-        }
-
         // Prayer
         item {
             SectionHeader(stringResource(R.string.nav_prayer), action = stringResource(R.string.action_all_times), onAction = onOpenPrayer)
@@ -416,9 +370,57 @@ fun HomeScreen(
             }
         }
 
+        // Today's reminder
+        item {
+            SectionHeader(stringResource(R.string.home_reminder), action = stringResource(R.string.action_details), onAction = state.active?.let { a -> { onOpenReminder(a.content.id) } })
+            val active = state.active
+            if (active == null) {
+                EmptyState(stringResource(R.string.reminders_empty_title), stringResource(R.string.home_reminder_empty))
+            } else {
+                GlassCard(Modifier.fillMaxWidth(), onClick = { onOpenReminder(active.content.id) }, contentPadding = PaddingValues(22.dp)) {
+                    AnimatedContent(active.content, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "reminder") { c ->
+                        Column {
+                            ReminderText(c, state.settings.content.translationLanguage, state.settings.content.showArabic)
+                            Spacer(Modifier.height(16.dp))
+                            ReferenceRow(c, lang)
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Says when the reminder really changes, following the user's own setting.
+                        val prefs = state.settings.content
+                        val everyN = state.settings.unlocksPerChange
+                        Text(
+                            when {
+                                prefs.trigger == RotationTrigger.INTERVAL && prefs.fallbackInterval != RotationInterval.OFF ->
+                                    stringResource(R.string.home_rotation_interval, stringResource(prefs.fallbackInterval.label()))
+                                prefs.trigger != RotationTrigger.EVERY_UNLOCK -> stringResource(R.string.home_rotation_manual)
+                                everyN > 1 -> stringResource(R.string.home_rotation_unlock_n, everyN)
+                                else -> stringResource(R.string.home_rotation_hint)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = onOpenContentSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.rotation_title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        IconButton(onClick = { vm.toggleFavourite() }) {
+                            Icon(
+                                if (active.isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                stringResource(if (active.isFavourite) R.string.cd_unfavourite else R.string.cd_favourite),
+                                tint = Noor.colors.gold,
+                            )
+                        }
+                        FilledTonalIconButton(onClick = { vm.next() }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.cd_next_reminder)) }
+                    }
+                }
+            }
+        }
+
+        // The Name of the day follows the reminder.
+        item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
+
         item { app.noor.feature.qibla.QiblaCard(onOpenQibla) }
         item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
-        item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
         item {
             GlassCard(Modifier.fillMaxWidth(), onClick = onOpenWidgets, contentPadding = PaddingValues(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -32,7 +32,7 @@
     <string name="cd_wallpaper_info">معلومات الخلفية</string>
     <string name="home_greeting">السلام عليكم</string>
     <string name="home_preview_title">شاشة القفل</string>
-    <string name="home_reminder">تذكير اليوم</string>
+    <string name="home_reminder">نور اليوم</string>
     <string name="home_reminder_empty">تظهر التذكيرات هنا عند توفّر محتوى مُراجَع على هذا الجهاز.</string>
     <string name="home_rotation_unlock_n">يتغيّر بعد كل %1$d مرات فتح للقفل.</string>
     <string name="home_rotation_interval">يتغيّر حسب جدول (%1$s).</string>

@@ -32,7 +32,7 @@
     <string name="cd_wallpaper_info">Wallpaper information</string>
     <string name="home_greeting">Assalamu alaikum</string>
     <string name="home_preview_title">Your lock screen</string>
-    <string name="home_reminder">Today’s reminder</string>
+    <string name="home_reminder">A light for today</string>
     <string name="home_reminder_empty">Reminders appear here once reviewed content is available on this device.</string>
     <string name="home_rotation_unlock_n">Changes after every %1$d unlocks.</string>
     <string name="home_rotation_interval">Changes on a schedule (%1$s).</string>

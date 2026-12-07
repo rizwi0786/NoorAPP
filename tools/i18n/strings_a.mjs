@@ -40,7 +40,7 @@ export default {
   // Home
   home_greeting: ["Assalamu alaikum", "السلام عليكم", "السلام علیکم"],
   home_preview_title: ["Your lock screen", "شاشة القفل", "آپ کی لاک اسکرین"],
-  home_reminder: ["Today’s reminder", "تذكير اليوم", "آج کی یاد دہانی"],
+  home_reminder: ["A light for today", "نور اليوم", "آج کا نور"],
   home_reminder_empty: ["Reminders appear here once reviewed content is available on this device.", "تظهر التذكيرات هنا عند توفّر محتوى مُراجَع على هذا الجهاز.", "جانچا ہوا مواد اس آلے پر دستیاب ہوتے ہی یاد دہانیاں یہاں ظاہر ہوں گی۔"],
   home_rotation_unlock_n: ["Changes after every %1$d unlocks.", "يتغيّر بعد كل %1$d مرات فتح للقفل.", "ہر %1$d بار فون کھولنے پر بدلتی ہے۔"],
   home_rotation_interval: ["Changes on a schedule (%1$s).", "يتغيّر حسب جدول (%1$s).", "مقررہ وقفے پر بدلتی ہے (%1$s)۔"],
