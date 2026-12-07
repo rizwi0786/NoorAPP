@@ -93,6 +93,7 @@ object Routes {
     const val AOD = "aod"
     const val NAMES = "names"
     const val MOSQUES = "mosques"
+    const val QIBLA = "qibla"
     const val WIDGETS = "widgets"
 
     fun wallpaper(id: String) = "wallpaper/$id"
@@ -189,13 +190,14 @@ fun NoorApp(settings: AppSettings, open: String? = null, onOpened: () -> Unit = 
                                     onOpenAod = { nav.navigate(Routes.AOD) },
                                     onOpenNames = { nav.navigate(Routes.NAMES) },
                                     onOpenMosques = { nav.navigate(Routes.MOSQUES) },
+                                    onOpenQibla = { nav.navigate(Routes.QIBLA) },
                                     onOpenWidgets = { nav.navigate(Routes.WIDGETS) },
                                     onOpenPrayer = { goTo(Routes.PRAYER) },
                                     onOpenReminder = { nav.navigate(Routes.reminder(it)) },
                                 )
                                 Routes.WALLPAPERS -> WallpaperGalleryScreen(onOpen = { nav.navigate(Routes.wallpaper(it)) }, onOpenRotation = { nav.navigate(Routes.ROTATION) })
                                 Routes.REMINDERS -> RemindersScreen(onOpen = { nav.navigate(Routes.reminder(it)) }, onOpenSettings = { nav.navigate(Routes.ROTATION) })
-                                Routes.PRAYER -> PrayerScreen(onOpenSettings = { nav.navigate(Routes.PRAYER_SETTINGS) }, onChooseCity = { nav.navigate(Routes.CITY) }, onOpenMosques = { nav.navigate(Routes.MOSQUES) })
+                                Routes.PRAYER -> PrayerScreen(onOpenSettings = { nav.navigate(Routes.PRAYER_SETTINGS) }, onChooseCity = { nav.navigate(Routes.CITY) }, onOpenMosques = { nav.navigate(Routes.MOSQUES) }, onOpenQibla = { nav.navigate(Routes.QIBLA) })
                                 else -> SettingsScreen(
                                     onOpenRotation = { nav.navigate(Routes.ROTATION) },
                                     onOpenPrayer = { nav.navigate(Routes.PRAYER_SETTINGS) },
@@ -226,6 +228,7 @@ fun NoorApp(settings: AppSettings, open: String? = null, onOpened: () -> Unit = 
                     composable(Routes.PREVIEW) { LockPreviewScreen(onBack = { nav.popBackStack() }, onOpenClock = { nav.navigate(Routes.CLOCK) }) }
                     composable(Routes.AOD) { AodScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.NAMES) { app.noor.feature.names.NamesScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.QIBLA) { app.noor.feature.qibla.QiblaScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.MOSQUES) { app.noor.feature.mosques.MosquesScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.WIDGETS) { app.noor.feature.widgets.WidgetsScreen(onBack = { nav.popBackStack() }) }
                 }

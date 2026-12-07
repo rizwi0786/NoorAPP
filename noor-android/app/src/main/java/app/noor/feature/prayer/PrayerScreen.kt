@@ -96,7 +96,7 @@ fun PrayerName.icon(): ImageVector = when (this) {
 }
 
 @Composable
-fun PrayerScreen(onOpenSettings: () -> Unit, onChooseCity: () -> Unit, onOpenMosques: () -> Unit = {}, vm: PrayerViewModel = hiltViewModel()) {
+fun PrayerScreen(onOpenSettings: () -> Unit, onChooseCity: () -> Unit, onOpenMosques: () -> Unit = {}, onOpenQibla: () -> Unit = {}, vm: PrayerViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     var explained by remember { mutableStateOf(false) }
     val request = rememberLocationRequest(onGranted = { vm.useDeviceLocation() }, onDenied = { explained = true })
@@ -154,6 +154,7 @@ fun PrayerScreen(onOpenSettings: () -> Unit, onChooseCity: () -> Unit, onOpenMos
                     val day = app.noor.domain.prayer.PrayerStreak.day(now, today, state.yesterday, state.log)
                     PrayerTrackerCard(day, now, lang, current) { vm.togglePrayed(day.date, it) }
                 }
+                item { app.noor.feature.qibla.QiblaCard(onOpenQibla) }
                 item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
                 state.sun?.let { sun -> item { SunCard(sun, now, lang) } }
                 item { SectionHeader(stringResource(R.string.prayer_today)) }

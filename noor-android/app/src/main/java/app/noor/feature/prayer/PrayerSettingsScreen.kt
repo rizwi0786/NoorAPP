@@ -140,6 +140,17 @@ fun PrayerSettingsScreen(onBack: () -> Unit, onChooseCity: () -> Unit, vm: Praye
             item {
                 SegmentedChoice(AsrSchool.entries, s.prayer.asrSchool, { stringResource(it.label()) }, { vm.setSchool(it) })
             }
+            item { SectionHeader(stringResource(R.string.ramadan_mode)) }
+            item {
+                SegmentedChoice(app.noor.data.prefs.RamadanMode.entries, s.prayer.ramadanMode, {
+                    stringResource(when (it) {
+                        app.noor.data.prefs.RamadanMode.AUTO -> R.string.ramadan_auto
+                        app.noor.data.prefs.RamadanMode.ON -> R.string.ramadan_on
+                        app.noor.data.prefs.RamadanMode.OFF -> R.string.ramadan_off
+                    })
+                }, { vm.setRamadanMode(it) })
+            }
+            item { Text(stringResource(R.string.ramadan_mode_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             item { SectionHeader(stringResource(R.string.section_high_latitude)) }
             item {
                 SegmentedChoice(HighLatitudeRule.entries, s.prayer.highLatitudeRule, { stringResource(it.label()) }, { vm.setHighLatitude(it) })

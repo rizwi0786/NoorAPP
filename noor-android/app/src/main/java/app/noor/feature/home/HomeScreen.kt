@@ -124,6 +124,7 @@ data class HomeUiState(
 class HomeViewModel @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val prayerLog: app.noor.data.prayer.PrayerLogRepository,
+    private val fastLog: app.noor.data.prayer.FastLogRepository,
     private val settings: SettingsRepository,
     private val content: ContentRepository,
     prayers: PrayerRepository,
@@ -156,6 +157,11 @@ class HomeViewModel @Inject constructor(
     val tracker: StateFlow<Pair<PrayerDaySchedule?, Map<java.time.LocalDate, Set<app.noor.domain.model.PrayerName>>>> =
         combine(yesterday, prayerLog.log) { y, log -> y to log }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to emptyMap())
+
+    /** The days ticked as fasted (Ramadan mode). */
+    val fasted: StateFlow<Set<java.time.LocalDate>> = fastLog.fasted.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun toggleFast(date: java.time.LocalDate) = viewModelScope.launch { fastLog.toggle(date) }
 
     /** Ticks or unticks a prayer on the tracker's day; the notifications and the home-screen widgets follow. */
     fun togglePrayed(date: java.time.LocalDate, p: app.noor.domain.model.PrayerName) = viewModelScope.launch {
@@ -198,6 +204,7 @@ fun HomeScreen(
     onOpenAod: () -> Unit,
     onOpenNames: () -> Unit,
     onOpenMosques: () -> Unit,
+    onOpenQibla: () -> Unit = {},
     onOpenPrayer: () -> Unit,
     onOpenReminder: (String) -> Unit,
     onOpenWidgets: () -> Unit = {},
@@ -237,6 +244,7 @@ fun HomeScreen(
     val lang = currentLanguage()
     val locale = currentLocale()
     val tracker by vm.tracker.collectAsStateWithLifecycle()
+    val fasted by vm.fasted.collectAsStateWithLifecycle()
     val current = state.today?.let { PrayerTimeCalculator.currentPrayer(it, state.tomorrow, now.toInstant(), tracker.first) }
 
     val trackerDay = state.today?.let { app.noor.domain.prayer.PrayerStreak.day(now, it, tracker.first, tracker.second) }
@@ -376,6 +384,21 @@ fun HomeScreen(
             }
         }
 
+        // Ramadan mode: the countdown to iftar or to the end of suhoor, and the month's fasts to tick.
+        state.today?.let { today ->
+            val clock = state.settings.clock
+            val hijri = app.noor.data.hijri.HijriDates.resolve(now.toLocalDate(), clock.hijriCalendar, clock.hijriOffsetDays)
+            val times = app.noor.domain.prayer.Fasting.times(now, today, state.tomorrow)
+            if (times != null && state.settings.prayer.ramadanMode.active(hijri.month)) {
+                item {
+                    val days = remember(now.toLocalDate(), clock.hijriCalendar, clock.hijriOffsetDays) {
+                        app.noor.data.hijri.HijriDates.monthDays(now.toLocalDate(), clock.hijriCalendar, clock.hijriOffsetDays)
+                    }
+                    app.noor.feature.prayer.FastingCard(times, now, lang, app.noor.data.hijri.HijriDates.monthName(hijri.month, lang), days, fasted) { vm.toggleFast(it) }
+                }
+            }
+        }
+
         // Prayer alerts, switched on or off right here. Which prayers, and the rest, are in Prayer settings.
         if (state.settings.location != null) {
             item {
@@ -393,6 +416,7 @@ fun HomeScreen(
             }
         }
 
+        item { app.noor.feature.qibla.QiblaCard(onOpenQibla) }
         item { app.noor.feature.mosques.NearbyMosquesCard(onOpenMosques) }
         item { app.noor.feature.names.NameOfTheDayCard(onOpenNames) }
         item {

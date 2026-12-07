@@ -64,7 +64,8 @@ internal fun WidgetData.prayerModel(still: Boolean = false): PrayerModel {
         range = if (cur.upcoming) ctx.getString(R.string.prayer_starts, time(cur.end)) else (if (rtl) "\u200F" else "") + time(cur.start) + " – " + time(cur.end),
         progress = cur.progress(now.toInstant()),
         then = after?.let { ctx.getString(R.string.widget_then, ctx.getString(it.name.label()), time(it.time)) },
-        until = until(),
+        // In Ramadan mode the line under the countdown is the fast's: iftar, or the end of suhoor.
+        until = fastLine?.invoke(this) ?: until(),
         countdown = if (still) {
             ctx.getString(if (cur.upcoming) R.string.prayer_in else R.string.lock_left, digits(TimeFmt.countdown(Duration.between(now, cur.end), "en")))
         } else null,

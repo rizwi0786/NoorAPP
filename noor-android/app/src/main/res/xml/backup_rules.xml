@@ -6,5 +6,6 @@
     <!-- The prayer tracker's ticks and the tasbih count. The settings file (rounded location)
          is in the same folder as the tracker's and is not included, so it stays on the device. -->
     <include domain="file" path="datastore/noor_prayer_log.preferences_pb" />
+    <include domain="file" path="datastore/noor_fast_log.preferences_pb" />
     <include domain="sharedpref" path="noor_tasbih.xml" />
 </full-backup-content>

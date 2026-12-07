@@ -8,6 +8,8 @@
         <!-- The prayer tracker's ticks (so a streak survives) and the tasbih count. Named one by
              one: the settings file next to the tracker's holds the rounded location and stays out. -->
         <include domain="file" path="datastore/noor_prayer_log.preferences_pb" />
+        <!-- The days ticked as fasted. -->
+        <include domain="file" path="datastore/noor_fast_log.preferences_pb" />
         <include domain="sharedpref" path="noor_tasbih.xml" />
     </cloud-backup>
     <device-transfer>

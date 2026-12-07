@@ -102,6 +102,8 @@ data class WidgetData(
     val occasion: UpcomingOccasion?,
     /** The Name of Allah for this hour (the same one as the lock screen's medallion). */
     val name: AllahName,
+    /** Ramadan mode: "Iftar 5:24 PM" while fasting, "Suhoor ends 5:37 AM" at night; null when the mode is off. */
+    val fastLine: (WidgetData.() -> String?)? = null,
 ) {
     val rtl: Boolean get() = uiLang == "ar" || uiLang == "ur"
 
@@ -174,6 +176,9 @@ data class WidgetData(
                 gregorianShort = digits(DateTimeFormatter.ofPattern("EEE, d MMM", locale).withDecimalStyle(DecimalStyle.STANDARD).format(now)),
                 occasion = runCatching { Occasions.next(date, s.clock.hijriCalendar, s.clock.hijriOffsetDays) }.getOrNull(),
                 name = AsmaUlHusna.forEpochMinute((now.toEpochSecond() + now.offset.totalSeconds) / 60),
+                fastLine = today?.takeIf { s.prayer.ramadanMode.active(hd.month) }?.let { app.noor.domain.prayer.Fasting.times(now, it, tomorrow) }?.let { f ->
+                    { ctx.getString(if (f.fasting) app.noor.R.string.fast_iftar_at else app.noor.R.string.fast_suhoor_at, time(f.next)) }
+                },
             )
         }
 

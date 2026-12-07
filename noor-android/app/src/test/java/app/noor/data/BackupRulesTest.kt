@@ -27,11 +27,13 @@ class BackupRulesTest {
     private val legacy = includes("backup_rules.xml")
 
     private val log = "file" to "datastore/${PrayerLogRepository.STORE}.preferences_pb"
+    private val fasts = "file" to "datastore/${app.noor.data.prayer.FastLogRepository.STORE}.preferences_pb"
     private val tasbih = "sharedpref" to "${TasbihStore.FILE}.xml"
 
     @Test fun theTrackerAndTheCounter_areInEveryBackup() {
         for (rules in listOf(cloud, legacy)) {
             assertTrue("prayer log in $rules", log in rules)
+            assertTrue("fast log in $rules", fasts in rules)
             assertTrue("tasbih in $rules", tasbih in rules)
         }
         assertTrue("prayer log in $transfer", log in transfer || ("file" to "datastore/") in transfer)

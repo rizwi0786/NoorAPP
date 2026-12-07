@@ -131,6 +131,12 @@ class PrayerViewModel @Inject constructor(
         reminders.scheduleNext()
     }
 
+    /** Ramadan mode also shows on the prayer widget, so the widgets are redrawn. */
+    fun setRamadanMode(mode: app.noor.data.prefs.RamadanMode) = viewModelScope.launch {
+        settings.updatePrayer { it.copy(ramadanMode = mode) }
+        app.noor.widget.NoorWidgets.updateAllAsync(context)
+    }
+
     fun setStreakReminder(enabled: Boolean) = viewModelScope.launch {
         settings.updatePrayer { it.copy(streakReminder = enabled) }
         reminders.scheduleNext()

@@ -60,7 +60,16 @@ data class PrayerSettings(
     val notifyPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
     /** One quiet reminder in the evening while a prayer of the day is not ticked; only for those who use the tracker. */
     val streakReminder: Boolean = true,
+    /** Suhoor and iftar times with the fasting list: by itself in Ramadan, or always, or never. */
+    val ramadanMode: RamadanMode = RamadanMode.AUTO,
 )
+
+enum class RamadanMode {
+    AUTO, ON, OFF;
+
+    /** Whether the fasting card and the widget line show in Hijri month [month] (Ramadan is the 9th). */
+    fun active(month: Int): Boolean = this == ON || (this == AUTO && month == 9)
+}
 
 data class AppSettings(
     val onboardingComplete: Boolean = false,
@@ -153,6 +162,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val notifEnabled = booleanPreferencesKey("prayer_notifications")
         val notifPrayers = stringSetPreferencesKey("prayer_notification_set")
         val streakReminder = booleanPreferencesKey("prayer_streak_reminder")
+        val ramadanMode = stringPreferencesKey("ramadan_mode")
         // location (rounded)
         val locMode = stringPreferencesKey("location_mode")
         val locLat = doublePreferencesKey("location_lat_rounded")
@@ -258,6 +268,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 notifyPrayers = this[K.notifPrayers]?.mapNotNull { n -> PrayerName.entries.firstOrNull { it.name == n } }?.toSet()
                     ?: d.prayer.notifyPrayers,
                 streakReminder = this[K.streakReminder] ?: d.prayer.streakReminder,
+                ramadanMode = enum(K.ramadanMode, d.prayer.ramadanMode),
             ),
             location = location,
             preview = PreviewElements(
@@ -356,6 +367,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             p[K.notifEnabled] = c.notificationsEnabled
             p[K.notifPrayers] = c.notifyPrayers.map { it.name }.toSet()
             p[K.streakReminder] = c.streakReminder
+            p[K.ramadanMode] = c.ramadanMode.name
         }
     }
 

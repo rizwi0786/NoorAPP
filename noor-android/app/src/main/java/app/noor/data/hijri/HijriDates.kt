@@ -68,6 +68,13 @@ object HijriDates {
         }
     }
 
+    /** Every day of the Hijri month that [date] is in, first to last (29 or 30 of them), by the same calendar and shift. */
+    fun monthDays(date: LocalDate, calendar: HijriCalendar, offsetDays: Int): List<LocalDate> {
+        val h = resolve(date, calendar, offsetDays)
+        val first = date.minusDays((h.day - 1).toLong())
+        return (0L until 30L).map { first.plusDays(it) }.filter { resolve(it, calendar, offsetDays).month == h.month }
+    }
+
     /** Downloads the current and next month for [calendar]. Returns true on success. */
     suspend fun sync(calendar: HijriCalendar, today: LocalDate = LocalDate.now()): Boolean = withContext(Dispatchers.IO) {
         val method = calendar.apiId ?: return@withContext true

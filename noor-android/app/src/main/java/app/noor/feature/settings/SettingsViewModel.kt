@@ -75,6 +75,7 @@ class SettingsViewModel @Inject constructor(
     private val unlock: UnlockSignal,
     private val contentSync: app.noor.data.seed.RemoteContentSync,
     private val prayerLog: app.noor.data.prayer.PrayerLogRepository,
+    private val fastLog: app.noor.data.prayer.FastLogRepository,
 ) : ViewModel() {
 
     val contentSyncEnabled: Boolean get() = contentSync.enabled
@@ -176,6 +177,7 @@ class SettingsViewModel @Inject constructor(
         }
         reminders.cancel()
         prayerLog.clear()
+        fastLog.clear()
         app.noor.widget.TasbihStore.clear(context)
         app.noor.notifications.PrayerNotifications.cancelStreak(context)
         WorkManager.getInstance(context).cancelAllWork()
