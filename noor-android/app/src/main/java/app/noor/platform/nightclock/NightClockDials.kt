@@ -47,7 +47,7 @@ import kotlin.math.sin
  * Every shape here is original geometry drawn from first principles (circles, {n/k} stars).
  */
 
-private class DialFonts(val ruqaa: Typeface?, val latin: Typeface?, val amiri: Typeface?)
+private class DialFonts(val ruqaa: Typeface?, val latin: Typeface?, val amiri: Typeface?, val urdu: Typeface?)
 
 /** Geometry and colours of one dial: [outer] is the art's radius, [r] the radius the hands and marks use. */
 private class Dial(val c: Offset, val outer: Float, val r: Float, val palette: NightPalette, val a: Float) {
@@ -70,7 +70,7 @@ internal fun NightDial(m: NightClock, modifier: Modifier, a: Float, style: Night
     val palette = LocalNight.current
     val fonts = remember {
         fun font(id: Int) = runCatching { ResourcesCompat.getFont(context, id) }.getOrNull()
-        DialFonts(font(R.font.aref_ruqaa), font(R.font.manrope), font(R.font.amiri_quran))
+        DialFonts(font(R.font.aref_ruqaa), font(R.font.manrope), font(R.font.amiri_quran), font(R.font.noto_nastaliq_urdu))
     }
     Box(modifier) {
         // The dial art is drawn into its own cached layer; only the hands Canvas below redraws per frame.
@@ -221,7 +221,7 @@ private fun DrawScope.prayerArc(d: Dial, m: NightClock, radius: Float, width: Fl
 /**
  * The words in the middle. With [calligraphy] (the Islamic dial) "الله" stands above the centre and
  * the Name of Allah for this hour below it; on the other dials the Name is above the centre and its
- * transliteration below. With the Names switched off, the current prayer and its countdown instead.
+ * transliteration below, each time with its meaning last. With the Names switched off, the current prayer and its countdown instead.
  */
 private fun DrawScope.centreText(d: Dial, m: NightClock, f: DialFonts, calligraphy: Boolean) = drawIntoCanvas { cv ->
     val canvas = cv.nativeCanvas
@@ -236,6 +236,11 @@ private fun DrawScope.centreText(d: Dial, m: NightClock, f: DialFonts, calligrap
         val latin = paint(d.ink(0.62f), r * 0.056f, f.latin, bold = true, spacing = 0.14f).fit(latinName, r * 0.9f)
         canvas.drawText(n.arabic, c.x, c.y + r * (if (calligraphy) 0.4f else -0.2f), arabic)
         canvas.drawText(latinName, c.x, c.y + r * (if (calligraphy) 0.53f else 0.36f), latin)
+        // What the Name means, in the language chosen for the lock screen (Arabic needs none).
+        m.nameMeaning?.let { meaning ->
+            val words = if (m.rtl) paint(d.ink(0.74f), r * 0.07f, f.urdu ?: f.latin) else paint(d.ink(0.7f), r * 0.062f, f.latin)
+            canvas.drawText(meaning, c.x, c.y + r * (if (calligraphy) 0.635f else 0.475f) + (if (m.rtl) r * 0.02f else 0f), words.fit(meaning, r * (if (calligraphy) 0.82f else 1.0f)))
+        }
     } else m.prayer?.let { p ->
         val name = paint(d.accent(0.75f), r * 0.085f, f.latin, bold = true, spacing = if (p.rtl) 0f else 0.12f)
         canvas.drawText(if (p.rtl) p.name else p.name.uppercase(), c.x, c.y + r * (if (calligraphy) 0.33f else -0.24f), name)

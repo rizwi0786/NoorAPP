@@ -97,7 +97,8 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         val left = (width - boxWidth) / 2f
         val rect = RectF(left, top, left + boxWidth, top + contentHeight + pad * 2)
         Glass.card(canvas, background, rect, 40 * u, u, overlay.glass)
-        if (overlay.crown != null && (wallpaper == null || !hasOwnFrame(wallpaper))) {
+        // On every design, so the Name is always where it is looked for (arches and photos included).
+        if (overlay.crown != null) {
             drawCrown(canvas, width, height * 0.15f, top - 26 * u, u, overlay.crown, background, overlay.glass)
         }
 
@@ -231,11 +232,6 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
 
     companion object {
         private const val HIJRI_HEADER = 96f
-
-        /** Designs that already frame the space above the card (arches, mihrab) or are photos. */
-        fun hasOwnFrame(w: app.noor.domain.model.Wallpaper): Boolean = w.pattern in setOf(
-            app.noor.domain.model.PatternKind.ARCH_COLONNADE, app.noor.domain.model.PatternKind.MIHRAB, app.noor.domain.model.PatternKind.PHOTO,
-        )
     }
 
     private fun buildLayouts(

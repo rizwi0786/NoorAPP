@@ -75,6 +75,6 @@ class LockCrownShots {
         val girih = WallpaperCatalog.all.first { it.pattern == PatternKind.GIRIH_10 }
         val ring = WallpaperCatalog.all.first { it.pattern == PatternKind.MINIMAL_RING }
         val arch = WallpaperCatalog.all.first { it.pattern == PatternKind.MIHRAB }
-        sheet("lock_crown", listOf(lock(star, false), lock(star, true), lock(girih, true, "ur"), lock(ring, true), lock(arch, true)))
+        sheet("lock_crown", listOf(lock(star, false), lock(star, true), lock(girih, true, "ur"), lock(ring, true), lock(arch, true), lock(WallpaperCatalog.all.first { it.pattern == PatternKind.ARCH_COLONNADE }, true, "ur")))
     }
 }

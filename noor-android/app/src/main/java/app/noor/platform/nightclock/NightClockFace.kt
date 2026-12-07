@@ -376,6 +376,15 @@ private fun NameCrown(m: NightClock, u: Dp, a: Float) {
                 lineHeight = sp(u * 52), style = TextStyle(textDirection = TextDirection.Rtl),
             )
             Text(n.transliteration.uppercase(), color = p.ink.copy(alpha = 0.6f * a), fontSize = sp(u * 10.5f), fontFamily = Latin, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
+            // What the Name means, in the language chosen for the lock screen (Arabic needs none).
+            m.nameMeaning?.let { meaning ->
+                val urdu = m.rtl
+                Text(
+                    meaning, color = p.ink.copy(alpha = 0.74f * a), fontSize = sp(u * (if (urdu) 13.5f else 12.5f)),
+                    fontFamily = if (urdu) QuoteTypefaces.family(QuoteFont.NASTALIQ) else Latin, textAlign = TextAlign.Center, maxLines = 1,
+                    lineHeight = sp(u * (if (urdu) 30 else 18)), style = dirStyle(urdu), modifier = Modifier.padding(top = u * (if (urdu) 0 else 4)),
+                )
+            }
             Spacer(Modifier.height(u * 14))
         }
     }
