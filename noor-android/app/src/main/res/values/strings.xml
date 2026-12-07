@@ -436,7 +436,7 @@
     <string name="hijri_adjust_title">Hijri date adjustment</string>
     <string name="hijri_adjust_shift">Shift: %1$s days</string>
     <string name="hijri_adjust_result">Today: %1$s</string>
-    <string name="hijri_adjust_note">Match the date announced by your local moon-sighting authority. For example, Pakistan and India are often 1 day behind Saudi Arabia. Applies to the app, lock screen and widgets.</string>
+    <string name="hijri_adjust_note">Match the date announced by your local moon-sighting authority. In India, Pakistan and Bangladesh it starts 1 day behind Saudi Arabia, as it usually is there. Applies to the app, lock screen and widgets.</string>
     <string name="live_banner_title">Want a new verse after every unlock?</string>
     <string name="live_banner_body">Your phone closes NOOR in the background, so a static lock wallpaper can only change while NOOR is running. The Live lock screen stays fresh after every unlock and adds a live prayer timer.</string>
     <string name="live_banner_action">Switch to Live lock screen</string>

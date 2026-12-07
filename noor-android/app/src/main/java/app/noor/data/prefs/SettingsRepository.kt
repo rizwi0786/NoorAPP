@@ -142,6 +142,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val showHijri = booleanPreferencesKey("show_hijri_date")
         val showSeconds = booleanPreferencesKey("show_seconds")
         val hijriOffset = intPreferencesKey("hijri_offset_days")
+        /** True once the user has moved the adjustment: from then on it is theirs, also when it is 0. */
+        val hijriOffsetSet = booleanPreferencesKey("hijri_offset_set")
         val hijriCalendar = stringPreferencesKey("hijri_calendar")
         // prayer
         val method = stringPreferencesKey("calculation_method")
@@ -243,7 +245,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 showWeekday = this[K.showWeekday] ?: d.clock.showWeekday,
                 showHijriDate = this[K.showHijri] ?: d.clock.showHijriDate,
                 showSeconds = this[K.showSeconds] ?: d.clock.showSeconds,
-                hijriOffsetDays = this[K.hijriOffset] ?: 0,
+                // A stored 0 the user never chose is the old default, not a choice: the regional default stands in.
+                hijriOffsetDays = if (this[K.hijriOffsetSet] == true) this[K.hijriOffset] ?: 0 else this[K.hijriOffset]?.takeIf { it != 0 } ?: regionalHijriOffset(),
                 hijriCalendar = enum(K.hijriCalendar, app.noor.domain.hijri.HijriCalendar.UMM_AL_QURA),
             ),
             prayer = PrayerSettings(
@@ -337,6 +340,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             p[K.showWeekday] = c.showWeekday
             p[K.showHijri] = c.showHijriDate
             p[K.showSeconds] = c.showSeconds
+            if (c.hijriOffsetDays != p.toSettings().clock.hijriOffsetDays) p[K.hijriOffsetSet] = true
             p[K.hijriOffset] = c.hijriOffsetDays.coerceIn(-2, 2)
             p[K.hijriCalendar] = c.hijriCalendar.name
         }
@@ -423,3 +427,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         if (seeded != null) p[K.seededVersion] = seeded
     }
 }
+
+/**
+ * The Hijri adjustment to start from, by the phone's time zone. India, Pakistan and Bangladesh begin
+ * each month by their own moon sighting, which is usually a day after Saudi Arabia's calendar, so
+ * there the date starts one day back. It is only where the adjustment starts: the user can move it.
+ */
+internal fun regionalHijriOffset(zone: String = java.util.TimeZone.getDefault().id): Int =
+    if (zone in setOf("Asia/Kolkata", "Asia/Calcutta", "Asia/Karachi", "Asia/Dhaka", "Asia/Dacca")) -1 else 0

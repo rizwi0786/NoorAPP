@@ -436,7 +436,7 @@
     <string name="hijri_adjust_title">تعديل التاريخ الهجري</string>
     <string name="hijri_adjust_shift">الإزاحة: %1$s يوم</string>
     <string name="hijri_adjust_result">اليوم: %1$s</string>
-    <string name="hijri_adjust_note">طابِق التاريخ المُعلن من جهة رؤية الهلال في بلدك؛ فقد يتأخر في باكستان والهند يومًا عن السعودية مثلًا. يُطبَّق على التطبيق وشاشة القفل والأدوات.</string>
+    <string name="hijri_adjust_note">طابِق التاريخ المُعلن من جهة رؤية الهلال في بلدك؛ ويبدأ في الهند وباكستان وبنغلاديش متأخرًا يومًا عن السعودية كما هو الغالب هناك. يُطبَّق على التطبيق وشاشة القفل والأدوات.</string>
     <string name="live_banner_title">تريد آية جديدة بعد كل فتح للقفل؟</string>
     <string name="live_banner_body">يغلق هاتفك نور في الخلفية، لذا لا تتغيّر خلفية القفل الثابتة إلا أثناء عمل نور. شاشة القفل الحيّة تتجدد بعد كل فتح وتضيف عدّادًا مباشرًا للصلاة.</string>
     <string name="live_banner_action">التحويل إلى شاشة القفل الحيّة</string>
