@@ -124,7 +124,7 @@ internal fun WidgetData.occasionText(): String? {
 
 internal fun WidgetData.hijriModel() = HijriModel(gregorianShort, hijriDay, hijriMonth, hijriYear, moonDay, occasionText())
 
-internal fun WidgetData.nameModel() = NameModel(name.arabic, name.transliteration, name.meaning(uiLang), digits("${name.number} / 99"))
+internal fun WidgetData.nameModel() = NameModel(name.arabic, name.meaning(uiLang), digits("${name.number} / 99"))
 
 internal fun WidgetData.tasbihModel(s: TasbihState): TasbihModel {
     val dhikr = Tasbih.cycle[s.phrase.coerceIn(0, Tasbih.cycle.lastIndex)]
@@ -189,6 +189,6 @@ internal fun WidgetData.describe(kind: WidgetKind, tasbih: TasbihState): String 
     WidgetKind.TRACKER -> trackerModel().let { it.setup ?: listOfNotNull(it.streak, it.title, listOfNotNull(it.now, it.until).joinToString(" ").ifEmpty { null }).joinToString(". ") }
     WidgetKind.HIJRI -> listOfNotNull(hijri, gregorianShort, occasionText()).joinToString(", ")
     WidgetKind.OVERVIEW -> listOfNotNull(prayerModel().let { it.setup ?: "${it.label} ${it.name}" }, reference, hijri).joinToString(", ")
-    WidgetKind.NAME -> listOfNotNull(name.transliteration, name.meaning(uiLang)).joinToString(", ")
+    WidgetKind.NAME -> listOfNotNull(name.arabic, name.meaning(uiLang)).joinToString(", ")
     WidgetKind.TASBIH -> tasbihModel(tasbih).let { "${it.transliteration}, ${it.countText} / ${it.targetText}. ${it.today}" }
 }

@@ -127,8 +127,7 @@ private fun NameCard(n: AllahName, lang: String) {
                 fontSize = if (n.arabic.length > 14) 20.sp else 28.sp, lineHeight = 48.sp, textAlign = TextAlign.Center,
                 style = TextStyle(textDirection = TextDirection.Rtl),
             )
-            Text(n.transliteration, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
-            n.meaning(lang)?.let { MeaningText(it, Modifier.padding(top = 2.dp)) }
+            n.meaning(lang)?.let { MeaningText(it, Modifier.padding(top = 2.dp), size = 14, color = MaterialTheme.colorScheme.onSurface) }
         }
     }
 }
@@ -143,13 +142,12 @@ fun NameOfTheDayCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.names_today).uppercase(), style = MaterialTheme.typography.labelMedium, color = Noor.colors.gold)
                 Spacer(Modifier.height(4.dp))
-                Text(n.transliteration, style = MaterialTheme.typography.titleMedium)
                 n.meaning(lang)?.let {
                     val urdu = it.any { ch -> ch.code in 0x0600..0x06FF }
                     Text(
-                        it, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        it, color = MaterialTheme.colorScheme.onSurface, fontWeight = if (urdu) null else androidx.compose.ui.text.font.FontWeight.SemiBold,
                         fontFamily = if (urdu) QuoteTypefaces.family(QuoteFont.NASTALIQ) else null,
-                        fontSize = 14.sp, lineHeight = if (urdu) 30.sp else 19.sp,
+                        fontSize = if (urdu) 17.sp else 16.sp, lineHeight = if (urdu) 36.sp else 22.sp,
                     )
                 }
                 Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {

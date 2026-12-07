@@ -220,8 +220,8 @@ private fun DrawScope.prayerArc(d: Dial, m: NightClock, radius: Float, width: Fl
 
 /**
  * The words in the middle. With [calligraphy] (the Islamic dial) "الله" stands above the centre and
- * the Name of Allah for this hour below it; on the other dials the Name is above the centre and its
- * transliteration below, each time with its meaning last. With the Names switched off, the current prayer and its countdown instead.
+ * the Name of Allah for this hour below it; on the other dials the Name is above the centre. Its
+ * meaning comes under it, below the centre. With the Names switched off, the current prayer and its countdown instead.
  */
 private fun DrawScope.centreText(d: Dial, m: NightClock, f: DialFonts, calligraphy: Boolean) = drawIntoCanvas { cv ->
     val canvas = cv.nativeCanvas
@@ -232,14 +232,11 @@ private fun DrawScope.centreText(d: Dial, m: NightClock, f: DialFonts, calligrap
     if (n != null) {
         // Long names (e.g. Dhul-Jalali wal-Ikram) shrink to fit inside the dial.
         val arabic = paint(d.accent(0.95f), r * (if (calligraphy) 0.17f else 0.2f), f.amiri ?: Typeface.SERIF).fit(n.arabic, r * 0.95f)
-        val latinName = n.transliteration.uppercase()
-        val latin = paint(d.ink(0.62f), r * 0.056f, f.latin, bold = true, spacing = 0.14f).fit(latinName, r * 0.9f)
         canvas.drawText(n.arabic, c.x, c.y + r * (if (calligraphy) 0.4f else -0.2f), arabic)
-        canvas.drawText(latinName, c.x, c.y + r * (if (calligraphy) 0.53f else 0.36f), latin)
         // What the Name means, in the language chosen for the lock screen (Arabic needs none).
         m.nameMeaning?.let { meaning ->
-            val words = if (m.rtl) paint(d.ink(0.74f), r * 0.07f, f.urdu ?: f.latin) else paint(d.ink(0.7f), r * 0.062f, f.latin)
-            canvas.drawText(meaning, c.x, c.y + r * (if (calligraphy) 0.635f else 0.475f) + (if (m.rtl) r * 0.02f else 0f), words.fit(meaning, r * (if (calligraphy) 0.82f else 1.0f)))
+            val words = if (m.rtl) paint(d.ink(0.78f), r * 0.08f, f.urdu ?: f.latin) else paint(d.ink(0.74f), r * 0.068f, f.latin)
+            canvas.drawText(meaning, c.x, c.y + r * (if (calligraphy) 0.54f else 0.38f) + (if (m.rtl) r * 0.03f else 0f), words.fit(meaning, r * (if (calligraphy) 0.9f else 1.0f)))
         }
     } else m.prayer?.let { p ->
         val name = paint(d.accent(0.75f), r * 0.085f, f.latin, bold = true, spacing = if (p.rtl) 0f else 0.12f)

@@ -71,7 +71,7 @@ class LockOverlayBuilder @Inject constructor(
             crown = if (s.lockNameCrown) {
                 // Same Name as the Night Clock: changes on the hour (the live wallpaper redraws each minute).
                 val n = app.noor.domain.names.AsmaUlHusna.forEpochMinute((now.toEpochSecond() + now.offset.totalSeconds) / 60)
-                ReminderOverlayRenderer.Crown(n.arabic, n.transliteration, n.meaning(lang), rtl = lang != "en")
+                ReminderOverlayRenderer.Crown(n.arabic, n.meaning(lang), rtl = lang != "en")
             } else null,
         )
     }

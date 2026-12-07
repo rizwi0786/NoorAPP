@@ -58,7 +58,7 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
     )
 
     /** [meaning] is null in Arabic (the Name itself is the meaning). */
-    data class Crown(val arabic: String, val transliteration: String, val meaning: String?, val rtl: Boolean)
+    data class Crown(val arabic: String, val meaning: String?, val rtl: Boolean)
 
     /**
      * @param background the wallpaper exactly as drawn under the overlay (used for the glass blur).
@@ -173,7 +173,7 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
     /**
      * The Name medallion, centred in the space between the system clock ([from]) and the card ([to]):
      * a soft shade that calms the pattern, an eight-point star whose points frame a glass disc, the
-     * Name in Arabic with its transliteration inside, and its meaning underneath.
+     * Name in Arabic inside, and its meaning underneath.
      */
     private fun drawCrown(c: Canvas, width: Float, from: Float, to: Float, u: Float, crown: Crown, background: android.graphics.Bitmap?, glass: Boolean) {
         val meaningH = if (crown.meaning != null) 52f * u else 0f
@@ -204,24 +204,18 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
 
         // The Name, fitted to the disc.
         val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = gold; typeface = quranFace; textSize = r * 0.56f
+            color = gold; typeface = quranFace; textSize = r * 0.62f
             setShadowLayer(8f * u, 0f, 2f * u, 0xB3000000.toInt())
         }
         val maxW = r * 1.45f
         if (namePaint.measureText(crown.arabic) > maxW) namePaint.textSize *= maxW / namePaint.measureText(crown.arabic)
         val fm = namePaint.fontMetrics
-        val nameBase = cy - (fm.ascent + fm.descent) / 2f - r * 0.06f
+        val nameBase = cy - (fm.ascent + fm.descent) / 2f
         c.drawText(crown.arabic, cx - namePaint.measureText(crown.arabic) / 2f, nameBase, namePaint)
-        val tPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xD9FFFFFF.toInt(); typeface = latinFace?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }; textSize = r * 0.12f; letterSpacing = 0.18f
-            setShadowLayer(6f * u, 0f, 1.5f * u, 0xB3000000.toInt())
-        }
-        val tr = crown.transliteration.uppercase()
-        c.drawText(tr, cx - tPaint.measureText(tr) / 2f + tPaint.letterSpacing * tPaint.textSize / 2, cy + r * 0.62f, tPaint)
 
         crown.meaning?.let { m ->
             val mp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0xF2FFFFFF.toInt(); typeface = if (crown.rtl) urduFace else latinFace; textSize = (if (crown.rtl) 30f else 28f) * u
+                color = 0xF2FFFFFF.toInt(); typeface = if (crown.rtl) urduFace else latinFace; textSize = (if (crown.rtl) 34f else 31f) * u
                 setShadowLayer(10f * u, 0f, 2f * u, 0xE6000000.toInt())
             }
             val mw = width * 0.8f

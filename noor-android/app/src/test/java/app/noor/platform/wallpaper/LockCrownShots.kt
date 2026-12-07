@@ -55,7 +55,7 @@ class LockCrownShots {
             referenceLabel = "Narrated by At-Tirmidhi · Authentic · HadeethEnc.com",
             hijri = ReminderOverlayRenderer.HijriHeader("25", "Jumada al-Akhirah", "1448 AH", rtl = false),
             prayer = sampleNightClock().prayer,
-            crown = if (crown) ReminderOverlayRenderer.Crown(n.arabic, n.transliteration, n.meaning(lang), rtl = lang != "en") else null,
+            crown = if (crown) ReminderOverlayRenderer.Crown(n.arabic, n.meaning(lang), rtl = lang != "en") else null,
         )
         ReminderOverlayRenderer(ApplicationProvider.getApplicationContext()).draw(c, w.toFloat(), h.toFloat(), overlay, bmp.copy(Bitmap.Config.ARGB_8888, false), wp)
         return bmp

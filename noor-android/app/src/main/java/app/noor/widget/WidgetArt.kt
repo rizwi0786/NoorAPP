@@ -102,7 +102,7 @@ internal data class HijriModel(
     val occasion: String?,
 )
 
-internal data class NameModel(val arabic: String, val transliteration: String, val meaning: String?, val counter: String)
+internal data class NameModel(val arabic: String, val meaning: String?, val counter: String)
 
 internal data class TasbihModel(
     val arabic: String,
@@ -482,15 +482,14 @@ internal object WidgetArt {
         c.line(m.counter, w / 2, PAD + 9f, tp(10f, MUTED, face, 600, 0.1f), maxWidth = tw)
 
         val meaning = m.meaning?.let { text ->
-            var l = block(text, tp(11.5f, MUTED, face, 500), tw, st.rtlText, 1.2f)
-            if (l.lineCount > 2) l = block(text, tp(10f, MUTED, face, 500), tw, st.rtlText, 1.15f)
+            var l = block(text, tp(12.5f, 0xE6F4F1E8.toInt(), face, 600), tw, st.rtlText, 1.2f)
+            if (l.lineCount > 2) l = block(text, tp(10.5f, 0xE6F4F1E8.toInt(), face, 600), tw, st.rtlText, 1.15f)
             l
         }
-        // From the bottom up: meaning, transliteration; the Name fills what is left, centred on its ink.
+        // The meaning sits at the bottom; the Name fills what is left, centred on its ink.
         val meaningTop = h - PAD - (meaning?.height?.toFloat() ?: 0f) + 2f
-        val translitBase = meaningTop - (if (meaning != null) 7f else 2f)
         val top = PAD + 16f
-        val bottom = translitBase - 15f
+        val bottom = meaningTop - (if (meaning != null) 8f else 2f)
         val arabic = tp(((bottom - top) * 0.62f).coerceIn(18f, 46f), GOLD, f.quran)
         val ink = android.graphics.Rect()
         fun measure() = arabic.getTextBounds(m.arabic, 0, m.arabic.length, ink)
@@ -498,7 +497,6 @@ internal object WidgetArt {
         val fit = min((tw - 8f) / ink.width().coerceAtLeast(1), (bottom - top) / ink.height().coerceAtLeast(1))
         if (fit < 1f) { arabic.textSize *= fit; measure() }
         c.line(m.arabic, w / 2, (top + bottom) / 2f - ink.exactCenterY(), arabic)
-        c.line(m.transliteration.uppercase(), w / 2, translitBase, tp(10.5f, 0xE6F4F1E8.toInt(), f.latin, 700, 0.14f), maxWidth = tw)
         meaning?.let { c.block(it, PAD, meaningTop) }
         return Result(sh.bitmap)
     }

@@ -64,7 +64,7 @@ class WidgetShots {
     private val tracker = TrackerModel("2 of 5 prayed", "12-day streak", true, cells(), now = "Maghrib", until = "Until 6:58 PM")
     private val trackerUr = TrackerModel("5 میں سے 2 ادا", "12 دن کا تسلسل", true, cells(listOf("فجر", "ظہر", "عصر", "مغرب", "عشاء")), now = "مغرب", until = "6:58 تک")
     private val hijri = HijriModel("Sat, 5 Dec", "25", "Jumada al-Akhirah", "1448 AH", 25, "Ramadan in 74 days")
-    private val name = AsmaUlHusna.all[46].let { NameModel(it.arabic, it.transliteration, it.english, "47 / 99") }
+    private val name = AsmaUlHusna.all[46].let { NameModel(it.arabic, it.english, "47 / 99") }
     private val tasbih = Tasbih.cycle[0].let { TasbihModel(it.arabic, it.transliteration, 21, it.target, "Today 153") }
     private fun overview(id: String) = item(id).let {
         OverviewModel(prayer, it.getString("en"), QuoteFont.MANROPE, false, "Qur'an · ${it.getString("surahEn")} ${it.getString("ref")}", "Tap to read today’s reminder", cells(), "2/5", "25 Jumada al-Akhirah 1448 AH", streak = "12")
@@ -89,7 +89,7 @@ class WidgetShots {
             Triple(528, 12, WidgetArt.tasbih(tasbih, 160f, 160f, scale, fonts, en)),
             Triple(12, 184, WidgetArt.tracker(tracker, 160f, 160f, scale, fonts, en)),
             Triple(184, 184, WidgetArt.prayer(prayerUr, 160f, 160f, scale, fonts, ur)),
-            Triple(356, 184, WidgetArt.name(AsmaUlHusna.all[5].let { NameModel(it.arabic, it.transliteration, it.urdu, "6 / 99") }, 160f, 160f, scale, fonts, ur)),
+            Triple(356, 184, WidgetArt.name(AsmaUlHusna.all[5].let { NameModel(it.arabic, it.urdu, "6 / 99") }, 160f, 160f, scale, fonts, ur)),
             Triple(528, 184, WidgetArt.tasbih(Tasbih.cycle[2].let { TasbihModel(it.arabic, it.transliteration, 34, it.target, "آج 264") }, 160f, 160f, scale, fonts, ur)),
         ),
     )
