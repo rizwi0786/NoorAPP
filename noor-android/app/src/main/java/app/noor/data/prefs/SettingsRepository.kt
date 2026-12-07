@@ -246,7 +246,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 showHijriDate = this[K.showHijri] ?: d.clock.showHijriDate,
                 showSeconds = this[K.showSeconds] ?: d.clock.showSeconds,
                 // A stored 0 the user never chose is the old default, not a choice: the regional default stands in.
-                hijriOffsetDays = if (this[K.hijriOffsetSet] == true) this[K.hijriOffset] ?: 0 else this[K.hijriOffset]?.takeIf { it != 0 } ?: regionalHijriOffset(),
+                hijriOffsetDays = if (this[K.hijriOffsetSet] == true) this[K.hijriOffset] ?: 0 else this[K.hijriOffset]?.takeIf { it != 0 } ?: regionalHijriOffset(location),
                 hijriCalendar = enum(K.hijriCalendar, app.noor.domain.hijri.HijriCalendar.UMM_AL_QURA),
             ),
             prayer = PrayerSettings(
@@ -429,9 +429,31 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 }
 
 /**
- * The Hijri adjustment to start from, by the phone's time zone. India, Pakistan and Bangladesh begin
- * each month by their own moon sighting, which is usually a day after Saudi Arabia's calendar, so
- * there the date starts one day back. It is only where the adjustment starts: the user can move it.
+ * The Hijri adjustment to start from, by where the user is. India, Pakistan, Bangladesh and their
+ * neighbours that sight the moon locally begin each month usually a day after Saudi Arabia's
+ * calendar, so there the date starts one day back. It is only where the adjustment starts: the user
+ * can move it.
+ *
+ * The place is the saved prayer location. Until one is saved, the phone's time zone stands in.
  */
-internal fun regionalHijriOffset(zone: String = java.util.TimeZone.getDefault().id): Int =
-    if (zone in setOf("Asia/Kolkata", "Asia/Calcutta", "Asia/Karachi", "Asia/Dhaka", "Asia/Dacca")) -1 else 0
+internal fun regionalHijriOffset(location: LocationSnapshot?, zone: String = java.util.TimeZone.getDefault().id): Int = when {
+    location != null -> if (inSouthAsia(location.latitude, location.longitude)) -1 else 0
+    zone in setOf("Asia/Kolkata", "Asia/Calcutta", "Asia/Karachi", "Asia/Dhaka", "Asia/Dacca", "Asia/Kathmandu", "Asia/Katmandu", "Asia/Colombo") -> -1
+    else -> 0
+}
+
+/**
+ * Roughly the Indian subcontinent: India, Pakistan, Bangladesh, Nepal, Bhutan and Sri Lanka. Drawn
+ * with a few straight edges, so it is right for towns and cities and only approximate at the borders
+ * (Afghanistan, Tibet and Myanmar are left out).
+ */
+internal fun inSouthAsia(lat: Double, lng: Double): Boolean {
+    if (lat < 5.8 || lat > 37.1 || lng < 60.9 || lng > 97.5) return false
+    // Afghanistan, to the north-west of Pakistan.
+    if ((lat > 29.5 && lng < 66.5) || (lat > 31.5 && lng < 69.3)) return false
+    // Tibet, north of Nepal, Bhutan and Arunachal Pradesh.
+    if (lng > 81.0 && lat > 29.5) return false
+    // East of Bangladesh only India's north-east remains; further south is Myanmar.
+    if (lng > 92.8 && (lat < 22.0 || lat > 29.5)) return false
+    return true
+}
