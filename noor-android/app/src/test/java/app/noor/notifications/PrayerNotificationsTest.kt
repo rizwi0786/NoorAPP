@@ -50,6 +50,14 @@ class PrayerNotificationsTest {
         val n = shown(PrayerNotifications.ID_PRAYER + PrayerName.ASR.ordinal)!!
         assertEquals("Asr time", n.title())
         assertEquals(NotificationChannels.PRAYER, n.channelId)
+        // Each prayer has a line of its own; opened out, the time (or the day's tally) follows it.
+        assertEquals("The afternoon is passing. Make time for Asr.", n.text())
+        assertTrue(n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString().startsWith("The afternoon is passing. Make time for Asr.\nCalculated time: "))
+        PrayerNotifications.post(context, PrayerName.MAGHRIB, System.currentTimeMillis(), date, detail = "Until 6:58 PM · 3 of 5 prayed · 12-day streak", fasting = true)
+        val maghrib = shown(PrayerNotifications.ID_PRAYER + PrayerName.MAGHRIB.ordinal)!!
+        assertEquals("It is time to open your fast, and then to pray Maghrib.", maghrib.text())
+        assertEquals("It is time to open your fast, and then to pray Maghrib.\nUntil 6:58 PM · 3 of 5 prayed · 12-day streak", maghrib.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString())
+        assertEquals(PrayerName.entries.size, PrayerName.entries.map { PrayerNotifications.message(context, it) }.toSet().size)
 
         val open = shadowOf(n.contentIntent)
         assertTrue(open.isActivityIntent)
@@ -84,7 +92,7 @@ class PrayerNotificationsTest {
         PrayerNotifications.postStreak(context, nudge(12, PrayerName.ISHA), endsIn = 60_000)
         var n = shown(PrayerNotifications.ID_STREAK)!!
         assertEquals("Isha is still open", n.title())
-        assertEquals("12-day streak · Mark them before Fajr to keep it", n.text())
+        assertEquals("12-day streak. Keep it going: mark them before Fajr", n.text())
         assertEquals(NotificationChannels.STREAK, n.channelId)
         assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel(NotificationChannels.STREAK).importance)
         assertEquals(60_000, n.timeoutAfter)
@@ -99,7 +107,7 @@ class PrayerNotificationsTest {
         PrayerNotifications.postStreak(context, nudge(0, PrayerName.ASR))
         n = shown(PrayerNotifications.ID_STREAK)!!
         assertEquals("Asr is not marked yet", n.title())
-        assertEquals("Mark all five to start a streak", n.text())
+        assertEquals("Mark all five today and your streak begins", n.text())
         assertEquals(1, n.actions.size)
 
         // Several: no single button; the tap opens the tracker.

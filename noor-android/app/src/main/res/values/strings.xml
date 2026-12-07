@@ -579,6 +579,14 @@
     <string name="occasion_in_many">%1$s in %2$d days</string>
     <string name="occasion_in_hundred">%1$s in %2$d days</string>
     <string name="home_notify_desc">An alert at each prayer’s time, with a “Prayed” button to tick it</string>
+    <string name="notif_msg_fajr">Begin your day with Fajr.</string>
+    <string name="notif_msg_fajr_fast">Suhoor has ended and the fast has begun. Begin it with Fajr.</string>
+    <string name="notif_msg_sunrise">The sun is rising. Fajr’s time has ended.</string>
+    <string name="notif_msg_dhuhr">Step away from the day for a few minutes. Dhuhr is in.</string>
+    <string name="notif_msg_asr">The afternoon is passing. Make time for Asr.</string>
+    <string name="notif_msg_maghrib">The sun has set. Maghrib’s time is short, so pray it early.</string>
+    <string name="notif_msg_maghrib_fast">It is time to open your fast, and then to pray Maghrib.</string>
+    <string name="notif_msg_isha">Close your day with Isha before you rest.</string>
     <string name="notif_prayed">Prayed</string>
     <string name="channel_streak">Streak reminder</string>
     <string name="channel_streak_desc">A quiet evening reminder while a prayer is not marked yet</string>
@@ -587,8 +595,8 @@
     <string name="streak_nudge_one">%1$s is not marked yet</string>
     <string name="streak_nudge_two">2 prayers are not marked yet</string>
     <string name="streak_nudge_few">%1$d prayers are not marked yet</string>
-    <string name="streak_nudge_keep">%1$s · Mark them before Fajr to keep it</string>
-    <string name="streak_nudge_start">Mark all five to start a streak</string>
+    <string name="streak_nudge_keep">%1$s. Keep it going: mark them before Fajr</string>
+    <string name="streak_nudge_start">Mark all five today and your streak begins</string>
     <string name="backup_note">If Google backup is on for this phone, your prayer ticks, streak and tasbih count are saved in your own Google account and come back when you reinstall the app or move to a new phone. NOOR itself never receives them.</string>
     <string name="tracker_hint">Tap a prayer once you have prayed it</string>
     <string name="tracker_yesterday">Until Fajr this is still yesterday’s list</string>

@@ -579,6 +579,14 @@
     <string name="occasion_in_many">%1$s میں %2$d دن باقی</string>
     <string name="occasion_in_hundred">%1$s میں %2$d دن باقی</string>
     <string name="home_notify_desc">ہر نماز کے وقت اطلاع، ساتھ «پڑھ لی» کا بٹن جس سے وہ نشان زد ہو جائے</string>
+    <string name="notif_msg_fajr">اپنے دن کا آغاز فجر سے کریں۔</string>
+    <string name="notif_msg_fajr_fast">سحری ختم ہوئی اور روزہ شروع ہو گیا۔ اس کا آغاز فجر سے کریں۔</string>
+    <string name="notif_msg_sunrise">سورج طلوع ہو رہا ہے۔ فجر کا وقت ختم ہو گیا۔</string>
+    <string name="notif_msg_dhuhr">چند منٹ کے لیے کام روکیں، ظہر کا وقت ہو گیا ہے۔</string>
+    <string name="notif_msg_asr">دن ڈھل رہا ہے، عصر کے لیے وقت نکالیں۔</string>
+    <string name="notif_msg_maghrib">سورج غروب ہو گیا۔ مغرب کا وقت مختصر ہے، جلد ادا کریں۔</string>
+    <string name="notif_msg_maghrib_fast">افطار کا وقت ہو گیا، پھر مغرب ادا کریں۔</string>
+    <string name="notif_msg_isha">آرام سے پہلے اپنے دن کا اختتام عشاء پر کریں۔</string>
     <string name="notif_prayed">پڑھ لی</string>
     <string name="channel_streak">تسلسل کی یاد دہانی</string>
     <string name="channel_streak_desc">شام کی خاموش یاد دہانی، جب تک کوئی نماز نشان زد نہ ہوئی ہو</string>
@@ -587,8 +595,8 @@
     <string name="streak_nudge_one">%1$s ابھی نشان زد نہیں ہوئی</string>
     <string name="streak_nudge_two">2 نمازیں ابھی نشان زد نہیں ہوئیں</string>
     <string name="streak_nudge_few">%1$d نمازیں ابھی نشان زد نہیں ہوئیں</string>
-    <string name="streak_nudge_keep">%1$s · برقرار رکھنے کے لیے فجر سے پہلے نشان زد کریں</string>
-    <string name="streak_nudge_start">تسلسل شروع کرنے کے لیے پانچوں نمازیں نشان زد کریں</string>
+    <string name="streak_nudge_keep">%1$s۔ اسے جاری رکھیں: فجر سے پہلے نشان زد کریں</string>
+    <string name="streak_nudge_start">آج پانچوں نمازیں نشان زد کریں، آپ کا تسلسل شروع ہو جائے گا</string>
     <string name="backup_note">اگر اس فون پر Google بیک اپ آن ہے تو آپ کی نمازوں کے نشان، تسلسل اور تسبیح کی گنتی آپ کے اپنے Google اکاؤنٹ میں محفوظ رہتی ہے، اور ایپ دوبارہ انسٹال کرنے یا نیا فون لینے پر واپس آ جاتی ہے۔ یہ معلومات خود نور تک کبھی نہیں پہنچتیں۔</string>
     <string name="tracker_hint">نماز ادا کر کے اس پر ٹچ کریں</string>
     <string name="tracker_yesterday">فجر تک یہ کل ہی کی فہرست ہے</string>

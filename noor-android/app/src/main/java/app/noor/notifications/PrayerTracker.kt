@@ -83,3 +83,37 @@ object StreakReminder {
         PrayerNotifications.postStreak(context, nudge, endsIn = fajr?.let { Duration.between(now, it).toMillis() }?.takeIf { it > 0 })
     }
 }
+
+/** What a prayer's alert adds under its line. */
+class AlertInfo(val detail: String?, val fasting: Boolean)
+
+object PrayerAlert {
+    /**
+     * For the alert of [prayer] at [at]: "Until 5:24 PM · 2 of 5 prayed · 12-day streak" (each part
+     * only when it is known; the streak only when there is one), and whether Ramadan mode is on.
+     */
+    suspend fun info(context: Context, prayer: PrayerName, at: Long): AlertInfo {
+        val d = context.tracker()
+        val s = d.settings().current()
+        val now = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
+        val date = now.toLocalDate()
+        val hijri = app.noor.data.hijri.HijriDates.resolve(date, s.clock.hijriCalendar, s.clock.hijriOffsetDays)
+        val fasting = s.prayer.ramadanMode.active(hijri.month)
+        val today = d.prayers().schedule(date) ?: return AlertInfo(null, fasting)
+        val tomorrow = d.prayers().schedule(date.plusDays(1))
+        val yesterday = d.prayers().schedule(date.minusDays(1))
+        val parts = mutableListOf<String>()
+        // A few seconds past the start, so the prayer that has just begun is the ongoing one.
+        val current = app.noor.domain.prayer.PrayerTimeCalculator.currentPrayer(today, tomorrow, now.toInstant().plusSeconds(5), yesterday)
+        if (current != null && current.name == prayer && !current.upcoming) {
+            val end = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).format(current.end)
+            parts += context.getString(app.noor.R.string.widget_until, end)
+        }
+        if (prayer.isPrayer) {
+            val day = PrayerStreak.day(now.plusSeconds(5), today, yesterday, d.prayerLog().current())
+            parts += context.getString(app.noor.R.string.widget_tracker_title, day.done)
+            if (day.streak > 0) parts += context.getString(app.noor.R.string.widget_streak, day.streak)
+        }
+        return AlertInfo(parts.joinToString(" · ").ifEmpty { null }, fasting)
+    }
+}

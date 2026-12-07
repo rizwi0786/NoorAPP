@@ -191,8 +191,24 @@ object PrayerNotifications {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    /** "Asr time", with a "Prayed" button when [date] (the day that prayer belongs to) is known. */
-    fun post(context: Context, prayer: PrayerName, at: Long, date: LocalDate? = null, test: Boolean = false) {
+    /** One line of encouragement for each prayer; in Ramadan mode Fajr and Maghrib speak of the fast. */
+    internal fun message(context: Context, prayer: PrayerName, fasting: Boolean = false): String = context.getString(
+        when (prayer) {
+            PrayerName.FAJR -> if (fasting) R.string.notif_msg_fajr_fast else R.string.notif_msg_fajr
+            PrayerName.SUNRISE -> R.string.notif_msg_sunrise
+            PrayerName.DHUHR -> R.string.notif_msg_dhuhr
+            PrayerName.ASR -> R.string.notif_msg_asr
+            PrayerName.MAGHRIB -> if (fasting) R.string.notif_msg_maghrib_fast else R.string.notif_msg_maghrib
+            PrayerName.ISHA -> R.string.notif_msg_isha
+        },
+    )
+
+    /**
+     * "Asr time", a line for that prayer, and under it [detail] (how long its time lasts, the day's
+     * tally and the streak) or, when that is not known, the time itself. It has a "Prayed" button
+     * when [date] (the day that prayer belongs to) is known.
+     */
+    fun post(context: Context, prayer: PrayerName, at: Long, date: LocalDate? = null, test: Boolean = false, detail: String? = null, fasting: Boolean = false) {
         NotificationChannels.ensure(context)
         if (!NotificationChannels.canPost(context)) return
         val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
@@ -200,7 +216,8 @@ object PrayerNotifications {
         val b = NotificationCompat.Builder(context, NotificationChannels.PRAYER)
             .setSmallIcon(R.drawable.ic_noor_notification)
             .setContentTitle(title)
-            .setContentText(context.getString(R.string.notif_prayer_body, time))
+            .setContentText(message(context, prayer, fasting))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message(context, prayer, fasting) + "\n" + (detail ?: context.getString(R.string.notif_prayer_body, time))))
             .setContentIntent(openPrayer(context))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -265,8 +282,15 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             PrayerReminderScheduler.ACTION -> {
                 val at = intent.getLongExtra(PrayerReminderScheduler.EXTRA_AT, System.currentTimeMillis())
                 // An alarm armed by an older version carries no day: the day of the prayer's time then.
-                if (prayer != null) PrayerNotifications.post(context, prayer, at, date ?: Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate())
-                async { scheduler.scheduleNext() }
+                val day = date ?: Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
+                async {
+                    if (prayer != null) {
+                        // What the alert says under its line; without it (no location, an error) the plain time.
+                        val info = runCatching { PrayerAlert.info(app, prayer, at) }.getOrNull()
+                        PrayerNotifications.post(app, prayer, at, day, detail = info?.detail, fasting = info?.fasting == true)
+                    }
+                    scheduler.scheduleNext()
+                }
             }
             PrayerReminderScheduler.ACTION_NUDGE -> async {
                 runCatching { StreakReminder.fire(app) }

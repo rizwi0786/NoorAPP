@@ -579,6 +579,14 @@
     <string name="occasion_in_many">%1$s بعد %2$d يومًا</string>
     <string name="occasion_in_hundred">%1$s بعد %2$d يوم</string>
     <string name="home_notify_desc">تنبيه عند دخول وقت كل صلاة، مع زر «صلّيت» لتسجيلها</string>
+    <string name="notif_msg_fajr">ابدأ يومك بصلاة الفجر.</string>
+    <string name="notif_msg_fajr_fast">انتهى السحور وبدأ الصيام. ابدأه بصلاة الفجر.</string>
+    <string name="notif_msg_sunrise">الشمس تشرق. انتهى وقت الفجر.</string>
+    <string name="notif_msg_dhuhr">توقّف عن مشاغل يومك دقائق، فقد دخل وقت الظهر.</string>
+    <string name="notif_msg_asr">النهار يمضي، فاجعل لصلاة العصر وقتًا.</string>
+    <string name="notif_msg_maghrib">غربت الشمس. وقت المغرب قصير فبادر بها.</string>
+    <string name="notif_msg_maghrib_fast">حان وقت الإفطار، ثم صلاة المغرب.</string>
+    <string name="notif_msg_isha">اختم يومك بصلاة العشاء قبل أن تنام.</string>
     <string name="notif_prayed">صلّيت</string>
     <string name="channel_streak">تذكير المواظبة</string>
     <string name="channel_streak_desc">تذكير مسائي هادئ ما دامت هناك صلاة لم تُسجَّل</string>
@@ -587,8 +595,8 @@
     <string name="streak_nudge_one">صلاة %1$s لم تُسجَّل بعد</string>
     <string name="streak_nudge_two">صلاتان لم تُسجَّلا بعد</string>
     <string name="streak_nudge_few">%1$d صلوات لم تُسجَّل بعد</string>
-    <string name="streak_nudge_keep">%1$s · سجّلها قبل الفجر لتحافظ عليها</string>
-    <string name="streak_nudge_start">سجّل الصلوات الخمس لتبدأ مواظبتك</string>
+    <string name="streak_nudge_keep">%1$s. واصلها: سجّلها قبل الفجر</string>
+    <string name="streak_nudge_start">سجّل الصلوات الخمس اليوم لتبدأ مواظبتك</string>
     <string name="backup_note">إذا كان النسخ الاحتياطي من Google مفعّلًا على هذا الهاتف، تُحفظ علامات صلواتك ومواظبتك وعدد تسبيحك في حسابك أنت على Google، وتعود عند إعادة تثبيت التطبيق أو الانتقال إلى هاتف جديد. ولا تصل هذه البيانات إلى نور نفسه أبدًا.</string>
     <string name="tracker_hint">اضغط على الصلاة بعد أدائها</string>
     <string name="tracker_yesterday">حتى الفجر هذه ما زالت قائمة الأمس</string>
