@@ -118,7 +118,7 @@ fun NamesScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun NameCard(n: AllahName, lang: String) {
+internal fun NameCard(n: AllahName, lang: String) {
     GlassCard(Modifier.fillMaxWidth().heightIn(min = 150.dp), contentPadding = PaddingValues(12.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(app.noor.domain.model.Numerals.apply(n.number.toString(), app.noor.domain.model.ClockNumerals.LOCALE, lang), style = MaterialTheme.typography.labelSmall, color = Noor.colors.gold.copy(alpha = 0.7f))
