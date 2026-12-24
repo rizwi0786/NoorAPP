@@ -33,17 +33,26 @@ data class GalleryUiState(
     val filter: GalleryFilter = GalleryFilter(),
     val items: List<Pair<Wallpaper, Boolean>> = emptyList(),
     val destinations: Map<WallpaperDestination, DestinationPreference> = emptyMap(),
-)
+    /** NOOR's live wallpaper is on the home screen: it shows the lock screen's design unless one was chosen for home. */
+    val liveOnHome: Boolean = false,
+) {
+    /** What NOOR shows on the home screen, or null when the home screen is not NOOR's. */
+    val homeId: String?
+        get() = destinations[WallpaperDestination.HOME]?.selectedWallpaperId
+            ?: destinations[WallpaperDestination.LOCK]?.selectedWallpaperId.takeIf { liveOnHome }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class WallpaperGalleryViewModel @Inject constructor(private val repo: WallpaperRepositoryImpl) : ViewModel() {
     private val filter = MutableStateFlow(GalleryFilter())
+    private val liveOnHome = MutableStateFlow(false)
     val state: StateFlow<GalleryUiState> = combine(
         filter,
         filter.flatMapLatest { f -> repo.observeCatalog(f.category, f.amoledOnly, f.favourites) },
         repo.observeDestinationPreferences(),
-    ) { f, items, d -> GalleryUiState(f, items, d) }
+        liveOnHome,
+    ) { f, items, d, live -> GalleryUiState(f, items, d, live) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GalleryUiState())
 
     fun setCategory(c: WallpaperCategory?) { filter.value = filter.value.copy(category = c, favourites = false) }
@@ -51,6 +60,17 @@ class WallpaperGalleryViewModel @Inject constructor(private val repo: WallpaperR
     fun toggleFavourite(id: String, fav: Boolean) = viewModelScope.launch { repo.setFavourite(id, fav) }
     fun byId(id: String?) = id?.let { repo.byId(it) }
     suspend fun addPhoto(context: android.content.Context, uri: android.net.Uri) = repo.addPhoto(context, uri)
+    fun deletePhoto(id: String) = repo.deletePhoto(id)
+
+    /** Asks Android what is on the home screen now: it can change outside the app. */
+    fun refresh() { liveOnHome.value = repo.isLiveOnHome() }
+
+    /** Takes NOOR off the home screen; [done] hears whether the phone allowed it. */
+    fun removeFromHome(done: (Boolean) -> Unit) = viewModelScope.launch {
+        val ok = runCatching { repo.removeFromHome() }.getOrDefault(false)
+        refresh()
+        done(ok)
+    }
 }
 
 sealed interface ApplyState {

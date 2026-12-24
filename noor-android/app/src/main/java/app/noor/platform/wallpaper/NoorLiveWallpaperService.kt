@@ -186,17 +186,20 @@ class NoorLiveWallpaperService : WallpaperService() {
 
         private fun onLockSurface(): Boolean {
             if (isPreview) return true
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                wallpaperFlags == WallpaperManager.FLAG_LOCK
-            ) return true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                if (wallpaperFlags == WallpaperManager.FLAG_LOCK) return true
+                // An engine for the home screen alone never shows the lock screen.
+                if (wallpaperFlags == WallpaperManager.FLAG_SYSTEM) return false
+            }
             return lockPending || keyguard.isKeyguardLocked
         }
 
         private suspend fun drawFrame() {
             if (width <= 0 || height <= 0) return
-            val wallpaper = selectedWallpaper()
+            val lock = onLockSurface()
+            val wallpaper = selectedWallpaper(lock)
             val baseBitmap = withContext(Dispatchers.Default) { ensureBase(wallpaper) }
-            val overlay = if (onLockSurface()) overlays.build(live = true) else null
+            val overlay = if (lock) overlays.build(live = true) else null
             val holder = surfaceHolder
             val canvas: Canvas = (runCatching { holder.lockHardwareCanvas() }.getOrNull() ?: holder.lockCanvas()) ?: return
             try {
@@ -207,9 +210,11 @@ class NoorLiveWallpaperService : WallpaperService() {
             }
         }
 
-        private suspend fun selectedWallpaper(): Wallpaper {
-            val id = wallpapers.observeDestinationPreferences().first()[WallpaperDestination.LOCK]?.selectedWallpaperId
-                ?: settings.current().previewWallpaperId
+        /** The lock screen's design; on the home screen, the home's own when one was chosen for it. */
+        private suspend fun selectedWallpaper(lock: Boolean): Wallpaper {
+            val prefs = wallpapers.observeDestinationPreferences().first()
+            val home = prefs[WallpaperDestination.HOME]?.takeIf { !lock && it.lastAppliedAt != null }?.selectedWallpaperId
+            val id = home ?: prefs[WallpaperDestination.LOCK]?.selectedWallpaperId ?: settings.current().previewWallpaperId
             return id?.let { WallpaperCatalog.byId(it) } ?: WallpaperCatalog.all.first()
         }
 

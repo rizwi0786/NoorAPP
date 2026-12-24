@@ -465,6 +465,16 @@
     <string name="pat_photo">صورتك</string>
     <string name="wp_add_photo">إضافة صورة</string>
     <string name="wp_add_photo_hint">من معرض الصور</string>
+    <string name="wp_delete_title">إزالة هذه الصورة؟</string>
+    <string name="wp_delete_body">تُزال من نور فقط، وتبقى الصورة في معرضك.</string>
+    <string name="home_remove">إزالة</string>
+    <string name="home_remove_title">إزالة نور من الشاشة الرئيسية؟</string>
+    <string name="home_remove_body">تعود الشاشة الرئيسية إلى خلفية الهاتف الافتراضية. لا يسمح أندرويد للتطبيقات بقراءة خلفيتك السابقة، فلا يستطيع نور إعادتها بعينها. يمكنك اختيارها من جديد من خلفيات الهاتف.</string>
+    <string name="home_remove_live">شاشة القفل الحيّة خلفية واحدة للشاشتين. إزالتها من الشاشة الرئيسية تجعل شاشة القفل خلفية ثابتة من نور. يمكنك تفعيل الحيّة لاحقًا.</string>
+    <string name="home_remove_done">تم. تعرض الشاشة الرئيسية الآن خلفية الهاتف الافتراضية.</string>
+    <string name="home_remove_failed">لم يسمح هاتفك بذلك. غيّر خلفية الشاشة الرئيسية من خلفيات الهاتف.</string>
+    <string name="home_choose">اختر خلفية</string>
+    <string name="action_close">إغلاق</string>
     <string name="wp_delete_photo">إزالة الصورة</string>
     <string name="wp_license_photo">صورتك (استخدام شخصي)</string>
     <string name="lock_now">الآن</string>

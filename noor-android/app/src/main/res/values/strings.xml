@@ -465,6 +465,16 @@
     <string name="pat_photo">Your photo</string>
     <string name="wp_add_photo">Add photo</string>
     <string name="wp_add_photo_hint">From your gallery</string>
+    <string name="wp_delete_title">Remove this photo?</string>
+    <string name="wp_delete_body">It is removed from NOOR only. The picture stays in your gallery.</string>
+    <string name="home_remove">Remove</string>
+    <string name="home_remove_title">Remove NOOR from the home screen?</string>
+    <string name="home_remove_body">The home screen goes back to your phone’s default wallpaper. Android does not let apps read the wallpaper you had before, so NOOR cannot bring that exact picture back. You can choose it again from your phone’s wallpapers.</string>
+    <string name="home_remove_live">The Live lock screen is one wallpaper for both screens. Removing it from the home screen changes the lock screen to a still NOOR wallpaper. You can switch Live on again later.</string>
+    <string name="home_remove_done">Done. The home screen now shows your phone’s default wallpaper.</string>
+    <string name="home_remove_failed">Your phone did not allow this. Change the home wallpaper from the phone’s own wallpapers.</string>
+    <string name="home_choose">Choose a wallpaper</string>
+    <string name="action_close">Close</string>
     <string name="wp_delete_photo">Remove photo</string>
     <string name="wp_license_photo">Your photo (personal use)</string>
     <string name="lock_now">Now</string>

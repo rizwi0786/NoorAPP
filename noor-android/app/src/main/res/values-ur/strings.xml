@@ -465,6 +465,16 @@
     <string name="pat_photo">آپ کی تصویر</string>
     <string name="wp_add_photo">تصویر شامل کریں</string>
     <string name="wp_add_photo_hint">اپنی گیلری سے</string>
+    <string name="wp_delete_title">یہ تصویر ہٹائیں؟</string>
+    <string name="wp_delete_body">یہ صرف نور سے ہٹے گی۔ تصویر آپ کی گیلری میں رہے گی۔</string>
+    <string name="home_remove">ہٹائیں</string>
+    <string name="home_remove_title">ہوم اسکرین سے نور ہٹائیں؟</string>
+    <string name="home_remove_body">ہوم اسکرین پر فون کا اپنا وال پیپر واپس آ جائے گا۔ اینڈرائیڈ ایپس کو آپ کا پچھلا وال پیپر پڑھنے نہیں دیتا، اس لیے نور وہی تصویر واپس نہیں لا سکتا۔ آپ اسے فون کے وال پیپرز سے دوبارہ چن سکتے ہیں۔</string>
+    <string name="home_remove_live">لائیو لاک اسکرین دونوں اسکرینوں کے لیے ایک ہی وال پیپر ہے۔ اسے ہوم اسکرین سے ہٹانے پر لاک اسکرین نور کا ساکن وال پیپر بن جائے گی۔ آپ بعد میں لائیو دوبارہ چالو کر سکتے ہیں۔</string>
+    <string name="home_remove_done">ہو گیا۔ ہوم اسکرین پر اب فون کا اپنا وال پیپر ہے۔</string>
+    <string name="home_remove_failed">آپ کے فون نے اس کی اجازت نہیں دی۔ ہوم وال پیپر فون کے اپنے وال پیپرز سے بدلیں۔</string>
+    <string name="home_choose">وال پیپر چنیں</string>
+    <string name="action_close">بند کریں</string>
     <string name="wp_delete_photo">تصویر ہٹائیں</string>
     <string name="wp_license_photo">آپ کی تصویر (ذاتی استعمال)</string>
     <string name="lock_now">ابھی جاری</string>

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.foundation.clickable
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Home
@@ -79,6 +80,59 @@ fun WallpaperGalleryScreen(onOpen: (String) -> Unit, onOpenRotation: () -> Unit,
         if (uri != null) scope.launch { vm.addPhoto(context, uri)?.let { onOpen(it.id) } }
     }
 
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { vm.refresh(); onPauseOrDispose { } }
+    var deleting by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    // null: closed. Otherwise the step the "remove from home" dialog is at.
+    var removing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<RemoveStep?>(null) }
+    deleting?.let { id ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleting = null },
+            icon = { Icon(Icons.Rounded.Delete, null) },
+            title = { Text(stringResource(R.string.wp_delete_title)) },
+            text = { Text(stringResource(R.string.wp_delete_body)) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { vm.deletePhoto(id); deleting = null }) { Text(stringResource(R.string.wp_delete_photo)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+    removing?.let { step ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { if (step != RemoveStep.WORKING) removing = null },
+            icon = { Icon(Icons.Rounded.Home, null) },
+            title = { Text(stringResource(R.string.home_remove_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    when (step) {
+                        RemoveStep.ASK, RemoveStep.WORKING -> {
+                            Text(stringResource(R.string.home_remove_body))
+                            if (state.liveOnHome) Text(stringResource(R.string.home_remove_live), color = Noor.colors.warning)
+                        }
+                        RemoveStep.DONE -> Text(stringResource(R.string.home_remove_done))
+                        RemoveStep.FAILED -> Text(stringResource(R.string.home_remove_failed))
+                    }
+                }
+            },
+            confirmButton = {
+                when (step) {
+                    RemoveStep.ASK -> androidx.compose.material3.TextButton(onClick = {
+                        removing = RemoveStep.WORKING
+                        vm.removeFromHome { ok -> removing = if (ok) RemoveStep.DONE else RemoveStep.FAILED }
+                    }) { Text(stringResource(R.string.home_remove)) }
+                    RemoveStep.WORKING -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                    // The phone's own wallpaper chooser: the way back to a picture of the user's own.
+                    else -> androidx.compose.material3.TextButton(onClick = {
+                        removing = null
+                        runCatching { context.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null)) }
+                    }) { Text(stringResource(R.string.home_choose)) }
+                }
+            },
+            dismissButton = {
+                if (step != RemoveStep.WORKING) androidx.compose.material3.TextButton(onClick = { removing = null }) {
+                    Text(stringResource(if (step == RemoveStep.ASK) R.string.action_cancel else R.string.action_close))
+                }
+            },
+        )
+    }
+
     var showAuto by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     if (showAuto) WallpaperAutoChangeSheet(onDismiss = { showAuto = false }, onMoreOptions = onOpenRotation)
 
@@ -102,8 +156,10 @@ fun WallpaperGalleryScreen(onOpen: (String) -> Unit, onOpenRotation: () -> Unit,
         item(span = { GridItemSpan(maxLineSpan) }) {
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    CurrentSelection(Icons.Rounded.Lock, stringResource(R.string.dest_lock), vm.byId(state.destinations[WallpaperDestination.LOCK]?.selectedWallpaperId), Modifier.weight(1f), onOpen)
-                    CurrentSelection(Icons.Rounded.Home, stringResource(R.string.dest_home), vm.byId(state.destinations[WallpaperDestination.HOME]?.selectedWallpaperId), Modifier.weight(1f), onOpen)
+                    CurrentSelection(Icons.Rounded.Lock, stringResource(R.string.dest_lock), vm.byId(state.destinations[WallpaperDestination.LOCK]?.selectedWallpaperId), Modifier.weight(1f))
+                    // The home screen counts as NOOR's when NOOR set it, or when the live wallpaper covers it.
+                    val homeIsNoor = state.destinations[WallpaperDestination.HOME]?.lastAppliedAt != null || state.liveOnHome
+                    CurrentSelection(Icons.Rounded.Home, stringResource(R.string.dest_home), vm.byId(state.homeId), Modifier.weight(1f), onRemove = if (homeIsNoor) ({ removing = RemoveStep.ASK }) else null)
                 }
             }
         }
@@ -147,14 +203,19 @@ fun WallpaperGalleryScreen(onOpen: (String) -> Unit, onOpenRotation: () -> Unit,
         }
         items(state.items, key = { it.first.id }) { (w, fav) ->
             val isLock = state.destinations[WallpaperDestination.LOCK]?.selectedWallpaperId == w.id
-            val isHome = state.destinations[WallpaperDestination.HOME]?.selectedWallpaperId == w.id
-            WallpaperTile(w, fav, isLock, isHome, onClick = { onOpen(w.id) }, onFavourite = { vm.toggleFavourite(w.id, !fav) })
+            val isHome = state.homeId == w.id
+            WallpaperTile(
+                w, fav, isLock, isHome, onClick = { onOpen(w.id) }, onFavourite = { vm.toggleFavourite(w.id, !fav) },
+                onDelete = if (w.pattern == app.noor.domain.model.PatternKind.PHOTO) ({ deleting = w.id }) else null,
+            )
         }
     }
 }
 
+private enum class RemoveStep { ASK, WORKING, DONE, FAILED }
+
 @Composable
-private fun CurrentSelection(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, w: Wallpaper?, modifier: Modifier, onOpen: (String) -> Unit) {
+private fun CurrentSelection(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, w: Wallpaper?, modifier: Modifier, onRemove: (() -> Unit)? = null) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(44.dp).aspectRatio(9f / 19.5f).clip(RoundedCornerShape(10.dp)).border(1.dp, Noor.colors.cardBorder, RoundedCornerShape(10.dp))) {
             if (w != null) WallpaperImage(w, Modifier.fillMaxSize())
@@ -167,12 +228,20 @@ private fun CurrentSelection(icon: androidx.compose.ui.graphics.vector.ImageVect
                 Text(label, style = MaterialTheme.typography.labelMedium, color = Noor.colors.gold)
             }
             Text(w?.let { wallpaperName(it) } ?: stringResource(R.string.dest_not_set), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (onRemove != null) {
+                Text(
+                    stringResource(R.string.home_remove),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(8.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onRemove).padding(vertical = 6.dp).padding(end = 10.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun WallpaperTile(w: Wallpaper, favourite: Boolean, isLock: Boolean, isHome: Boolean, onClick: () -> Unit, onFavourite: () -> Unit) {
+private fun WallpaperTile(w: Wallpaper, favourite: Boolean, isLock: Boolean, isHome: Boolean, onClick: () -> Unit, onFavourite: () -> Unit, onDelete: (() -> Unit)? = null) {
     val name = wallpaperName(w)
     Column {
         Box(
@@ -193,6 +262,13 @@ private fun WallpaperTile(w: Wallpaper, favourite: Boolean, isLock: Boolean, isH
                         tint = if (favourite) Noor.colors.gold else Color.White,
                         modifier = Modifier.size(17.dp),
                     )
+                }
+            }
+            if (onDelete != null) {
+                IconButton(onClick = onDelete, modifier = Modifier.align(Alignment.TopStart)) {
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Delete, stringResource(R.string.wp_delete_photo), tint = Color.White, modifier = Modifier.size(17.dp))
+                    }
                 }
             }
             Row(Modifier.align(Alignment.BottomStart).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

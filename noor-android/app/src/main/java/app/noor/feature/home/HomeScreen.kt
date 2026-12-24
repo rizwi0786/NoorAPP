@@ -139,8 +139,12 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val lock = wallpapers.observeDestinationPreferences().first()[WallpaperDestination.LOCK]
             staticLock.value = lock?.lastAppliedAt != null && !wallpapers.isLiveOnLock()
+            liveOnHome.value = wallpapers.isLiveOnHome()
         }
     }
+
+    /** NOOR's live wallpaper covers the home screen too, showing the lock screen's design there. */
+    val liveOnHome = kotlinx.coroutines.flow.MutableStateFlow(false)
     val showLiveBanner: StateFlow<Boolean> = staticLock
 
     suspend fun liveIntent(): android.content.Intent {
@@ -280,10 +284,13 @@ fun HomeScreen(
 
         // Hero: the lock screen as it is now, with everything that changes it right beside it.
         item {
-            LockScreenCard(state.lockWallpaper, state.homeWallpaper, onOpenPreview, onOpenClock, onOpenWallpapers, onOpenAod) {
+            val liveOnHome by vm.liveOnHome.collectAsStateWithLifecycle()
+            // With large text the shortcuts need the room more than the preview does.
+            val previewWidth = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 104.dp else 132.dp
+            LockScreenCard(state.lockWallpaper, state.homeWallpaper ?: state.lockWallpaper.takeIf { liveOnHome }, onOpenPreview, onOpenClock, onOpenWallpapers, onOpenAod) {
                 state.previewWallpaper?.let { pw ->
                     app.noor.ui.components.RealLockScreen(
-                        pw, Modifier.width(132.dp),
+                        pw, Modifier.width(previewWidth),
                         refreshKey = listOf(state.settings, state.active?.content?.id),
                     )
                 }

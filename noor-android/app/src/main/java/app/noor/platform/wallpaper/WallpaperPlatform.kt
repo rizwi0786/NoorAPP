@@ -32,6 +32,10 @@ interface WallpaperPlatformDataSource {
     suspend fun systemPickerIntent(bitmap: Bitmap): Intent?
     /** True when NOOR's live wallpaper is what the lock screen currently shows. */
     fun isNoorLiveOnLock(): Boolean
+    /** True when NOOR's live wallpaper is what the home screen currently shows. */
+    fun isNoorLiveOnHome(): Boolean
+    /** Puts the phone's own default wallpaper back on the home screen. False when the phone refuses. */
+    suspend fun clearHome(): Boolean
     /** Opens Android's live-wallpaper preview for NOOR (the user picks lock/home there). */
     fun liveWallpaperIntent(): Intent
 }
@@ -117,6 +121,14 @@ class AndroidWallpaperPlatform @Inject constructor(
             isNoor(manager.wallpaperInfo) && manager.getWallpaperId(WallpaperManager.FLAG_LOCK) < 0
         }
     }.getOrDefault(false)
+
+    override fun isNoorLiveOnHome(): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) isNoor(manager.getWallpaperInfo(WallpaperManager.FLAG_SYSTEM)) else isNoor(manager.wallpaperInfo)
+    }.getOrDefault(false)
+
+    override suspend fun clearHome(): Boolean = withContext(Dispatchers.IO) {
+        runCatching { manager.clear(WallpaperManager.FLAG_SYSTEM); true }.getOrDefault(false)
+    }
 
     override fun liveWallpaperIntent(): Intent =
         Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
