@@ -223,6 +223,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.section_lockscreen))
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
                 SettingSwitchRow(stringResource(R.string.lock_overlay), s.lockReminderOverlay, { vm.setLockOverlay(it) }, icon = Icons.Rounded.LockClock, subtitle = stringResource(R.string.lock_overlay_desc))
+                SettingSwitchRow(stringResource(R.string.home_overlay), s.homeOverlay, { vm.setHomeOverlay(it) }, icon = Icons.Rounded.Home, subtitle = stringResource(R.string.home_overlay_desc))
                 SettingNavRow(stringResource(R.string.qa_preview), subtitle = stringResource(R.string.preview_summary), icon = Icons.Rounded.PhoneAndroid, onClick = onOpenPreview)
                 SettingNavRow(stringResource(R.string.qa_clock), subtitle = stringResource(R.string.clock_summary), icon = Icons.Rounded.Schedule, onClick = onOpenClock)
                 SettingNavRow(stringResource(R.string.qa_aod), subtitle = stringResource(R.string.aod_summary), icon = Icons.Rounded.DarkMode, onClick = onOpenAod)

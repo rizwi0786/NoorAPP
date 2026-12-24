@@ -467,6 +467,8 @@
     <string name="wp_add_photo_hint">اپنی گیلری سے</string>
     <string name="wp_delete_title">یہ تصویر ہٹائیں؟</string>
     <string name="wp_delete_body">یہ صرف نور سے ہٹے گی۔ تصویر آپ کی گیلری میں رہے گی۔</string>
+    <string name="home_overlay">ہوم اسکرین پر بھی دکھائیں</string>
+    <string name="home_overlay_desc">یاد دہانی، ہجری تاریخ اور نماز کے اوقات ہوم وال پیپر پر بھی بنائے جاتے ہیں، آئیکنز کے پیچھے۔ کم آئیکنز والے صفحے پر یہ بہتر پڑھا جاتا ہے۔</string>
     <string name="home_remove">ہٹائیں</string>
     <string name="home_remove_title">ہوم اسکرین سے نور ہٹائیں؟</string>
     <string name="home_remove_body">ہوم اسکرین پر فون کا اپنا وال پیپر واپس آ جائے گا۔ اینڈرائیڈ ایپس کو آپ کا پچھلا وال پیپر پڑھنے نہیں دیتا، اس لیے نور وہی تصویر واپس نہیں لا سکتا۔ آپ اسے فون کے وال پیپرز سے دوبارہ چن سکتے ہیں۔</string>

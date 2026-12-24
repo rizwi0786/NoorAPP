@@ -115,6 +115,7 @@ class WallpaperDetailViewModel @Inject constructor(
 
     fun toggleFavourite() = viewModelScope.launch { repo.setFavourite(id, !state.value.favourite) }
     fun setOverlay(on: Boolean) = viewModelScope.launch { settings.setLockReminderOverlay(on) }
+    fun setHomeOverlay(on: Boolean) = viewModelScope.launch { settings.setHomeOverlay(on); runCatching { repo.homeOverlayChanged() } }
 
     fun apply(destination: WallpaperDestination) = viewModelScope.launch {
         apply.value = ApplyState.Applying

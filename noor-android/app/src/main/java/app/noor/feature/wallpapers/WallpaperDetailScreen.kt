@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -174,7 +176,7 @@ fun WallpaperDetailScreen(onBack: () -> Unit, vm: WallpaperDetailViewModel = hil
 
     if (sheet) {
         ModalBottomSheet(onDismissRequest = { sheet = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.apply_where), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.apply_where_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DestinationOption(Icons.Rounded.AutoAwesome, stringResource(R.string.dest_live), stringResource(if (state.liveOnLock) R.string.dest_live_active else R.string.dest_live_desc), null) { sheet = false; vm.applyLive() }
@@ -186,6 +188,12 @@ fun WallpaperDetailScreen(onBack: () -> Unit, vm: WallpaperDetailViewModel = hil
                     subtitle = stringResource(R.string.lock_overlay_desc),
                     checked = state.settings.lockReminderOverlay,
                     onChange = { vm.setOverlay(it) },
+                )
+                SettingSwitchRow(
+                    title = stringResource(R.string.home_overlay),
+                    subtitle = stringResource(R.string.home_overlay_desc),
+                    checked = state.settings.homeOverlay,
+                    onChange = { vm.setHomeOverlay(it) },
                 )
                 if (!state.supported) InfoNote(stringResource(R.string.apply_unsupported), icon = Icons.Rounded.Warning, tint = Noor.colors.warning)
                 TextButton(onClick = { sheet = false; vm.openPickerFallback() }) { Text(stringResource(R.string.apply_use_system_picker)) }

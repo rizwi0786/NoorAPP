@@ -52,6 +52,8 @@ export default {
   wp_add_photo_hint: ["From your gallery", "من معرض الصور", "اپنی گیلری سے"],
   wp_delete_title: ["Remove this photo?", "إزالة هذه الصورة؟", "یہ تصویر ہٹائیں؟"],
   wp_delete_body: ["It is removed from NOOR only. The picture stays in your gallery.", "تُزال من نور فقط، وتبقى الصورة في معرضك.", "یہ صرف نور سے ہٹے گی۔ تصویر آپ کی گیلری میں رہے گی۔"],
+  home_overlay: ["Show it on the home screen too", "عرضه على الشاشة الرئيسية أيضًا", "ہوم اسکرین پر بھی دکھائیں"],
+  home_overlay_desc: ["The reminder, Hijri date and prayer times are drawn on the home wallpaper as well, behind your icons. It reads best on a page with few icons.", "يُرسم التذكير والتاريخ الهجري وأوقات الصلاة على خلفية الشاشة الرئيسية أيضًا، خلف الأيقونات. يُقرأ أفضل في صفحة قليلة الأيقونات.", "یاد دہانی، ہجری تاریخ اور نماز کے اوقات ہوم وال پیپر پر بھی بنائے جاتے ہیں، آئیکنز کے پیچھے۔ کم آئیکنز والے صفحے پر یہ بہتر پڑھا جاتا ہے۔"],
   home_remove: ["Remove", "إزالة", "ہٹائیں"],
   home_remove_title: ["Remove NOOR from the home screen?", "إزالة نور من الشاشة الرئيسية؟", "ہوم اسکرین سے نور ہٹائیں؟"],
   home_remove_body: ["The home screen goes back to your phone’s default wallpaper. Android does not let apps read the wallpaper you had before, so NOOR cannot bring that exact picture back. You can choose it again from your phone’s wallpapers.", "تعود الشاشة الرئيسية إلى خلفية الهاتف الافتراضية. لا يسمح أندرويد للتطبيقات بقراءة خلفيتك السابقة، فلا يستطيع نور إعادتها بعينها. يمكنك اختيارها من جديد من خلفيات الهاتف.", "ہوم اسکرین پر فون کا اپنا وال پیپر واپس آ جائے گا۔ اینڈرائیڈ ایپس کو آپ کا پچھلا وال پیپر پڑھنے نہیں دیتا، اس لیے نور وہی تصویر واپس نہیں لا سکتا۔ آپ اسے فون کے وال پیپرز سے دوبارہ چن سکتے ہیں۔"],

@@ -85,6 +85,8 @@ data class AppSettings(
     val previewWallpaperId: String? = null,
     /** Bake the active reminder into the lock wallpaper NOOR applies (the honest way to show it on the lock screen). */
     val lockReminderOverlay: Boolean = true,
+    /** Draw the same reminder, date and prayer times on the home screen wallpaper as well. */
+    val homeOverlay: Boolean = false,
     /** Frosted-glass cards on the lock screen. */
     val lockGlass: Boolean = true,
     /** A Name of Allah in a medallion above the lock-screen reminder (on designs without their own arch). */
@@ -192,6 +194,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val aodSize = stringPreferencesKey("aod_size")
         val lockOverlay = booleanPreferencesKey("lock_reminder_overlay")
         val lockOverlayDate = stringPreferencesKey("lock_overlay_rendered_date")
+        val homeOverlay = booleanPreferencesKey("home_overlay")
+        val liveWanted = booleanPreferencesKey("live_wanted")
+        val liveLockIdBefore = intPreferencesKey("live_lock_id_before")
+        val noorLockId = intPreferencesKey("noor_lock_id")
         val lockGlass = booleanPreferencesKey("lock_glass")
         val lockNameCrown = booleanPreferencesKey("lock_name_crown")
         val lockTextLang = stringPreferencesKey("lock_text_language")
@@ -295,6 +301,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             ),
             previewWallpaperId = this[K.pvWallpaper],
             lockReminderOverlay = this[K.lockOverlay] ?: true,
+            homeOverlay = this[K.homeOverlay] ?: false,
             lockGlass = this[K.lockGlass] ?: true,
             lockNameCrown = this[K.lockNameCrown] ?: true,
             lockTextLanguage = enum(K.lockTextLang, LockTextLanguage.AUTO),
@@ -422,6 +429,16 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     }
 
     suspend fun setLockReminderOverlay(v: Boolean) = store.edit { it[K.lockOverlay] = v }
+    suspend fun setHomeOverlay(v: Boolean) = store.edit { it[K.homeOverlay] = v }
+
+    /** The user chose the Live lock screen: NOOR must not put a still picture over it. */
+    suspend fun liveWanted(): Boolean = store.data.first()[K.liveWanted] ?: false
+    suspend fun setLiveWanted(v: Boolean) = store.edit { it[K.liveWanted] = v }
+    /** Android's id of the lock wallpaper NOOR had set when Live was chosen, and of the last one NOOR set; -1 for none. */
+    suspend fun liveLockIdBefore(): Int = store.data.first()[K.liveLockIdBefore] ?: -1
+    suspend fun setLiveLockIdBefore(v: Int) = store.edit { it[K.liveLockIdBefore] = v }
+    suspend fun noorLockId(): Int = store.data.first()[K.noorLockId] ?: -1
+    suspend fun setNoorLockId(v: Int) = store.edit { it[K.noorLockId] = v }
 
     suspend fun setPreviewWallpaper(id: String) = store.edit { it[K.pvWallpaper] = id }
 

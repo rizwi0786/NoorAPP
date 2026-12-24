@@ -467,6 +467,8 @@
     <string name="wp_add_photo_hint">From your gallery</string>
     <string name="wp_delete_title">Remove this photo?</string>
     <string name="wp_delete_body">It is removed from NOOR only. The picture stays in your gallery.</string>
+    <string name="home_overlay">Show it on the home screen too</string>
+    <string name="home_overlay_desc">The reminder, Hijri date and prayer times are drawn on the home wallpaper as well, behind your icons. It reads best on a page with few icons.</string>
     <string name="home_remove">Remove</string>
     <string name="home_remove_title">Remove NOOR from the home screen?</string>
     <string name="home_remove_body">The home screen goes back to your phone’s default wallpaper. Android does not let apps read the wallpaper you had before, so NOOR cannot bring that exact picture back. You can choose it again from your phone’s wallpapers.</string>

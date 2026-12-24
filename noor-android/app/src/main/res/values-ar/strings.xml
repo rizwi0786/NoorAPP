@@ -467,6 +467,8 @@
     <string name="wp_add_photo_hint">من معرض الصور</string>
     <string name="wp_delete_title">إزالة هذه الصورة؟</string>
     <string name="wp_delete_body">تُزال من نور فقط، وتبقى الصورة في معرضك.</string>
+    <string name="home_overlay">عرضه على الشاشة الرئيسية أيضًا</string>
+    <string name="home_overlay_desc">يُرسم التذكير والتاريخ الهجري وأوقات الصلاة على خلفية الشاشة الرئيسية أيضًا، خلف الأيقونات. يُقرأ أفضل في صفحة قليلة الأيقونات.</string>
     <string name="home_remove">إزالة</string>
     <string name="home_remove_title">إزالة نور من الشاشة الرئيسية؟</string>
     <string name="home_remove_body">تعود الشاشة الرئيسية إلى خلفية الهاتف الافتراضية. لا يسمح أندرويد للتطبيقات بقراءة خلفيتك السابقة، فلا يستطيع نور إعادتها بعينها. يمكنك اختيارها من جديد من خلفيات الهاتف.</string>

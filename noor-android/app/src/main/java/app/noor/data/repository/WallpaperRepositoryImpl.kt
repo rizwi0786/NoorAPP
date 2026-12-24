@@ -77,7 +77,7 @@ class WallpaperRepositoryImpl @Inject constructor(
      */
     override suspend fun apply(id: String, destination: WallpaperDestination): WallpaperApplyResult = applyMutex.withLock {
         val wallpaper = byId(id) ?: return@withLock WallpaperApplyResult.Failed(app.noor.domain.model.NoorError.WallpaperApplyFailed("Unknown wallpaper"))
-        val liveLock = platform.isNoorLiveOnLock()
+        val liveLock = isLiveOnLock()
         val liveHome = platform.isNoorLiveOnHome()
         if (liveLock && liveHome) {
             // One live wallpaper on both screens: it is one design, whichever screen was asked for.
@@ -89,11 +89,11 @@ class WallpaperRepositoryImpl @Inject constructor(
         var homeChanged = false
         if (WallpaperDestination.HOME in destination.targets) {
             results[WallpaperDestination.HOME] = if (liveHome) WallpaperApplyResult.Success(setOf(WallpaperDestination.HOME)) else
-                platform.apply(platform.render(wallpaper, null), WallpaperDestination.HOME).also { homeChanged = it is WallpaperApplyResult.Success }
+                platform.apply(platform.render(wallpaper, homeOverlay()), WallpaperDestination.HOME).also { homeChanged = it is WallpaperApplyResult.Success }
         }
         if (WallpaperDestination.LOCK in destination.targets) {
             results[WallpaperDestination.LOCK] = if (liveLock) WallpaperApplyResult.Success(setOf(WallpaperDestination.LOCK)) else
-                platform.apply(platform.render(wallpaper, lockOverlay()), WallpaperDestination.LOCK)
+                applyLock(platform.render(wallpaper, lockOverlay()))
         } else if (homeChanged) {
             restoreLockAfterHome()
         }
@@ -109,11 +109,11 @@ class WallpaperRepositoryImpl @Inject constructor(
 
     /** Draws NOOR's own lock wallpaper again after the home wallpaper changed, in case the phone copied the home one over it. */
     private suspend fun restoreLockAfterHome() {
-        if (platform.isNoorLiveOnLock()) return
+        if (isLiveOnLock()) return
         val pref = withContext(Dispatchers.IO) { dao.preference(WallpaperDestination.LOCK.name) } ?: return
         if (pref.lastAppliedAt == null) return
         val wallpaper = pref.selectedWallpaperId?.let { byId(it) } ?: return
-        platform.apply(platform.render(wallpaper, lockOverlay()), WallpaperDestination.LOCK)
+        applyLock(platform.render(wallpaper, lockOverlay()))
     }
 
     /** True when NOOR's live wallpaper is on the home screen (with or without a wallpaper chosen for it here). */
@@ -130,9 +130,10 @@ class WallpaperRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             if (platform.isNoorLiveOnHome() && platform.lockMirrorsHome()) {
                 dao.preference(WallpaperDestination.LOCK.name)?.selectedWallpaperId?.let { byId(it) }?.let { w ->
-                    platform.apply(platform.render(w, lockOverlay()), WallpaperDestination.LOCK)
+                    applyLock(platform.render(w, lockOverlay()))
                 }
             }
+            settings.setLiveWanted(false)
             if (!platform.clearHome()) return@withContext false
             val home = dao.preference(WallpaperDestination.HOME.name)?.toDomain() ?: defaultPref(WallpaperDestination.HOME)
             dao.upsertPreference(home.copy(selectedWallpaperId = null, lastAppliedAt = null, rotationEnabled = false).toEntity())
@@ -140,7 +141,50 @@ class WallpaperRepositoryImpl @Inject constructor(
         }
     }
 
-    fun isLiveOnLock(): Boolean = platform.isNoorLiveOnLock()
+    /**
+     * True when the lock screen shows NOOR's live wallpaper, or is meant to.
+     *
+     * Before Android 14 a live wallpaper is the home wallpaper, and the lock screen shows it only
+     * while it has no still wallpaper of its own. Some phones leave NOOR's earlier still lock
+     * wallpaper in place when Live is chosen; it then hides the live one, and NOOR used to keep
+     * refreshing it. Here that leftover is taken away so the live wallpaper shows.
+     */
+    suspend fun isLiveOnLock(): Boolean {
+        if (platform.isNoorLiveOnLock()) return true
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
+        if (!settings.liveWanted()) return false
+        if (!platform.isNoorLiveOnHome()) {
+            // Another wallpaper was chosen outside NOOR: Live is over.
+            settings.setLiveWanted(false)
+            return false
+        }
+        val id = platform.lockId()
+        if (id >= 0 && (id == settings.noorLockId() || id == settings.liveLockIdBefore())) {
+            platform.clearLock()
+            if (platform.isNoorLiveOnLock()) return true
+            // This phone keeps a lock wallpaper of its own whatever is done: Live cannot reach its lock screen.
+            settings.setLiveWanted(false)
+        }
+        return false
+    }
+
+    /** Sets a still lock wallpaper and remembers Android's id for it, to know it again as NOOR's. */
+    private suspend fun applyLock(bitmap: android.graphics.Bitmap): WallpaperApplyResult =
+        platform.apply(bitmap, WallpaperDestination.LOCK).also { if (it is WallpaperApplyResult.Success) settings.setNoorLockId(platform.lockId()) }
+
+    /** The overlay for the home screen, when the user asked for the reminder there too. */
+    private suspend fun homeOverlay(): ReminderOverlayRenderer.Overlay? = if (settings.current().homeOverlay) lockOverlay() else null
+
+    /** The "on the home screen too" switch changed: draw a still home wallpaper NOOR set again, with or without the reminder. */
+    suspend fun homeOverlayChanged() = applyMutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (platform.isNoorLiveOnHome()) return@withContext
+            val pref = dao.preference(WallpaperDestination.HOME.name) ?: return@withContext
+            if (pref.lastAppliedAt == null) return@withContext
+            val wallpaper = pref.selectedWallpaperId?.let { byId(it) } ?: return@withContext
+            if (platform.apply(platform.render(wallpaper, homeOverlay()), WallpaperDestination.HOME) is WallpaperApplyResult.Success) restoreLockAfterHome()
+        }
+    }
 
     suspend fun addPhoto(context: android.content.Context, uri: android.net.Uri): Wallpaper? = app.noor.platform.wallpaper.PhotoWallpapers.add(context, uri)
 
@@ -148,6 +192,10 @@ class WallpaperRepositoryImpl @Inject constructor(
 
     /** Selects [id] as the lock design for the live wallpaper and returns Android's live-wallpaper picker. */
     suspend fun prepareLive(id: String): Intent {
+        // A still lock wallpaper NOOR set earlier would hide the live one on older Android: note which it is.
+        val hadLock = withContext(Dispatchers.IO) { dao.preference(WallpaperDestination.LOCK.name)?.lastAppliedAt != null }
+        settings.setLiveLockIdBefore(if (hadLock) platform.lockId() else -1)
+        settings.setLiveWanted(true)
         recordApplied(id, setOf(WallpaperDestination.LOCK))
         settings.setPreviewWallpaper(id)
         return platform.liveWallpaperIntent()
@@ -196,7 +244,7 @@ class WallpaperRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             val favourites = dao.favouriteIds().toSet()
             val done = mutableSetOf<WallpaperDestination>()
-            val liveLock = platform.isNoorLiveOnLock()
+            val liveLock = isLiveOnLock()
             val liveHome = platform.isNoorLiveOnHome()
             // One pick for both screens when both change together, so they never drift apart.
             var shared: Wallpaper? = null
@@ -215,8 +263,8 @@ class WallpaperRepositoryImpl @Inject constructor(
                     done += dest
                     continue
                 }
-                val overlay = if (dest == WallpaperDestination.LOCK) lockOverlay() else null
-                val result = platform.apply(platform.render(next, overlay), dest)
+                val result = if (dest == WallpaperDestination.LOCK) applyLock(platform.render(next, lockOverlay()))
+                else platform.apply(platform.render(next, homeOverlay()), dest)
                 if (result is WallpaperApplyResult.Success) {
                     recordApplied(next.id, setOf(dest), rotated = true)
                     done += dest
@@ -235,8 +283,10 @@ class WallpaperRepositoryImpl @Inject constructor(
     /** Re-renders the NOOR lock wallpaper with the new active reminder (only if the user enabled it). */
     suspend fun refreshLockReminder(): Boolean = applyMutex.withLock {
         withContext(Dispatchers.IO) {
+            // A still home wallpaper that carries the reminder is drawn again first (home before lock: see apply()).
+            refreshHomeOverlay()
             // Live wallpaper draws the current reminder itself; never overwrite it with a static image.
-            if (platform.isNoorLiveOnLock()) {
+            if (isLiveOnLock()) {
                 settings.setLockOverlayRenderedDate(java.time.LocalDate.now().toString())
                 return@withContext true
             }
@@ -245,8 +295,17 @@ class WallpaperRepositoryImpl @Inject constructor(
             val id = pref.selectedWallpaperId ?: return@withContext false
             if (pref.lastAppliedAt == null) return@withContext false
             val wallpaper = byId(id) ?: return@withContext false
-            platform.apply(platform.render(wallpaper, overlay), WallpaperDestination.LOCK) is WallpaperApplyResult.Success
+            applyLock(platform.render(wallpaper, overlay)) is WallpaperApplyResult.Success
         }
+    }
+
+    private suspend fun refreshHomeOverlay(): Boolean {
+        if (!settings.current().homeOverlay || platform.isNoorLiveOnHome()) return false
+        val pref = dao.preference(WallpaperDestination.HOME.name) ?: return false
+        if (pref.lastAppliedAt == null) return false
+        val wallpaper = pref.selectedWallpaperId?.let { byId(it) } ?: return false
+        val overlay = lockOverlay() ?: return false
+        return platform.apply(platform.render(wallpaper, overlay), WallpaperDestination.HOME) is WallpaperApplyResult.Success
     }
 
     /** Re-renders the lock wallpaper once after the local date changes, so the Hijri date stays current. */

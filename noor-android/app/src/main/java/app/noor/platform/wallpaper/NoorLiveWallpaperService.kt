@@ -199,7 +199,8 @@ class NoorLiveWallpaperService : WallpaperService() {
             val lock = onLockSurface()
             val wallpaper = selectedWallpaper(lock)
             val baseBitmap = withContext(Dispatchers.Default) { ensureBase(wallpaper) }
-            val overlay = if (lock) overlays.build(live = true) else null
+            // The home screen carries the reminder too when the user asked for it there.
+            val overlay = if (lock || settings.current().homeOverlay) overlays.build(live = true) else null
             val holder = surfaceHolder
             val canvas: Canvas = (runCatching { holder.lockHardwareCanvas() }.getOrNull() ?: holder.lockCanvas()) ?: return
             try {

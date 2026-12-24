@@ -151,6 +151,7 @@ class SettingsViewModel @Inject constructor(
     fun setUnlocksPerChange(n: Int) = viewModelScope.launch { settings.setUnlocksPerChange(n) }
     val unlockCount: StateFlow<Int> = settings.unlockCount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
     fun setLockOverlay(v: Boolean) = viewModelScope.launch { settings.setLockReminderOverlay(v) }
+    fun setHomeOverlay(v: Boolean) = viewModelScope.launch { settings.setHomeOverlay(v); runCatching { wallpapers.homeOverlayChanged() } }
 
     fun updateDestination(d: WallpaperDestination, transform: (DestinationPreference) -> DestinationPreference) = viewModelScope.launch {
         val current = state.value.destinations[d] ?: WallpaperRepositoryImpl.defaultPref(d)
