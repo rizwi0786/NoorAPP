@@ -143,7 +143,8 @@
     <string name="align_start">البداية</string>
     <string name="align_center">الوسط</string>
     <string name="align_end">النهاية</string>
-    <string name="clock_position">الموضع</string>
+    <string name="clock_position">موضع ساعة هاتفك</string>
+    <string name="clock_position_hint">لا يستطيع نور تحريك ساعة شاشة القفل الخاصة بالهاتف. اختر ما يطابق شاشة قفلك، فتبقى ميدالية اسم الله تحت الساعة. وإن كانت الساعة في الوسط فلا مكان لها فتُحذف.</string>
     <string name="pos_top">أعلى</string>
     <string name="pos_upper">الثلث العلوي</string>
     <string name="pos_center">الوسط</string>

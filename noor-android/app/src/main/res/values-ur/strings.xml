@@ -143,7 +143,8 @@
     <string name="align_start">شروع</string>
     <string name="align_center">درمیان</string>
     <string name="align_end">آخر</string>
-    <string name="clock_position">مقام</string>
+    <string name="clock_position">آپ کے فون کی گھڑی کہاں ہے</string>
+    <string name="clock_position_hint">نور فون کی اپنی لاک اسکرین گھڑی کو ہلا نہیں سکتا۔ جو آپ کی لاک اسکرین سے ملتا ہو وہ چنیں، تو اللہ کے نام کا تمغہ گھڑی کے نیچے رہے گا۔ گھڑی درمیان میں ہو تو اس کے لیے جگہ نہیں بچتی، اس لیے وہ نہیں دکھایا جاتا۔</string>
     <string name="pos_top">اوپر</string>
     <string name="pos_upper">اوپری تہائی</string>
     <string name="pos_center">درمیان</string>

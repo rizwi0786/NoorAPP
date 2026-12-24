@@ -44,7 +44,7 @@ class LockCrownShots {
         )
     }
 
-    private fun lock(wp: app.noor.domain.model.Wallpaper, crown: Boolean, lang: String = "en"): Bitmap {
+    private fun lock(wp: app.noor.domain.model.Wallpaper, crown: Boolean, lang: String = "en", clock: app.noor.domain.model.ClockPosition = app.noor.domain.model.ClockPosition.UPPER_THIRD): Bitmap {
         val w = 1080; val h = 2400
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -56,6 +56,7 @@ class LockCrownShots {
             hijri = ReminderOverlayRenderer.HijriHeader("25", "Jumada al-Akhirah", "1448 AH", rtl = false),
             prayer = sampleNightClock().prayer,
             crown = if (crown) ReminderOverlayRenderer.Crown(n.arabic, n.meaning(lang), rtl = lang != "en") else null,
+            clock = clock,
         )
         ReminderOverlayRenderer(ApplicationProvider.getApplicationContext()).draw(c, w.toFloat(), h.toFloat(), overlay, bmp.copy(Bitmap.Config.ARGB_8888, false), wp)
         return bmp
@@ -68,6 +69,21 @@ class LockCrownShots {
         shots.forEachIndexed { i, b -> val x = gap + i * (sw + gap).toFloat(); c.drawBitmap(b, null, RectF(x, gap.toFloat(), x + sw, gap + sh.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG)) }
         File("build/nightclock-shots").mkdirs()
         File("build/nightclock-shots/$name.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** The three places the phone's clock can be said to sit, each with a stand-in clock drawn where the preview puts it. */
+    @Test fun clockPositions() {
+        val star = WallpaperCatalog.all.first { it.pattern == PatternKind.ZELLIGE_STAR }
+        val shots = listOf(app.noor.domain.model.ClockPosition.TOP to 0.09f, app.noor.domain.model.ClockPosition.UPPER_THIRD to 0.15f, app.noor.domain.model.ClockPosition.CENTER to 0.30f).map { (p, top) ->
+            lock(star, true, clock = p).also { b ->
+                val c = Canvas(b)
+                val date = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 44f; textAlign = Paint.Align.CENTER }
+                val time = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 216f; textAlign = Paint.Align.CENTER }
+                c.drawText("Wednesday, 16 December", 540f, 2400f * top + 50f, date)
+                c.drawText("11:35", 540f, 2400f * top + 280f, time)
+            }
+        }
+        sheet("lock_clock_positions", shots)
     }
 
     @Test fun crown() {

@@ -55,6 +55,8 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         val fonts: app.noor.ui.theme.QuoteFontPrefs = app.noor.ui.theme.QuoteFontPrefs(),
         /** A Name of Allah in a medallion above the card, filling the open space under the clock. */
         val crown: Crown? = null,
+        /** Where the phone's own lock-screen clock sits, as the user told NOOR: the medallion keeps below it. */
+        val clock: app.noor.domain.model.ClockPosition = app.noor.domain.model.ClockPosition.UPPER_THIRD,
     )
 
     /** [meaning] is null in Arabic (the Name itself is the meaning). */
@@ -98,8 +100,14 @@ class ReminderOverlayRenderer @Inject constructor(@ApplicationContext private va
         val rect = RectF(left, top, left + boxWidth, top + contentHeight + pad * 2)
         Glass.card(canvas, background, rect, 40 * u, u, overlay.glass)
         // On every design, so the Name is always where it is looked for (arches and photos included).
-        if (overlay.crown != null) {
-            drawCrown(canvas, width, height * 0.15f, top - 26 * u, u, overlay.crown, background, overlay.glass)
+        // It starts under the phone's clock. A clock in the middle of the screen leaves it no room.
+        val clockBottom = when (overlay.clock) {
+            app.noor.domain.model.ClockPosition.TOP -> 0.25f
+            app.noor.domain.model.ClockPosition.UPPER_THIRD -> 0.31f
+            app.noor.domain.model.ClockPosition.CENTER -> null
+        }
+        if (overlay.crown != null && clockBottom != null) {
+            drawCrown(canvas, width, height * clockBottom, top - 26 * u, u, overlay.crown, background, overlay.glass)
         }
 
         var y = top + pad

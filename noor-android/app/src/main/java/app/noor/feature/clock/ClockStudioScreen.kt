@@ -130,7 +130,8 @@ class ClockViewModel @Inject constructor(
         // The Hijri line is baked into the lock wallpaper, so re-render it when its settings change.
         val hijriChanged = before.showHijriDate != after.showHijriDate ||
             (after.showHijriDate && (before.numerals != after.numerals || before.hijriOffsetDays != after.hijriOffsetDays || before.hijriCalendar != after.hijriCalendar))
-        if (hijriChanged) {
+        // The Name medallion keeps below the phone's clock, so it moves with the clock's position.
+        if (hijriChanged || before.position != after.position) {
             wallpapers.refreshLockReminder()
             app.noor.widget.NoorWidgets.updateAll(context)
         }
@@ -232,6 +233,7 @@ fun ClockStudioScreen(onBack: () -> Unit, vm: ClockViewModel = hiltViewModel()) 
                     SegmentedChoice(ClockPosition.entries, c.position, {
                         stringResource(when (it) { ClockPosition.TOP -> R.string.pos_top; ClockPosition.UPPER_THIRD -> R.string.pos_upper; ClockPosition.CENTER -> R.string.pos_center })
                     }, { p -> vm.update { it.copy(position = p) } })
+                    Text(stringResource(R.string.clock_position_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp))
                 }
                 item { SectionHeader(stringResource(R.string.clock_elements)) }
                 item {

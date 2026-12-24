@@ -73,6 +73,7 @@ class LockOverlayBuilder @Inject constructor(
                 val n = app.noor.domain.names.AsmaUlHusna.forEpochMinute((now.toEpochSecond() + now.offset.totalSeconds) / 60)
                 ReminderOverlayRenderer.Crown(n.arabic, n.meaning(lang), rtl = lang != "en")
             } else null,
+            clock = s.clock.position,
         )
     }
 
