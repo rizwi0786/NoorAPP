@@ -143,6 +143,8 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
             NightClockMode.DIGITAL -> false
             NightClockMode.ANALOG -> true
         }
+        // Beside a dial only the dates are written: the time in digits as well would be a second clock.
+        val dates = model.hijri != null || model.date != null
         val minute = rememberMinute()
         val a = dim.coerceIn(0.15f, 1f)
         val scale = model.size.scale
@@ -164,9 +166,10 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         // An ornament only between two blocks, never dangling after the last one.
-                        if (analog) DigitalClock(model, u, a, big = false)
-                        if (model.prayer != null) { if (analog) Ornament(u, a); PrayerStrip(model, u, a) }
-                        if (model.reference != null) { if (analog || model.prayer != null) Ornament(u, a); ReminderBlock(model, u, a) }
+                        val above = analog && dates
+                        if (above) DigitalClock(model, u, a, big = false, time = false)
+                        if (model.prayer != null) { if (above) Ornament(u, a); PrayerStrip(model, u, a) }
+                        if (model.reference != null) { if (above || model.prayer != null) Ornament(u, a); ReminderBlock(model, u, a) }
                     }
                 }
             } else {
@@ -180,8 +183,10 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                 ) {
                     if (analog) {
                         NightDial(model, Modifier.size(dial), a, live = live)
-                        Spacer(Modifier.height(u * 16))
-                        DigitalClock(model, u, a, big = false)
+                        if (dates) {
+                            Spacer(Modifier.height(u * 16))
+                            DigitalClock(model, u, a, big = false, time = false)
+                        }
                     } else {
                         NameCrown(model, u, a)
                         DigitalClock(model, u, a, big = true)
@@ -207,7 +212,7 @@ private fun dirStyle(rtl: Boolean) = TextStyle(textDirection = if (rtl) TextDire
 // ───────────────────────── blocks ─────────────────────────
 
 @Composable
-private fun DigitalClock(m: NightClock, u: Dp, a: Float, big: Boolean) {
+private fun DigitalClock(m: NightClock, u: Dp, a: Float, big: Boolean, time: Boolean = true) {
     val p = LocalNight.current
     m.hijri?.let {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -219,7 +224,9 @@ private fun DigitalClock(m: NightClock, u: Dp, a: Float, big: Boolean) {
         }
         Spacer(Modifier.height(u * if (big) 2 else 4))
     }
-    if (big) {
+    if (!time) {
+        // Dates only (under or beside a dial).
+    } else if (big) {
         BigTime(m, u, a)
     } else {
         Row(verticalAlignment = Alignment.Bottom) {
