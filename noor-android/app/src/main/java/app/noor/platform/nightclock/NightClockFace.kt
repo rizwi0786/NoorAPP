@@ -1,5 +1,12 @@
 package app.noor.platform.nightclock
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.graphics.drawscope.clipPath
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -217,9 +224,9 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                 val bx by animateDpAsState(if (drift) u * driftX(minute) * 0.5f else 0.dp, tween(2500), label = "bx")
                 val by by animateDpAsState(if (drift) u * driftY(minute) * 0.3f else 0.dp, tween(2500), label = "by")
                 BatteryBadge(
-                    battery, model, u, a,
+                    battery, model, u, a, live,
                     Modifier.align(if (landscape) Alignment.TopEnd else Alignment.BottomCenter)
-                        .padding(if (landscape) PaddingValues(top = maxHeight * 0.07f, end = maxWidth * 0.045f) else PaddingValues(bottom = maxHeight * 0.045f))
+                        .padding(if (landscape) PaddingValues(top = maxHeight * 0.06f, end = maxWidth * 0.04f) else PaddingValues(bottom = maxHeight * 0.04f))
                         .offset(bx, by),
                 )
             }
@@ -258,40 +265,80 @@ fun rememberBattery(): Battery? {
     return state.value
 }
 
-/** "⚡ ▭ 82%": a bolt while charging, a small cell filled to the level, and the number in the dial's own digits. */
+/**
+ * The battery, made to be read from across the room: a bolt, a cell filled to the level, and the
+ * number in the dial's own digits. While the phone charges, a band of light runs through the fill
+ * and the bolt breathes; off the charger it stands still. [live] false gives a still frame.
+ */
 @Composable
-private fun BatteryBadge(b: Battery, m: NightClock, u: Dp, a: Float, modifier: Modifier = Modifier) {
+private fun BatteryBadge(b: Battery, m: NightClock, u: Dp, a: Float, live: Boolean, modifier: Modifier = Modifier) {
     val p = LocalNight.current
     val low = b.level <= 15 && !b.charging
-    val ink = (if (low) p.seconds else p.ink).copy(alpha = (if (low) 0.8f else 0.5f) * a)
-    val accent = p.accent.copy(alpha = 0.75f * a)
+    val tone = if (low) p.seconds else p.accent
+    val ink = p.ink.copy(alpha = 0.88f * a)
     // The dial's numerals give the user's digits: "10" ends in their nought, and 1 to 9 are written out.
     val zero = m.dialNumerals.getOrNull(10)?.lastOrNull()
     val text = b.level.toString().map { ch ->
         val d = ch - '0'
         if (d == 0) zero ?: ch else m.dialNumerals.getOrNull(d)?.singleOrNull() ?: ch
     }.joinToString("") + "%"
+    val level by animateFloatAsState(b.level.coerceIn(0, 100) / 100f, tween(900), label = "level")
+    val moving = b.charging && live
+    val sweep: Float
+    val pulse: Float
+    if (moving) {
+        val t = rememberInfiniteTransition(label = "charging")
+        sweep = t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "sweep").value
+        pulse = t.animateFloat(0.45f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "pulse").value
+    } else {
+        sweep = 0.55f
+        pulse = 1f
+    }
     Row(modifier.semantics { contentDescription = "${b.level}%" }, verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(width = u * (if (b.charging) 34 else 23), height = u * 11)) {
-            val h = size.height
-            var x = 0f
-            if (b.charging) {
+        if (b.charging) {
+            Canvas(Modifier.size(width = u * 13, height = u * 22)) {
+                val w = size.width
+                val h = size.height
                 val bolt = Path().apply {
-                    moveTo(h * 0.55f, 0f); lineTo(h * 0.08f, h * 0.58f); lineTo(h * 0.42f, h * 0.58f)
-                    lineTo(h * 0.30f, h); lineTo(h * 0.80f, h * 0.40f); lineTo(h * 0.46f, h * 0.40f); close()
+                    moveTo(w * 0.66f, 0f); lineTo(w * 0.04f, h * 0.56f); lineTo(w * 0.46f, h * 0.56f)
+                    lineTo(w * 0.30f, h); lineTo(w * 0.96f, h * 0.40f); lineTo(w * 0.54f, h * 0.40f); close()
                 }
-                drawPath(bolt, accent)
-                x = h * 1.0f
+                drawPath(bolt, tone.copy(alpha = pulse * a))
             }
-            val w = size.width - x - h * 0.18f
-            val line = h * 0.11f
-            drawRoundRect(ink, Offset(x + line / 2, line / 2), Size(w - line, h - line), CornerRadius(h * 0.22f), style = Stroke(line))
-            drawRoundRect(ink, Offset(x + w + h * 0.04f, h * 0.3f), Size(h * 0.14f, h * 0.4f), CornerRadius(h * 0.06f))
-            val inner = (w - line * 4) * (b.level.coerceIn(0, 100) / 100f)
-            if (inner > 0f) drawRoundRect(if (b.charging) accent else ink, Offset(x + line * 2, line * 2), Size(inner, h - line * 4), CornerRadius(h * 0.1f))
+            Spacer(Modifier.width(u * 7))
         }
-        Spacer(Modifier.width(u * 6))
-        Text(text, color = ink, fontSize = sp(u * 13), fontFamily = Latin, letterSpacing = 0.4.sp, maxLines = 1)
+        Canvas(Modifier.size(width = u * 58, height = u * 25)) {
+            val h = size.height
+            val nub = h * 0.14f
+            val w = size.width - nub - h * 0.06f
+            val line = h * 0.075f
+            val radius = h * 0.30f
+            // A faint glow around the cell while charging, so it is found at a glance.
+            if (b.charging) drawRoundRect(tone.copy(alpha = 0.10f * pulse * a), Offset(-h * 0.12f, -h * 0.12f), Size(w + h * 0.24f, h * 1.24f), CornerRadius(radius * 1.4f))
+            drawRoundRect(ink, Offset(line / 2, line / 2), Size(w - line, h - line), CornerRadius(radius), style = Stroke(line))
+            drawRoundRect(ink, Offset(w + h * 0.06f, h * 0.31f), Size(nub, h * 0.38f), CornerRadius(nub * 0.45f))
+            val gap = line * 2.2f
+            val full = w - gap * 2
+            val fill = (full * level).coerceAtLeast(if (level > 0f) h * 0.14f else 0f)
+            if (fill > 0f) {
+                val inner = CornerRadius(radius - gap * 0.7f)
+                val shape = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(gap, gap, gap + fill, h - gap, inner)) }
+                drawPath(shape, Brush.horizontalGradient(listOf(tone.copy(alpha = 0.55f * a), tone.copy(alpha = 0.95f * a)), gap, gap + fill))
+                if (b.charging) {
+                    // The band of light: it enters at the left, leaves at the right, and starts again.
+                    val band = full * 0.45f
+                    val x = gap - band + (full + band) * sweep
+                    clipPath(shape) {
+                        drawRect(
+                            Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.55f * a), Color.Transparent), x, x + band),
+                            Offset(x, gap), Size(band, h - gap * 2),
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.width(u * 9))
+        Text(text, color = if (low) tone.copy(alpha = 0.95f * a) else ink, fontSize = sp(u * 22), fontFamily = Latin, fontWeight = FontWeight.Light, letterSpacing = 0.5.sp, maxLines = 1)
     }
 }
 

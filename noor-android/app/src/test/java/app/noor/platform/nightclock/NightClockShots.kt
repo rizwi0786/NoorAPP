@@ -47,9 +47,9 @@ class NightClockShots {
 
     private fun model(lang: String = "en", nameIndex: Int = 46) = sampleNightClock(lang, nameIndex)
 
-    private fun shot(name: String, w: Int, h: Int, m: NightClock) {
+    private fun shot(name: String, w: Int, h: Int, m: NightClock, battery: Battery = Battery(82, true)) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { NightClockFace(m, Modifier.size(w.dp, h.dp), drift = false, battery = Battery(82, true)) }
+        rule.setContent { NightClockFace(m, Modifier.size(w.dp, h.dp), drift = false, battery = battery) }
         save(name)
     }
 
@@ -103,6 +103,7 @@ class NightClockShots {
         }
         save("analog_clock_seconds")
     }
+    @Test fun portraitBatteryLow() = shot("portrait_battery_low", 412, 892, model(), Battery(12, false))
     @Test fun portrait() = shot("portrait", 412, 892, model())
     @Test fun landscapeAnalog() = shot("landscape_analog", 892, 412, model())
     @Test fun landscapeLongName() = shot("landscape_long_name", 892, 412, model(nameIndex = 84))
