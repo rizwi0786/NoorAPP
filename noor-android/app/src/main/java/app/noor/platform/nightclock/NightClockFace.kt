@@ -1,5 +1,19 @@
 package app.noor.platform.nightclock
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import androidx.compose.animation.AnimatedContent
@@ -130,9 +144,10 @@ private fun rememberMinute(): Int {
  * @param drift move the content slightly every minute (off for the small in-app preview).
  * @param dim 0..1 multiplier applied to all lit pixels (Ambient mode brightness levels).
  * @param live false for a still preview: no sweeping seconds hand.
+ * @param battery the level to show in a corner; the phone's own by default, null for none.
  */
 @Composable
-fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boolean = true, dim: Float = 1f, live: Boolean = true) {
+fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boolean = true, dim: Float = 1f, live: Boolean = true, battery: Battery? = rememberBattery()) {
     val bg = if (model?.amoled != false) Modifier.background(Color.Black)
     else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF0B1222), Color(0xFF03050A))))
     BoxWithConstraints(modifier.then(bg), contentAlignment = Alignment.Center) {
@@ -195,7 +210,88 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                     if (model.reference != null) { Ornament(u, a); ReminderBlock(model, u, a) }
                 }
             }
+            // The battery level sits out of the way: under everything upright, in the top corner sideways.
+            // It wanders with the rest, so its pixels do not stay lit in one place either.
+            if (battery != null && model.showBattery) {
+                val u = if (landscape) minOf(maxWidth * 0.5f, maxHeight * 0.8f) / 360f else minOf(maxWidth, maxHeight * 0.5f) / 360f
+                val bx by animateDpAsState(if (drift) u * driftX(minute) * 0.5f else 0.dp, tween(2500), label = "bx")
+                val by by animateDpAsState(if (drift) u * driftY(minute) * 0.3f else 0.dp, tween(2500), label = "by")
+                BatteryBadge(
+                    battery, model, u, a,
+                    Modifier.align(if (landscape) Alignment.TopEnd else Alignment.BottomCenter)
+                        .padding(if (landscape) PaddingValues(top = maxHeight * 0.07f, end = maxWidth * 0.045f) else PaddingValues(bottom = maxHeight * 0.045f))
+                        .offset(bx, by),
+                )
+            }
         }
+    }
+}
+
+/** The phone's charge: [level] in percent, and whether it is taking charge now. */
+@Immutable
+data class Battery(val level: Int, val charging: Boolean)
+
+/**
+ * The phone's battery, kept current by Android's own battery broadcast: it arrives only when the
+ * level or the charger changes, so nothing is polled.
+ */
+@Composable
+fun rememberBattery(): Battery? {
+    val context = LocalContext.current.applicationContext
+    val state = remember { mutableStateOf<Battery?>(null) }
+    DisposableEffect(context) {
+        fun read(i: Intent?): Battery? {
+            val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+            if (level < 0 || scale <= 0) return null
+            val status = i?.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            return Battery(level * 100 / scale, status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL)
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) { read(i)?.let { state.value = it } }
+        }
+        // The last broadcast is kept by Android and handed back at once: the level shows without waiting.
+        val sticky = runCatching { context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
+        read(sticky)?.let { state.value = it }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    return state.value
+}
+
+/** "⚡ ▭ 82%": a bolt while charging, a small cell filled to the level, and the number in the dial's own digits. */
+@Composable
+private fun BatteryBadge(b: Battery, m: NightClock, u: Dp, a: Float, modifier: Modifier = Modifier) {
+    val p = LocalNight.current
+    val low = b.level <= 15 && !b.charging
+    val ink = (if (low) p.seconds else p.ink).copy(alpha = (if (low) 0.8f else 0.5f) * a)
+    val accent = p.accent.copy(alpha = 0.75f * a)
+    // The dial's numerals give the user's digits: "10" ends in their nought, and 1 to 9 are written out.
+    val zero = m.dialNumerals.getOrNull(10)?.lastOrNull()
+    val text = b.level.toString().map { ch ->
+        val d = ch - '0'
+        if (d == 0) zero ?: ch else m.dialNumerals.getOrNull(d)?.singleOrNull() ?: ch
+    }.joinToString("") + "%"
+    Row(modifier.semantics { contentDescription = "${b.level}%" }, verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(width = u * (if (b.charging) 34 else 23), height = u * 11)) {
+            val h = size.height
+            var x = 0f
+            if (b.charging) {
+                val bolt = Path().apply {
+                    moveTo(h * 0.55f, 0f); lineTo(h * 0.08f, h * 0.58f); lineTo(h * 0.42f, h * 0.58f)
+                    lineTo(h * 0.30f, h); lineTo(h * 0.80f, h * 0.40f); lineTo(h * 0.46f, h * 0.40f); close()
+                }
+                drawPath(bolt, accent)
+                x = h * 1.0f
+            }
+            val w = size.width - x - h * 0.18f
+            val line = h * 0.11f
+            drawRoundRect(ink, Offset(x + line / 2, line / 2), Size(w - line, h - line), CornerRadius(h * 0.22f), style = Stroke(line))
+            drawRoundRect(ink, Offset(x + w + h * 0.04f, h * 0.3f), Size(h * 0.14f, h * 0.4f), CornerRadius(h * 0.06f))
+            val inner = (w - line * 4) * (b.level.coerceIn(0, 100) / 100f)
+            if (inner > 0f) drawRoundRect(if (b.charging) accent else ink, Offset(x + line * 2, line * 2), Size(inner, h - line * 4), CornerRadius(h * 0.1f))
+        }
+        Spacer(Modifier.width(u * 6))
+        Text(text, color = ink, fontSize = sp(u * 13), fontFamily = Latin, letterSpacing = 0.4.sp, maxLines = 1)
     }
 }
 

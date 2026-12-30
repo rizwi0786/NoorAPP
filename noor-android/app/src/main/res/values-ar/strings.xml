@@ -638,6 +638,8 @@
     <string name="nc_dream_name">ساعة نور الليلية</string>
     <string name="nc_dream_title">شاشة توقف أثناء الشحن</string>
     <string name="nc_dream_desc">تبدأ تلقائيًا عند شحن الهاتف. في إعدادات شاشة التوقف اختر «ساعة نور الليلية» واجعلها تبدأ أثناء الشحن.</string>
+    <string name="nc_battery">عرض مستوى البطارية</string>
+    <string name="nc_battery_desc">نسبة صغيرة على ساعة الليل، مع علامة البرق أثناء الشحن.</string>
     <string name="nc_dream_bright">إبقاء شاشة التوقف ساطعة</string>
     <string name="nc_dream_bright_desc">تبقى بسطوع هاتفك. أوقفه ليخفّتها الهاتف بعد ثوانٍ.</string>
     <string name="nc_dream_open">فتح إعدادات شاشة التوقف</string>

@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -180,6 +181,7 @@ internal fun NightClockContent(
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
                         )
                         if (hasScreensaver) OutlinedButton(onClick = onOpenScreensaver, modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) { Text(stringResource(R.string.nc_dream_open)) }
+                        SettingSwitchRow(stringResource(R.string.nc_battery), aod.showBattery, { v -> onChange { it.copy(showBattery = v) } }, icon = Icons.Rounded.BatteryChargingFull, subtitle = stringResource(R.string.nc_battery_desc))
                         if (hasScreensaver) SettingSwitchRow(stringResource(R.string.nc_dream_bright), aod.dreamBright, { v -> onChange { it.copy(dreamBright = v) } }, icon = Icons.Rounded.LightMode, subtitle = stringResource(R.string.nc_dream_bright_desc))
                     }
                 }

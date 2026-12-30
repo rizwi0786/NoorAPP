@@ -187,6 +187,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val aodSeconds = booleanPreferencesKey("aod_seconds_hand")
         val aodDate = booleanPreferencesKey("aod_date")
         val aodDreamBright = booleanPreferencesKey("aod_dream_bright")
+        val aodBattery = booleanPreferencesKey("aod_show_battery")
         val aodMode = stringPreferencesKey("aod_clock_mode")
         val aodDigital = stringPreferencesKey("aod_digital_style")
         val aodDial = stringPreferencesKey("aod_dial_style")
@@ -298,6 +299,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 size = enum(K.aodSize, NightClockSize.MEDIUM),
                 secondsHand = this[K.aodSeconds] ?: true,
                 dreamBright = this[K.aodDreamBright] ?: true,
+                showBattery = this[K.aodBattery] ?: true,
             ),
             previewWallpaperId = this[K.pvWallpaper],
             lockReminderOverlay = this[K.lockOverlay] ?: true,
@@ -447,6 +449,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         p[K.aodAmoled] = c.amoledBlack; p[K.aodMinimal] = !c.showHijri; p[K.aodDate] = c.showDate; p[K.aodReminder] = c.showReminder; p[K.aodPrayer] = c.showNextPrayer; p[K.aodNames] = c.showNames
         p[K.aodMode] = c.mode.name; p[K.aodDigital] = c.digitalStyle.name; p[K.aodDial] = c.dialStyle.name; p[K.aodColor] = c.color.name; p[K.aodSize] = c.size.name; p[K.aodSeconds] = c.secondsHand
         p[K.aodDreamBright] = c.dreamBright
+        p[K.aodBattery] = c.showBattery
     }
 
     /** Data deletion (FR-009): resets everything except the seeded-content marker. */

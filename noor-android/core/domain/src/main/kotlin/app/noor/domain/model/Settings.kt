@@ -85,4 +85,6 @@ data class AodPreferences(
     val secondsHand: Boolean = true,
     /** Screensaver while charging: stay at the phone's brightness. Off lets the phone dim it after a few seconds. */
     val dreamBright: Boolean = true,
+    /** A small battery level on the Night Clock. */
+    val showBattery: Boolean = true,
 )

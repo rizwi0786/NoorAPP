@@ -49,7 +49,7 @@ class NightClockShots {
 
     private fun shot(name: String, w: Int, h: Int, m: NightClock) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { NightClockFace(m, Modifier.size(w.dp, h.dp), drift = false) }
+        rule.setContent { NightClockFace(m, Modifier.size(w.dp, h.dp), drift = false, battery = Battery(82, true)) }
         save(name)
     }
 
@@ -59,7 +59,7 @@ class NightClockShots {
         rule.setContent {
             Column(Modifier.background(Color(0xFF2A2A2A))) {
                 models.chunked(columns).forEach { row ->
-                    Row { row.forEach { m -> NightClockFace(m, Modifier.padding(1.dp).size(w.dp, h.dp), drift = false, live = false) } }
+                    Row { row.forEach { m -> NightClockFace(m, Modifier.padding(1.dp).size(w.dp, h.dp), drift = false, live = false, battery = Battery(12, false)) } }
                 }
             }
         }

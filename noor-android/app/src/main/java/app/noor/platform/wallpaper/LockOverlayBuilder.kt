@@ -162,6 +162,7 @@ class LockOverlayBuilder @Inject constructor(
             dialNumerals = (listOf(12) + (1..11)).map { digits(it.toString()) },
             rtl = lang != "en",
             amoled = aod.amoledBlack,
+            showBattery = aod.showBattery,
             mode = aod.mode,
             digitalStyle = aod.digitalStyle,
             dialStyle = aod.dialStyle,
@@ -267,6 +268,8 @@ data class NightClock(
     val dialNumerals: List<String>,
     val rtl: Boolean,
     val amoled: Boolean,
+    /** Show the phone's battery level in a corner. */
+    val showBattery: Boolean = true,
     val mode: app.noor.domain.model.NightClockMode = app.noor.domain.model.NightClockMode.AUTO,
     val digitalStyle: app.noor.domain.model.NightDigitalStyle = app.noor.domain.model.NightDigitalStyle.THIN,
     val dialStyle: app.noor.domain.model.NightDialStyle = app.noor.domain.model.NightDialStyle.ISLAMIC,
