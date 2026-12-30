@@ -1,5 +1,6 @@
 package app.noor.platform.nightclock
 
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -217,16 +218,17 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
                     if (model.reference != null) { Ornament(u, a); ReminderBlock(model, u, a) }
                 }
             }
-            // The battery level sits out of the way: under everything upright, in the top corner sideways.
+            // The battery is a line of light along the bottom, clear of the dial and the text above it.
             // It wanders with the rest, so its pixels do not stay lit in one place either.
             if (battery != null && model.showBattery) {
                 val u = if (landscape) minOf(maxWidth * 0.5f, maxHeight * 0.8f) / 360f else minOf(maxWidth, maxHeight * 0.5f) / 360f
                 val bx by animateDpAsState(if (drift) u * driftX(minute) * 0.5f else 0.dp, tween(2500), label = "bx")
-                val by by animateDpAsState(if (drift) u * driftY(minute) * 0.3f else 0.dp, tween(2500), label = "by")
-                BatteryBadge(
+                val by by animateDpAsState(if (drift) u * driftY(minute) * 0.25f else 0.dp, tween(2500), label = "by")
+                BatteryLine(
                     battery, model, u, a, live,
-                    Modifier.align(if (landscape) Alignment.TopEnd else Alignment.BottomCenter)
-                        .padding(if (landscape) PaddingValues(top = maxHeight * 0.06f, end = maxWidth * 0.04f) else PaddingValues(bottom = maxHeight * 0.04f))
+                    Modifier.align(Alignment.BottomCenter)
+                        .padding(bottom = maxHeight * (if (landscape) 0.025f else 0.04f))
+                        .width(if (landscape) maxWidth * 0.34f else maxWidth * 0.66f)
                         .offset(bx, by),
                 )
             }
@@ -266,16 +268,16 @@ fun rememberBattery(): Battery? {
 }
 
 /**
- * The battery, made to be read from across the room: a bolt, a cell filled to the level, and the
- * number in the dial's own digits. While the phone charges, a band of light runs through the fill
- * and the bolt breathes; off the charger it stands still. [live] false gives a still frame.
+ * The battery as a line of light along the bottom, in the manner of the prayer strip: a faint track,
+ * lit as far as the level, with a bright bead where it ends and the number after it. While the phone
+ * charges a glint runs up the lit part and the bead breathes; off the charger it stands still.
+ * [live] false gives a still frame.
  */
 @Composable
-private fun BatteryBadge(b: Battery, m: NightClock, u: Dp, a: Float, live: Boolean, modifier: Modifier = Modifier) {
+private fun BatteryLine(b: Battery, m: NightClock, u: Dp, a: Float, live: Boolean, modifier: Modifier = Modifier) {
     val p = LocalNight.current
     val low = b.level <= 15 && !b.charging
     val tone = if (low) p.seconds else p.accent
-    val ink = p.ink.copy(alpha = 0.88f * a)
     // The dial's numerals give the user's digits: "10" ends in their nought, and 1 to 9 are written out.
     val zero = m.dialNumerals.getOrNull(10)?.lastOrNull()
     val text = b.level.toString().map { ch ->
@@ -288,57 +290,51 @@ private fun BatteryBadge(b: Battery, m: NightClock, u: Dp, a: Float, live: Boole
     val pulse: Float
     if (moving) {
         val t = rememberInfiniteTransition(label = "charging")
-        sweep = t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "sweep").value
-        pulse = t.animateFloat(0.45f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "pulse").value
+        sweep = t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "sweep").value
+        pulse = t.animateFloat(0.4f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "pulse").value
     } else {
-        sweep = 0.55f
-        pulse = 1f
+        sweep = 0.6f
+        pulse = if (b.charging) 0.8f else 0.55f
     }
     Row(modifier.semantics { contentDescription = "${b.level}%" }, verticalAlignment = Alignment.CenterVertically) {
         if (b.charging) {
-            Canvas(Modifier.size(width = u * 13, height = u * 22)) {
+            Canvas(Modifier.size(width = u * 8, height = u * 14)) {
                 val w = size.width
                 val h = size.height
                 val bolt = Path().apply {
                     moveTo(w * 0.66f, 0f); lineTo(w * 0.04f, h * 0.56f); lineTo(w * 0.46f, h * 0.56f)
                     lineTo(w * 0.30f, h); lineTo(w * 0.96f, h * 0.40f); lineTo(w * 0.54f, h * 0.40f); close()
                 }
-                drawPath(bolt, tone.copy(alpha = pulse * a))
+                drawPath(bolt, tone.copy(alpha = (0.5f + 0.5f * pulse) * a))
             }
-            Spacer(Modifier.width(u * 7))
+            Spacer(Modifier.width(u * 8))
         }
-        Canvas(Modifier.size(width = u * 58, height = u * 25)) {
-            val h = size.height
-            val nub = h * 0.14f
-            val w = size.width - nub - h * 0.06f
-            val line = h * 0.075f
-            val radius = h * 0.30f
-            // A faint glow around the cell while charging, so it is found at a glance.
-            if (b.charging) drawRoundRect(tone.copy(alpha = 0.10f * pulse * a), Offset(-h * 0.12f, -h * 0.12f), Size(w + h * 0.24f, h * 1.24f), CornerRadius(radius * 1.4f))
-            drawRoundRect(ink, Offset(line / 2, line / 2), Size(w - line, h - line), CornerRadius(radius), style = Stroke(line))
-            drawRoundRect(ink, Offset(w + h * 0.06f, h * 0.31f), Size(nub, h * 0.38f), CornerRadius(nub * 0.45f))
-            val gap = line * 2.2f
-            val full = w - gap * 2
-            val fill = (full * level).coerceAtLeast(if (level > 0f) h * 0.14f else 0f)
-            if (fill > 0f) {
-                val inner = CornerRadius(radius - gap * 0.7f)
-                val shape = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(gap, gap, gap + fill, h - gap, inner)) }
-                drawPath(shape, Brush.horizontalGradient(listOf(tone.copy(alpha = 0.55f * a), tone.copy(alpha = 0.95f * a)), gap, gap + fill))
+        Canvas(Modifier.weight(1f).height(u * 22)) {
+            val y = size.height / 2f
+            val r = size.height * 0.5f
+            val x0 = r
+            val x1 = size.width - r
+            val line = size.height * 0.11f
+            val tip = x0 + (x1 - x0) * level
+            drawLine(p.ink.copy(alpha = 0.16f * a), Offset(x0, y), Offset(x1, y), line, StrokeCap.Round)
+            if (tip > x0) {
+                drawLine(Brush.horizontalGradient(listOf(tone.copy(alpha = 0.25f * a), tone.copy(alpha = 0.95f * a)), x0, tip), Offset(x0, y), Offset(tip, y), line * 1.5f, StrokeCap.Round)
                 if (b.charging) {
-                    // The band of light: it enters at the left, leaves at the right, and starts again.
-                    val band = full * 0.45f
-                    val x = gap - band + (full + band) * sweep
-                    clipPath(shape) {
-                        drawRect(
-                            Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.55f * a), Color.Transparent), x, x + band),
-                            Offset(x, gap), Size(band, h - gap * 2),
-                        )
-                    }
+                    // The glint: a short bright stretch that travels from the start to the bead.
+                    val len = (tip - x0) * 0.22f
+                    val gx = x0 + (tip - x0 + len) * sweep - len
+                    val from = gx.coerceAtLeast(x0)
+                    val to = (gx + len).coerceAtMost(tip)
+                    if (to > from) drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.85f * a), Color.Transparent), gx, gx + len), Offset(from, y), Offset(to, y), line * 1.5f, StrokeCap.Round)
                 }
             }
+            // The bead at the level, in a halo that breathes while charging.
+            drawCircle(Brush.radialGradient(listOf(tone.copy(alpha = 0.45f * pulse * a), Color.Transparent), Offset(tip, y), r), r, Offset(tip, y))
+            drawCircle(tone.copy(alpha = a), size.height * 0.17f, Offset(tip, y))
+            drawCircle(Color.White.copy(alpha = 0.75f * a), size.height * 0.07f, Offset(tip, y))
         }
-        Spacer(Modifier.width(u * 9))
-        Text(text, color = if (low) tone.copy(alpha = 0.95f * a) else ink, fontSize = sp(u * 22), fontFamily = Latin, fontWeight = FontWeight.Light, letterSpacing = 0.5.sp, maxLines = 1)
+        Spacer(Modifier.width(u * 6))
+        Text(text, color = (if (low) tone else p.ink).copy(alpha = 0.85f * a), fontSize = sp(u * 16), fontFamily = Latin, letterSpacing = 0.5.sp, maxLines = 1)
     }
 }
 
