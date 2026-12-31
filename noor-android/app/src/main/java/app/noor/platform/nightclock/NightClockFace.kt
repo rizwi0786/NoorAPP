@@ -103,9 +103,9 @@ import java.time.ZonedDateTime
  * slow drift once a minute so no pixel stays lit in place (burn-in), plus the optional seconds hand.
  */
 
-/** Colours of one Night Clock theme: [accent] for highlights, [ink] for text, [seconds] for the seconds hand. */
+/** Colours of one Night Clock theme: [accent] for highlights, [ink] for text, [seconds] for the seconds hand, [warn] for a low battery. */
 @Immutable
-data class NightPalette(val accent: Color, val ink: Color, val seconds: Color)
+data class NightPalette(val accent: Color, val ink: Color, val seconds: Color, val warn: Color = Color(0xFFFF4B3E))
 
 fun NightColor.palette(): NightPalette = when (this) {
     NightColor.GOLD -> NightPalette(Color(0xFFE3C27A), Color(0xFFEDE6D6), Color(0xFFE2725B))
@@ -114,7 +114,7 @@ fun NightColor.palette(): NightPalette = when (this) {
     NightColor.SKY -> NightPalette(Color(0xFF8DBBEE), Color(0xFFE6ECF5), Color(0xFFE3C27A))
     NightColor.ROSE -> NightPalette(Color(0xFFEBA3AE), Color(0xFFF1E6E6), Color(0xFFE3C27A))
     // Red only: no blue or green light at all, so eyes stay adapted to the dark.
-    NightColor.RED -> NightPalette(Color(0xFFFF4A38), Color(0xFFF06456), Color(0xFFFFA08F))
+    NightColor.RED -> NightPalette(Color(0xFFFF4A38), Color(0xFFF06456), Color(0xFFFFA08F), warn = Color(0xFFFFA08F))
 }
 
 internal val LocalNight = staticCompositionLocalOf { NightColor.GOLD.palette() }
@@ -236,6 +236,9 @@ fun NightClockFace(model: NightClock?, modifier: Modifier = Modifier, drift: Boo
     }
 }
 
+/** At this level or below the battery line turns to the warning colour. */
+const val LOW_BATTERY = 20
+
 /** The phone's charge: [level] in percent, and whether it is taking charge now. */
 @Immutable
 data class Battery(val level: Int, val charging: Boolean)
@@ -276,8 +279,9 @@ fun rememberBattery(): Battery? {
 @Composable
 private fun BatteryLine(b: Battery, m: NightClock, u: Dp, a: Float, live: Boolean, modifier: Modifier = Modifier) {
     val p = LocalNight.current
-    val low = b.level <= 15 && !b.charging
-    val tone = if (low) p.seconds else p.accent
+    // Low is low on the charger too: the night clock mostly shows while the phone is plugged in.
+    val low = b.level <= LOW_BATTERY
+    val tone = if (low) p.warn else p.accent
     // The dial's numerals give the user's digits: "10" ends in their nought, and 1 to 9 are written out.
     val zero = m.dialNumerals.getOrNull(10)?.lastOrNull()
     val text = b.level.toString().map { ch ->

@@ -103,7 +103,7 @@ class NightClockShots {
         }
         save("analog_clock_seconds")
     }
-    @Test fun portraitBatteryLow() = shot("portrait_battery_low", 412, 892, model(), Battery(12, false))
+    @Test fun portraitBatteryLow() = shot("portrait_battery_low", 412, 892, model(), Battery(14, true))
     @Test fun portrait() = shot("portrait", 412, 892, model())
     @Test fun landscapeAnalog() = shot("landscape_analog", 892, 412, model())
     @Test fun landscapeLongName() = shot("landscape_long_name", 892, 412, model(nameIndex = 84))
