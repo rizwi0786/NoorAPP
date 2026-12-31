@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.noor.widget.WidgetShots" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:54:47" hostname="runnervmee2he" time="2.604">
+  <properties/>
+  <testcase name="previews" classname="app.noor.widget.WidgetShots" time="0.708"/>
+  <testcase name="tracker" classname="app.noor.widget.WidgetShots" time="0.409"/>
+  <testcase name="tall" classname="app.noor.widget.WidgetShots" time="0.333"/>
+  <testcase name="wide" classname="app.noor.widget.WidgetShots" time="0.411"/>
+  <testcase name="edges" classname="app.noor.widget.WidgetShots" time="0.322"/>
+  <testcase name="qibla" classname="app.noor.widget.WidgetShots" time="0.247"/>
+  <testcase name="small" classname="app.noor.widget.WidgetShots" time="0.174"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
